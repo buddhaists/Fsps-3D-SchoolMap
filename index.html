@@ -527,10 +527,15 @@ var NWALK=[];
  const stairT=M('#a29e95',{roughness:.9}),soffM=M('#efe2b4',{roughness:.95}),gIn=M('#62a83a',{roughness:.9}),invis=new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false});
  const flight=(y0,y1,z,w,x0,x1)=>{const R=x1-x0,dy=y1-y0,len=Math.hypot(R,dy),a=Math.atan2(dy,R),cx=(x0+x1)/2,cy=(y0+y1)/2;
    const n=Math.max(2,Math.round(Math.abs(dy)/.17));for(let k=0;k<n;k++){const t0=k/n,t1=(k+1)/n,yt=y0+dy*(dy>0?t1:t0);const bh=.22;box(R/n+.01,bh,w,stairT,x0+(t0+t1)/2*R,yt-bh/2,z,false,true)}
-   const u=new THREE.Mesh(new THREE.BoxGeometry(len,.25,w),soffM);u.position.set(cx,cy-.33,z);u.rotation.z=a;u.castShadow=true;scene.add(u);
+   // cream soffit slab cut square at both landings (no corners poking out)
+   {const sh=new THREE.Shape();sh.moveTo(x0,y0-.5);sh.lineTo(x1,y1-.5);sh.lineTo(x1,y1-.05);sh.lineTo(x0,y0-.05);sh.lineTo(x0,y0-.5);const u=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:w,bevelEnabled:false}),soffM);u.position.z=z-w/2;u.castShadow=u.receiveShadow=true;scene.add(u)}
    const s=new THREE.Mesh(new THREE.BoxGeometry(len,.1,w),invis);s.position.set(cx,cy-.05,z);s.rotation.z=a;scene.add(s);NWALK.push(s);
-   return{len,a,cx,cy}};
- const bal=(f,z,hh=1.05)=>{const H=hh+.65,w=new THREE.Mesh(new THREE.BoxGeometry(f.len+.1,H,.22),[gIn,gIn,gIn,soffM,gIn,TM(f.len/1.6,H/1.6)]);w.position.set(f.cx,f.cy+hh-H/2-.05,z-.04);w.rotation.z=f.a;w.castShadow=w.receiveShadow=true;scene.add(w);reg(w)};
+   return{len,a,cx,cy,x0,x1,y0,y1}};
+ const bal=(f,z)=>{// side wall of a flight: one continuous parallelogram, vertical ends flush with the landing boxes (same 1.55 m band as the boxes)
+   const sh=new THREE.Shape(),lo=-.475,hi=1.075;sh.moveTo(f.x0,f.y0+lo);sh.lineTo(f.x1,f.y1+lo);sh.lineTo(f.x1,f.y1+hi);sh.lineTo(f.x0,f.y0+hi);sh.lineTo(f.x0,f.y0+lo);
+   const t=tileC.clone();t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(.8,.8);t.rotation=f.a;t.needsUpdate=true;const tm=new THREE.MeshStandardMaterial({map:t,roughness:.75});
+   const zo=ZB-CD-WZ;const sk=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:.03,bevelEnabled:false}),tm);sk.position.z=zo-.24;sk.castShadow=sk.receiveShadow=true;scene.add(sk);reg(sk);
+   const co=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:.21,bevelEnabled:false}),[gIn,soffM]);co.position.z=zo-.21;co.castShadow=co.receiveShadow=true;scene.add(co);reg(co)};
  // solid parapet box: white tile on one outer face (index into [+x,-x,+y,-y,+z,-z]), green-painted inside + cap, cream soffit
  const pbox=(w,h,d,x,y,z,face)=>{const mats=[gIn,gIn,gIn,soffM,gIn,gIn];mats[face]=TM(Math.max(w,d)/1.6,h/1.6);const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mats);m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;scene.add(m);return reg(m)};
  // 1F→2F, 2F→3F, 3F→roof, all rising east in the same lane; solid white-tile balustrade on the outer side (the parallel diagonals of the rear elevation)
