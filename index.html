@@ -1081,8 +1081,10 @@ rooms('west',[1,0,0],WX1,wFL,[[1,'體育室 (41)',15.6],[1,'國際柑仔店 (42)
    north: +120 open corridor on a white-tile plinth, grey slab bands, white 二丁掛 parapets with a red-brick panel + diamond,
           projecting stair tower at grids 4–6 with entrance steps + white railings, accessible ramp along the plinth, taller stair house
    south: open balconies (grids 2–8) with white-tile parapets, two red-brick projecting bays per floor with diamonds, green awnings,
-          AC units, decorative concrete lattice on the west stair bay, white toilet/kitchen block with murals at the east end
-   east:  shared corridor (共用走廊, grids 10–11) to 南棟, stair hall at its north end, white railing gate at the street */
+          AC units, decorative concrete lattice on the west stair bay, white toilet/kitchen block with murals at the east end,
+          flush with the balcony line on the street (street view 2024-02); kindergarten yard fence with an iron gate on the street
+   east:  shared corridor (共用走廊, grids 10–11) to 南棟, stair hall at its north end; at the street a full-height dark-grey tile
+          wall behind a white railing gate (欄杆小門), a projecting grey-tile 2F balcony box on a tiled column, orange/blue sails */
 const kFL=[1.2,4.8,8.4],KR=12.0,KAT=13.5;
 const KG=[0,4.52,9.02,13.52,14.05,18.02,20.15,22.52,27.095,31.11,33.61].map(g=>+(-52+g*.976).toFixed(2));
 const KZN=20.2,KZW=23.4,KZS=32.2,KZB=34.4,KXT=KG[7],KXC=KG[9],KX1=KG[10];
@@ -1118,17 +1120,20 @@ const KZN=20.2,KZW=23.4,KZS=32.2,KZB=34.4,KXT=KG[7],KXC=KG[9],KX1=KG[10];
   g.fillStyle='#5f7fa8';g.beginPath();g.ellipse(X(L*.58),Y(6.2),S*.9,S*1.6,.5,0,7);g.fill();g.fillStyle='#f2c9a0';g.beginPath();g.arc(X(L*.66),Y(7.9),S*.42,0,7);g.fill();
   g.strokeStyle='#d8343a';g.lineWidth=S*.12;for(let k=0;k<5;k++){const x=L*(.15+rnd()*.75),y=3+rnd()*7.5,s=.35;g.beginPath();g.moveTo(X(x-s),Y(y));g.lineTo(X(x+s),Y(y));g.moveTo(X(x),Y(y-s));g.lineTo(X(x),Y(y+s));g.stroke()}
   g.strokeStyle='#e0b23a';g.lineWidth=S*.08;g.beginPath();for(let a=0;a<14;a+=.2){const r=.08*a;g.lineTo(X(L*.8+Math.cos(a)*r),Y(H-1.6+Math.sin(a)*r))}g.stroke()};
- const kWS=facade(KXC-KXT,12.6,P=>{kFL.forEach((y,f)=>{if(f)P.win((KXC-KXT)*.7,y+1.6,1.5,.75,{c:2,r:1})});mural(P,KXC-KXT,12.6,7)},'#f3f1ec');
- const kWE=facade(KZS-KZW,12.6,P=>{kFL.forEach((y,f)=>{if(f)P.win(4.1,y+1.6,1.5,.8,{c:2,r:1})});mural(P,KZS-KZW,12.6,3)},'#f3f1ec');
+ // street face (photos): target + red crosses low on the west half, thin blue/grey vertical stripes, framed windows on the east half
+ const kWS=facade(KXC-KXT,12.6,P=>{const L=KXC-KXT,g=P.g,S=14;kFL.forEach((y,f)=>{if(f)P.win(L*.68,y+1.6,1.5,.75,{c:2,r:1})});mural(P,L,12.6,7);
+  for(const [x,c,w] of[[L*.5,'#7f9cc4',.09],[L*.53,'#a7a9ab',.06],[L*.555,'#7f9cc4',.05]]){g.fillStyle=c;g.fillRect(x*S,(12.6-10.2)*S,w*S,9.6*S)}
+  g.fillStyle='#8d9196';for(const [x,y] of[[L*.36,7.4],[L*.62,4.6],[L*.85,9.4]]){g.beginPath();g.moveTo(x*S,(12.6-y)*S);g.lineTo((x+.7)*S,(12.6-y-.25)*S);g.lineTo((x+.2)*S,(12.6-y+.3)*S);g.fill()}},'#f3f1ec');
+ const kWE=facade(KZB-KZW,12.6,P=>{kFL.forEach((y,f)=>{if(f)P.win(4.1,y+1.6,1.5,.8,{c:2,r:1})});mural(P,KZB-KZW,12.6,3)},'#f3f1ec');
  const kWN=facade(KXC-KXT,12.6,P=>{kFL.forEach(y=>{P.win(1,y+2.0,1.4,.6,{c:2,r:1});P.win(4,y+2.0,1.4,.6,{c:2,r:1});P.rect(6.3,y,1.1,2.3,'#9c8e7a')})},'#efebe3');
- block({x0:KXT,x1:KXC,z0:KZW,z1:KZS,h:12.6,s:kWS,e:kWE,n:kWN,w:'#efebe3',id:'new',roof:'#8f8a84',foot:false});
+ block({x0:KXT,x1:KXC,z0:KZW,z1:KZB,h:12.6,s:kWS,e:kWE,n:kWN,w:'#efebe3',id:'new',roof:'#8f8a84',foot:false});
  // ---- gable metal roofs (red-brown sheet, light fascia) over the main block + corridors, and the lower toilet roof
  const roofM=M('#9e4e3a',{metalness:.35,roughness:.55}),fasc=M('#dedbd4');
  const gable=(x0,x1,z0,z1,y0,rise)=>{const D=(z1-z0)/2+.55,zm=(z0+z1)/2,hyp=Math.hypot(D,rise),a=Math.atan2(rise,D),L=x1-x0+.6,xc=(x0+x1)/2;
   for(const s of[-1,1]){const p=box(L,.1,hyp,roofM,xc,y0+rise/2+.05,zm+s*D/2);p.rotation.x=s*a;reg(p);const f=box(L,.25,.06,fasc,xc,y0-.03,zm+s*(D-.02),false,false)}
   const sh=new THREE.Shape();sh.moveTo(-D+.55,0);sh.lineTo(D-.55,0);sh.lineTo(0,rise*(D-.55)/D);sh.lineTo(-D+.55,0);
   for(const xs of[x0,x1]){const m=new THREE.Mesh(new THREE.ShapeGeometry(sh),M('#ebe7df',{side:THREE.DoubleSide}));m.rotation.y=Math.PI/2;m.position.set(xs,y0,zm);scene.add(m)}};
- gable(-52,KXT,KZN,KZB,KAT,1.6);gable(KXT,KXC,KZN,KZS,12.9,1.2);
+ gable(-52,KXT,KZN,KZB,KAT,1.6);gable(KXT,KXC,KZN,KZB,12.9,1.2);
  // ======== NORTH side (courtyard / 前庭): +120 corridor along grid E, grids 1–10
  tb(-52,KXC,0,1.2,KZN,KZW);
  for(const y of[4.8,8.4,KR]){cb(-52,KXC,y-.45,y,KZN,KZW,conc,true);cb(-52,KXC,y-.47,y-.45,KZN+.05,KZW,soff)}
@@ -1258,11 +1263,24 @@ box(.18,.4,.18,trunkM,-25,.2,16.4,false)}
  {const acM=M('#f1f1ee');[[0,-45.5],[0,-40.2],[0,-35.1],[1,-46.2],[1,-37.5],[1,-31.6],[2,-44.8],[2,-40.6],[2,-36.9],[2,-32.4]].forEach(([f,x])=>{box(.82,.56,.3,acM,x,kFL[f]+2.75,KZS+.16,true,false);box(.5,.02,.31,M('#9aa0a4'),x,kFL[f]+2.75,KZS+.17,false,false)})}
  // ======== EAST: shared corridor (共用走廊, grids 10–11) from the 前庭 to the street gate, stair hall at its north end
  {const z0=12.6,zE=19.0;
-  for(const y of[4.8,8.4,KR]){cb(KXC,KX1,y-.4,y,zE,KZB,conc,true)}
+  // street end (photo): west ~1 m is a full-height dark-grey 二丁掛 wall set back behind the gate; the rest is open, with a
+  //   grey-tile parapet box at 2F projecting over the walk (brown slab edge), a recessed 3F parapet and a tiled column
+  const gT=mkTile(30,3,44,'#77746e'),XG=KXC+1.05,ZG=KZB-.45;
+  for(const y of[4.8,8.4,KR])cb(KXC,KX1,y-.4,y,zE,ZG,conc,true);
+  cb(XG,KX1,4.4,4.8,ZG,KZB+.35,M('#7a5f52'),true);cb(XG,KX1,8.0,8.4,ZG,KZB,conc,true);cb(XG,KX1,KR-.4,KR,ZG,KZB-.2,conc,true);
   cb(KXC,KX1,0,.15,z0,KZB,M('#c9c5bb'),true);
   tb(KXC,KXC+.45,0,KR,KZN-.47,KZN-.03);
-  for(const y of[4.8,8.4]){tb(KXC,KXC+.15,y,y+1.05,zE,KZN);tb(KXC,KX1,y,y+1.05,KZB-.15,KZB)}
-  tb(KXC,KX1,KR,KAT,KZB-.2,KZB);tb(KXC,KXC+.2,KR,KAT,zE,KZN);
+  for(const y of[4.8,8.4])tb(KXC,KXC+.15,y,y+1.05,zE,KZN);
+  tb(KXC,XG,0,KAT,ZG-.3,ZG,gT);
+  tb(XG,KX1,4.8,5.95,KZB+.17,KZB+.35,gT);tb(KX1-.18,KX1,4.8,5.95,ZG,KZB+.35,gT);cb(XG-.03,KX1+.03,5.95,6.02,ZG,KZB+.38,conc);
+  tb(XG,KX1,8.4,9.45,KZB-.4,KZB-.25,gT);tb(XG,KX1,KR,KAT,KZB-.45,KZB-.2,gT);
+  tb(KX1-.55,KX1-.05,0,4.4,KZB-.15,KZB+.35,gT);
+  tb(KXC,KXC+.2,KR,KAT,zE,KZN);
+  // sun sails: orange one under the 2F box, blue one sloping east over 南棟's front yard
+  {const sail=(pts,c)=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pts.flat(),3));g.computeVertexNormals();
+    const m=new THREE.Mesh(g,M(c,{side:THREE.DoubleSide,roughness:.9}));m.castShadow=true;scene.add(m)};
+   sail([[XG,4.15,ZG],[KX1+1.4,4.3,KZB+.5],[XG,3.9,KZB+.6]],'#de7448');sail([[XG,4.15,ZG],[KX1+1.4,4.3,ZG-.2],[KX1+1.4,4.3,KZB+.5]],'#de7448');
+   sail([[KX1-.3,3.7,KZB+.2],[KX1+5.5,2.3,KZB+.4],[KX1+4.2,3.4,KZB-2.6]],'#3f8fd6')}
   // corner block at the north end (photos from the 前庭): an OPEN three-storey block projecting into the 前庭 –
   //   raised 1F (+1.2) on a white-tile plinth with potted plants on its low parapet, white-tile parapet bands with a concrete
   //   cap at 2F/3F on the north, west and east faces, square tiled columns at the corners, a tall attic band with two
@@ -1285,19 +1303,67 @@ box(.18,.4,.18,trunkM,-25,.2,16.4,false)}
     for(let k=0;k<n;k++){const t0=k/n,t1=(k+1)/n,top=1.2+3.6*t1,zz0=za+(zb-za)*t0,zz1=za+(zb-za)*t1;box(fx1-fx0,.17,Math.abs(zz1-zz0),stM,(fx0+fx1)/2,top-.085,(zz0+zz1)/2,false,false)}
     const L=Math.hypot(za-zb,3.6),m=box(fx1-fx0,.2,L,M('#f2efe9',{emissive:'#4a4843'}),(fx0+fx1)/2,1.2+1.8-.3,(za+zb)/2);m.rotation.x=Math.atan2(3.6,za-zb);
     bar([fx0,2.1,za],[fx0,5.7,zb],.03)}}
-  // street gate (欄杆小門): white steel railing gate between the toilet block and 南棟
-  const gm=M('#f6f6f4',{metalness:.2});cb(KXC+.05,KX1-.05,1.35,1.42,KZB+.05,KZB+.1,gm);cb(KXC+.05,KX1-.05,.1,.16,KZB+.05,KZB+.1,gm);
-  for(let x=KXC+.1;x<KX1-.05;x+=.14)cb(x,x+.04,.1,1.42,KZB+.06,KZB+.09,gm)}
- // ======== kindergarten yard in front of the south side: rubber mat, wooden play house, teal canopy at the east end
- plane(16.5,6.2,M('#2c302e',{roughness:1}),-39.5,KZB+3.4,.045);
- {const wd=M('#6b4a32',{roughness:.9}),x=-46.2,z=38.2;for(const dx of[-.9,.9])for(const dz of[-.9,.9])box(.15,2.8,.15,wd,x+dx,1.4,z+dz);box(2.0,.12,2.0,wd,x,1.2,z);
+  // street gate (欄杆小門): white steel railing gate in front of the grey wall, a white board post beside it; inside, a white
+  //   railing with a notice board closes the open passage; 南棟's front yard has a low rainbow-post fence with a banner
+  const gm=M('#f6f6f4',{metalness:.2}),gx0=KXC+.02,gx1=XG-.05;cb(gx0,gx1,1.45,1.52,KZB+.05,KZB+.1,gm);cb(gx0,gx1,.1,.16,KZB+.05,KZB+.1,gm);
+  for(let x=gx0+.03;x<gx1;x+=.13)cb(x,x+.045,.1,1.52,KZB+.05,KZB+.09,gm);
+  cb(XG-.05,XG+.22,0,1.6,KZB-.02,KZB+.12,gm,true);
+  cb(XG+.25,KX1-.55,.15,1.5,KZB-1.3,KZB-1.25,M('#f3f3f0'));for(let x=XG+.3;x<KX1-.6;x+=.15)cb(x,x+.04,.15,1.5,KZB-1.32,KZB-1.24,gm);
+  {const t=canvasTex(96,128,(g,w,h)=>{g.fillStyle='#e9d55a';g.fillRect(0,0,w,h);for(let i=0;i<14;i++){g.fillStyle=`hsl(${Math.random()*360},60%,60%)`;g.fillRect(8+Math.random()*70,14+Math.random()*100,14,10)}g.fillStyle='#3a6a2a';g.font=`700 12px ${FONT}`;g.textAlign='center';g.fillText('公 告',w/2,12)});
+   const nb=new THREE.Mesh(new THREE.PlaneGeometry(.6,.85),new THREE.MeshStandardMaterial({map:t}));nb.position.set(XG+.65,1.35,KZB-1.2);scene.add(nb)}
+  {const x0=XG+.25,x1=-12.5,zf=KZB+.25,cols=['#3b78c4','#e8c23a','#e46d9a','#5bb04a','#ef8a3a'];cb(x0,x1,0,.35,zf-.15,zf+.15,M('#b9b5ab'),true);
+   let k=0;for(let x=x0+.1;x<x1;x+=.32)cb(x,x+.05,.35,1.25,zf-.03,zf+.03,M(cols[k++%5]));cb(x0,x1,1.2,1.25,zf-.03,zf+.03,M('#3b78c4'));
+   const t=canvasTex(640,96,(g,w,h)=>{g.fillStyle='#fbf6d8';g.fillRect(0,0,w,h);g.fillStyle='#c0285a';g.font=`900 40px ${FONT}`;g.textAlign='center';g.fillText('屏東縣屏東復興非營利幼兒園',w/2+30,44);
+    g.font=`700 22px ${FONT}`;g.fillStyle='#5a3a8a';g.fillText('（委託財團法人辦理）',w/2+30,80);g.fillStyle='#f2a93b';g.beginPath();g.arc(42,48,26,0,7);g.fill()});
+   const bn=new THREE.Mesh(new THREE.PlaneGeometry(4.6,.7),new THREE.MeshStandardMaterial({map:t,side:THREE.DoubleSide}));bn.position.set(x0+2.6,.85,zf+.05);scene.add(bn)}}
+ // ======== kindergarten yard in front of the south side (street view): rubber mat, wooden play house behind the gate, teal canopy
+ //   in front of the east classrooms; street fence = pale-green low wall with cream-yellow pilasters and white railings, a bronze
+ //   scrollwork double gate between globe-lamp pilasters, a black name plaque on a solid wall, a pastel notice board west of the gate
+ const FZ=KZB+5,FX0=-53,FX1=KXT-.4;
+ plane(FX1-FX0,FZ-KZB,M('#2c302e',{roughness:1}),(FX0+FX1)/2,(KZB+FZ)/2,.045);
+ {const wl=M('#cfdba3',{roughness:.85}),cap=M('#ecd27a',{roughness:.7}),pil=M('#e9c35a',{roughness:.7});
+  const pier=(x,z,h=1.3)=>{cb(x-.24,x+.24,0,h,z-.24,z+.24,pil,true);cb(x-.29,x+.29,h,h+.08,z-.29,z+.29,cap)};
+  const globe=(x,z,h)=>{const g=new THREE.Mesh(new THREE.SphereGeometry(.22,14,10),M('#f7f5ee',{emissive:'#555248'}));g.position.set(x,h+.3,z);scene.add(g);box(.12,.1,.12,M('#333'),x,h+.12,z,false)};
+  // wall run along x (at z) or along z (at x); kind: rail = low wall + white railing, low = low wall only, solid = tall wall
+  const run=(a,b,fixed,alongX,kind)=>{const L=Math.abs(b-a),h=kind==='solid'?1.35:.72;
+   const C=(u0,u1,y0,y1,t0,t1,m,r)=>alongX?cb(u0,u1,y0,y1,t0,t1,m,r):cb(t0,t1,y0,y1,u0,u1,m,r);
+   C(Math.min(a,b),Math.max(a,b),0,h,fixed-.12,fixed+.12,wl,true);C(Math.min(a,b),Math.max(a,b),h,h+.06,fixed-.16,fixed+.16,cap);
+   if(kind==='rail'){const P=u=>alongX?[u,h+.06,fixed]:[fixed,h+.06,u];railing(P(a),P(b),.8,Math.round(L/.16))}};
+  const xs=[FX0,-48.2,-44.6,-41.4,-39.2,-37,-34.8,-32.6,FX1];
+  run(FX0,-48.2,FZ,true,'rail');run(-48.2,-44.6,FZ,true,'low');run(-41.4,-39.2,FZ,true,'solid');
+  for(let i=4;i<xs.length-1;i++)run(xs[i],xs[i+1],FZ,true,'rail');
+  run(FZ,KZB-1,FX0,false,'rail');run(FX0,-52,KZB-1,true,'low');run(FZ,KZB,FX1,false,'rail');
+  for(const x of xs)if(x!==-44.6&&x!==-41.4)pier(x,FZ,x===-39.2?1.45:1.15);
+  pier(FX0,KZB-1,1.15);pier(FX1,(FZ+KZB)/2,1.15);pier(FX1,KZB+.25,1.15);
+  for(const x of[-44.6,-41.4]){pier(x,FZ,1.75);globe(x,FZ,1.83)}globe(-39.2,FZ,1.53);
+  // bronze scrollwork gate: two leaves, arched top rail, bars, a row of scrolls and a central rosette
+  {const gm=M('#5a4630',{metalness:.65,roughness:.4}),g0=-44.35,g1=-41.65,top=x=>1.85+.3*Math.sin(Math.PI*(x-g0)/(g1-g0));
+   for(let k=0;k<12;k++){const xa=g0+(g1-g0)*k/12,xb=g0+(g1-g0)*(k+1)/12;bar([xa,top(xa),FZ],[xb,top(xb),FZ],.025,gm)}
+   for(const y of[.12,.55,1.2])bar([g0,y,FZ],[g1,y,FZ],.022,gm);
+   for(let x=g0;x<=g1+.01;x+=.135)bar([x,.12,FZ],[x,top(x),FZ],x===g0||Math.abs(x-(g0+g1)/2)<.07||x>g1-.1?.03:.012,gm);
+   const tor=new THREE.TorusGeometry(.11,.012,5,14);for(let x=g0+.2;x<g1;x+=.27)for(const y of[.34,.9]){const t=new THREE.Mesh(tor,gm);t.position.set(x,y,FZ);scene.add(t)}
+   const r=new THREE.Mesh(new THREE.TorusGeometry(.2,.03,6,16),M('#b08a3a',{metalness:.7,roughness:.35}));r.position.set((g0+g1)/2,1.0,FZ+.03);scene.add(r)}
+  // black name plaque on the solid wall
+  {const t=canvasTex(512,224,(g,w,h)=>{g.fillStyle='#1f1d1b';g.fillRect(0,0,w,h);g.strokeStyle='#b99a5a';g.lineWidth=6;g.strokeRect(8,8,w-16,h-16);g.fillStyle='#e8d6a8';g.textAlign='center';
+    g.font=`700 30px ${FONT}`;g.fillText('屏 東 縣',w/2,58);g.font=`900 46px ${FONT}`;g.fillText('屏東復興非營利幼兒園',w/2,130);g.font=`500 20px ${FONT}`;g.fillText('（委託財團法人辦理）',w/2,182)});
+   const pq=new THREE.Mesh(new THREE.PlaneGeometry(1.75,.77),new THREE.MeshStandardMaterial({map:t,roughness:.35}));pq.position.set(-40.3,.95,FZ+.13);scene.add(pq)}
+  // notice board (教保活動 / 訊息看板): blue frame on the low wall, pastel painting of sprouts and rain
+  {const t=canvasTex(384,224,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#cfe6e2');gr.addColorStop(1,'#9fc9b9');g.fillStyle=gr;g.fillRect(0,0,w,h);
+    g.fillStyle='#e9f2c9';g.beginPath();g.ellipse(w*.65,h*.85,170,40,0,0,7);g.fill();g.fillStyle='#476a8a';g.font=`700 16px ${FONT}`;g.textAlign='center';g.fillText('教保活動',w*.22,24);g.fillText('訊息看板',w*.7,24);
+    g.font=`700 40px ${FONT}`;g.fillStyle='#3f5f7a';g.fillText('雨',w*.62,80);g.fillText('露',w*.62,124);g.fillText('新',w*.42,128);g.fillText('芽',w*.42,170);g.font=`700 20px ${FONT}`;g.fillText('與',w*.62,156);
+    g.strokeStyle='#7fa6c6';g.lineWidth=2;for(let i=0;i<14;i++){const x=Math.random()*w,y=40+Math.random()*90;g.beginPath();g.moveTo(x,y);g.lineTo(x-4,y+10);g.stroke()}});
+   cb(-48.0,-44.8,.78,2.4,FZ-.06,FZ+.06,M('#8fb8c4'),true);const nb=new THREE.Mesh(new THREE.PlaneGeometry(3.0,1.48),new THREE.MeshStandardMaterial({map:t,roughness:.8}));nb.position.set(-46.4,1.59,FZ+.07);scene.add(nb)}
+  // banner hung on the east railing (選擇復興 家長安心)
+  {const t=canvasTex(512,96,(g,w,h)=>{g.fillStyle='#fbfaf6';g.fillRect(0,0,w,h);g.fillStyle='#e9547a';g.fillRect(0,0,w,10);g.fillStyle='#c0285a';g.font=`900 44px ${FONT}`;g.textAlign='center';g.fillText('選擇復興　家長安心',w/2,60);g.fillStyle='#777';g.font=`500 16px ${FONT}`;g.fillText('悅讀・美感・科技・多元能力',w/2,86)});
+   const bn=new THREE.Mesh(new THREE.PlaneGeometry(3.9,.72),new THREE.MeshStandardMaterial({map:t,side:THREE.DoubleSide}));bn.position.set(-34.6,1.2,FZ+.14);scene.add(bn)}}
+ {const wd=M('#6b4a32',{roughness:.9}),x=-42.9,z=37.4;for(const dx of[-.9,.9])for(const dz of[-.9,.9])box(.15,2.8,.15,wd,x+dx,1.4,z+dz);box(2.0,.12,2.0,wd,x,1.2,z);
   for(const s of[-1,1]){const r=box(2.4,.08,1.5,M('#5a4636'),x,3.15,z+s*.55);r.rotation.x=s*.6}
   const sl=box(.7,.06,2.4,M('#e6c12f'),x+1.6,.65,z);sl.rotation.z=-.5}
- {const tm=new THREE.MeshStandardMaterial({color:'#1f7f86',transparent:true,opacity:.82,roughness:.4,metalness:.2});const c=box(10.6,.08,4.6,tm,-27.4,3.45,KZB+2.3,true,false);c.rotation.x=-.05;
-  for(const x of[-32.5,-27.4,-22.3])box(.1,3.4,.1,M('#2c6e72'),x,1.7,KZB+4.4)}
+ {const tm=new THREE.MeshStandardMaterial({color:'#1f7f86',transparent:true,opacity:.82,roughness:.4,metalness:.2});const c=box(6.6,.08,4.3,tm,-33.9,3.45,KZB+2.15,true,false);c.rotation.x=-.05;
+  for(const x of[-37.1,-33.9,-30.7])box(.1,3.4,.1,M('#2c6e72'),x,1.7,KZB+4.2)}
 }
 regB('new',{name:'新棟・幼兒園',lx:-37,ly:16,lz:28,cx:-37,cz:28,h:12.4,view:{p:[-30,20,62],g:[-36,5,28]},
- info:'依新棟 1～3F 建築平面圖、前庭照片與建興南路 42 巷街景建模：復興非營利幼兒園（委託辦理），總長約 33.6 公尺。北側（前庭）為 +120 開放走廊，白色二丁掛欄杆與紅磚飾板、第 4–6 軸突出樓梯間與入口階梯、沿走廊的無障礙坡道（紅磚地坪、外側不鏽鋼扶手、坡腳轉北貼共用走廊樓梯間西牆）；前庭為草地花園：U 形綠籬、龍柏、雞蛋花、踏石步道與「請勿停車」路障，北接花紋地磚廣場；南側（街道）為陽台走廊，每層兩處紅磚凸窗台與菱形飾磚、綠色遮陽篷，西端樓梯間為花磚格柵，東端廁所・廚房為白牆彩繪。1F 幼幼班 101（57 m²）、幼幼班 102（69 m²）、多功能辦公室與改建廚房；2F 幼兒園教室 201、202（各 69 m²）與男女廁；北側為走廊，東側共用走廊與樓梯連接南棟一樓幼兒園辦公室、二樓幼兒園活動室。',rooms:[]});
+ info:'依新棟 1～3F 建築平面圖、前庭照片與建興南路 42 巷街景建模：復興非營利幼兒園（委託辦理），總長約 33.6 公尺。北側（前庭）為 +120 開放走廊，白色二丁掛欄杆與紅磚飾板、第 4–6 軸突出樓梯間與入口階梯、沿走廊的無障礙坡道（紅磚地坪、外側不鏽鋼扶手、坡腳轉北貼共用走廊樓梯間西牆）；前庭為草地花園：U 形綠籬、龍柏、雞蛋花、踏石步道與「請勿停車」路障，北接花紋地磚廣場；南側（街道）為陽台走廊，每層兩處紅磚凸窗台與菱形飾磚、綠色遮陽篷，西端樓梯間為花磚格柵，東端廁所・廚房為白牆彩繪，與陽台齊平臨街；前院沿街為淺綠矮牆、黃色門柱與白色欄杆，中間是古銅色花鐵雙開門（門柱上有球燈）、黑底名牌與「雨露與新芽」佈告欄；東側共用走廊臨街為深灰二丁掛牆與白色欄杆小門，二樓灰磚陽台外凸、掛橘藍遮陽帆。1F 幼幼班 101（57 m²）、幼幼班 102（69 m²）、多功能辦公室與改建廚房；2F 幼兒園教室 201、202（各 69 m²）與男女廁；北側為走廊，東側共用走廊與樓梯連接南棟一樓幼兒園辦公室、二樓幼兒園活動室。',rooms:[]});
 rooms('new',[0,0,-1],20.0,kFL,[[1,'多功能辦公室',-47.5],[1,'幼幼班 101',-42],[1,'幼幼班 102',-35],[1,'廁所・廚房',-28],[2,'幼兒園教室 201',-44],[2,'幼兒園教室 202',-36],[2,'廁所',-28],[3,'教室 301',-44],[3,'教室 302',-36],[1,'共用走廊・樓梯',-22]]);
 label('中庭',0,2,0,'lbl area');
 
