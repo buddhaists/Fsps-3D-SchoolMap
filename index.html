@@ -258,13 +258,14 @@ plane(22,800,asphalt,109,40,0.03);plane(1.2,800,M('#5e8f45'),109,40,0.05);
 for(let z=-360;z<440;z+=8){plane(.25,4,lineW,103.5,z,0.05);plane(.25,4,lineW,114.5,z,0.05)}
 for(let i=0;i<10;i++)plane(22,1,lineW,109,-6+i*2,0.06);
 // 建興南路42巷 (south straight + diagonal to SW)
-plane(155,8,asphalt,47.5,46.5,0.03);for(let x=-28;x<120;x+=8)plane(4,.25,M('#f2c94c'),x,46.5,0.05);
-{const L=Math.hypot(95,66.5),a=Math.atan2(66.5,-95);plane(L,8,asphalt,-77.5,79.75,0.031,-a+Math.PI)}
+plane(151,8,asphalt,49.5,41.5,0.03);for(let x=-20;x<120;x+=8)plane(4,.25,M('#f2c94c'),x,41.5,0.05);
+{const L=Math.hypot(102.1,71.5),a=Math.atan2(71.5,-102.1);plane(L,8,asphalt,-73.95,77.25,0.031,-a+Math.PI)}
+plane(141,2.9,M('#a8a49b',{roughness:.95}),39.5,36.05,0.035);// sidewalk along 南棟 / 東棟
 // 建興南路50巷 (west)
 plane(8,320,asphalt,-150,30,0.03);
 // 興安街 / 復興路376巷
 plane(7,110,asphalt,10,105,0.03);plane(7,110,asphalt,62,105,0.03);
-label('復興路',109,2,-70,'lbl area');label('建興南路 42 巷',40,2,48,'lbl area');label('建興南路',-95,2,92,'lbl area');label('建興南路 50 巷',-150,2,-20,'lbl area');label('興安街',10,2,80,'lbl area');label('復興路 376 巷',62,2,85,'lbl area');
+label('復興路',109,2,-70,'lbl area');label('建興南路 42 巷',40,2,43,'lbl area');label('建興南路',-95,2,92,'lbl area');label('建興南路 50 巷',-150,2,-20,'lbl area');label('興安街',10,2,80,'lbl area');label('復興路 376 巷',62,2,85,'lbl area');
 // campus surfaces
 plane(76.4,37,paving,-0.4,0.5,0.04);// courtyard
 for(const [x,z,w,d] of[[-24,-11,12,5],[-6,-11,10,5],[14,-11,12,5],[8,9,12,6]])plane(w,d,M('#5c9a44',{map:grass}),x,z,0.05);
@@ -275,11 +276,11 @@ plane(16,60,M('#ffffff',{map:brick}),58.5,1,0.045);// east plaza in front of 東
 plane(28,13,asphalt,80,31,0.035);for(let i=0;i<9;i++)plane(.2,5,lineW,68+i*3,27.5,0.05);
 plane(28,18,M('#5f9a45',{map:grass}),80,16,0.04);
 plane(30,44,M('#5f9a45',{map:grass}),81,-28,0.036);// NE lawn
-plane(60,5,concrete,-5,38.5,0.04);plane(95,4,concrete,-13,-40,0.04);
+plane(95,4,concrete,-13,-40,0.04);
 // fence / walls
 const wallM=M('#d8d1c2');const fenceMat=new THREE.MeshStandardMaterial({color:'#2f5d3a',transparent:true,opacity:.55});
 function fence(x0,z0,x1,z1){const len=Math.hypot(x1-x0,z1-z0),a=Math.atan2(z1-z0,x1-x0);const w=new THREE.Mesh(new THREE.BoxGeometry(len,.8,.35),wallM);w.position.set((x0+x1)/2,.4,(z0+z1)/2);w.rotation.y=-a;w.castShadow=w.receiveShadow=true;scene.add(w);const f=new THREE.Mesh(new THREE.BoxGeometry(len,1.2,.08),fenceMat);f.position.set((x0+x1)/2,1.4,(z0+z1)/2);f.rotation.y=-a;scene.add(f)}
-fence(-140,-50,96,-50);fence(96,-50,96,-5);fence(96,7,96,41);fence(96,41,-30,41);fence(-30,41,-110,98);fence(-110,98,-140,98);fence(-140,98,-140,-40);fence(-140,-48,-140,-50);
+fence(-140,-50,96,-50);fence(96,-50,96,-5);fence(96,7,96,37.3);fence(96,37.3,38,37.3);fence(-30,41,-110,98);fence(-110,98,-140,98);fence(-140,98,-140,-40);fence(-140,-48,-140,-50);
 
 /* ---------- track & field ---------- */
 const TR={cx:-78,cz:15,H:30,Ri:16,Ro:22.5};
@@ -1038,8 +1039,12 @@ rooms('east',[-1,0,0],EX0,eFL,[[1,'總務處・學務處 (104)',EZS-12.7],[1,'�
 
 /* --- 南棟 --- axes 1(W)→14(E), 57 m; GL 1.45, floors 3.6, parapet 1.1
    north face (中庭 side) is one plane with the front of the open corner block at its west end (photos from the entrance stair
-   and the 前庭): the solid block starts 4 m in (SXW); the west 4 m bay is the open corner block in front of the kindergarten office */
-const SX0=-19.2,SX1=37.8,SXW=-15.2,SZ0=16,SZ1=27.5,sFL=[1.45,5.05,8.65];
+   and the 前庭): the solid block starts 4 m in (SXW); the west 4 m bay is the open corner block in front of the kindergarten office.
+   street side (建興南路42巷 street views 2024-02): the building stands close to the sidewalk – an enclosed 1F front with big
+   green-tinted windows and yellow pilasters, open 2F/3F front corridors with white parapets and projecting balcony boxes, square
+   columns carrying AC units and red/yellow/blue/purple/white downpipes from the eave to the ground, a light low-pitched eave; in
+   front of the 1F a sunken light well (basement windows) under a sloping concrete cover, edged by a granite curb with rainbow posts */
+const SX0=-19.2,SX1=37.8,SXW=-15.2,SZ0=16,SZ1=29.4,SZF=31.4,SZP=32.0,sFL=[1.45,5.05,8.65];
 const SSEG=[['room',5],['wc',4],['st',4],['cls',9],['cls',9],['cls',9],['cls',9],['st',4]];
 function southPaint(P,flip){const segs=flip?[...SSEG].reverse():SSEG;
  P.rect(0,0,57,1.45,'#d7d1c4');
@@ -1050,13 +1055,47 @@ function southPaint(P,flip){const segs=flip?[...SSEG].reverse():SSEG;
   P.rect(x,y0,.25,3.6,'#cfc6b4');x+=w});
   P.rect(0,y0,57,1.1,'#f1ede3');P.hl(y0+1.1,'#bdb5a5',.06);P.hl(y0,'#f8f5ee',.22)});
  P.rect(0,12.25,57,1.1,'#f1ede3');P.hl(12.25,'#f8f5ee',.22);P.hl(13.25,'#c9c1b1',.1)}
-const southN=facade(SX1-SXW,13.35,P=>southPaint(P,true)),southS=facade(SX1-SXW,13.35,P=>southPaint(P,false));
+// classroom wall behind the open 2F/3F front corridors: windows + doors, white mosaic tile
+function southBack(P,L,segs){P.rect(0,0,L,13.35,'#eceae4');let x=0;segs.forEach(([t,w])=>{[5.05,8.65].forEach(y0=>{
+  if(t==='cls'||t==='room'){P.rect(x+.3,y0+.05,.9,2.3,'#8b7a63');for(let k=0;k<3;k++)P.win(x+1.6+k*2.35,y0+1.0,2.0,1.6,{c:3,r:2})}
+  if(t==='wc')P.win(x+1.2,y0+2.0,1.6,.6,{c:2,r:1});if(t==='st')P.louver(x+.6,y0+1.0,w-1.2,2.3)});x+=w})}
+const SSEGS=SSEG,southN=facade(SX1-SXW,13.35,P=>southPaint(P,true)),southS=facade(SX1-SXW,13.35,P=>southBack(P,SX1-SXW,SSEGS));
 block({x0:SXW,x1:SX1,z0:SZ0,z1:SZ1,h:13.35,n:southN,s:southS,id:'south'});
-{const wS=facade(SXW-SX0,13.35,P=>{P.rect(0,0,4,1.45,'#d7d1c4');sFL.forEach(y0=>{P.win(.6,y0+1.3,2.8,1.75,{c:4,r:2});P.rect(0,y0,4,1.1,'#f1ede3');P.hl(y0,'#f8f5ee',.22)});P.rect(0,12.25,4,1.1,'#f1ede3')},'#ddd6c8');
- block({x0:SX0,x1:SXW,z0:19,z1:SZ1,h:13.35,s:wS,n:'#f1ede3',w:'#e9e3d6',id:'south'})}
-solar(SX0+2,SX1-2,SZ0+1,SZ1-1,13.35);
-regB('south',{name:'南棟',lx:9,ly:17,lz:21.75,cx:9,cz:21.75,h:13.35,view:{p:[10,20,-2],g:[10,6,25]},
- info:'依南棟立面圖（南北東西向）與 1～3F 平面配置圖建模：3 層，軸線 1–14 全長 57 公尺、深 11.5 公尺（北側後走廊 2 m、教室 6 m、南側前走廊 3.5 m），北面與西端共用走廊轉角樓塊切齊成一平面，樓高 360 cm，總高約 13.35 公尺。西端為辦公室、廁所與樓梯，中段 4 間教室，東端樓梯，東西兩端分別緊鄰新棟與東棟。',rooms:[]});
+block({x0:SX0,x1:SXW,z0:19,z1:SZ1,h:13.35,s:facade(4,13.35,P=>southBack(P,4,[['room',4]])),n:'#f1ede3',w:'#e9e3d6',id:'south'});
+{const regS=o=>{o.userData.building='south';pickables.push(o);occluders.push(o);return o};
+ const tile=canvasTex(128,64,(g,w,h)=>{g.fillStyle='#d8d6d0';g.fillRect(0,0,w,h);for(let r=0;r<8;r++)for(let c=0;c<16;c++){g.fillStyle=`hsl(40,5%,${90+Math.random()*6}%)`;g.fillRect(c*8+1,r*8+1,6,6)}});
+ const TMs=(rx,ry)=>{const c=tile.clone();c.wrapS=c.wrapT=THREE.RepeatWrapping;c.repeat.set(Math.max(rx,.3),Math.max(ry,.3));c.needsUpdate=true;return new THREE.MeshStandardMaterial({map:c,roughness:.8})};
+ const tw=(x0,x1,y0,y1,z0,z1)=>{const w=x1-x0,h=y1-y0,d=z1-z0;return regS(box(w,h,d,TMs(Math.max(w,d)/1.0,h/.5),(x0+x1)/2,(y0+y1)/2,(z0+z1)/2))};
+ const cbS=(x0,x1,y0,y1,z0,z1,m,r=true)=>{const o=box(x1-x0,y1-y0,z1-z0,m,(x0+x1)/2,(y0+y1)/2,(z0+z1)/2);return r?regS(o):o};
+ const conc=M('#b3b0a8',{roughness:.9}),soff=M('#f1efe9',{emissive:'#3e3d3a'});
+ // enclosed 1F front: big windows, yellow pilasters at the bay lines
+ const f1=facade(SX1-SX0,5.05,P=>{const L=SX1-SX0;P.rect(0,0,L,1.45,'#d9d6cf');let x=4;
+   [['room',4],...SSEG].forEach(([t,w],i)=>{const x0=i?x:0;if(i)x+=w;const W=i?w:4;
+    if(t==='cls'||t==='room'){for(let k=0;k<Math.floor(W/2.25);k++)P.win(x0+.4+k*2.25,1.75,2.0,2.4,{c:3,r:3,f:'#e9efe6'})}
+    if(t==='wc')P.win(x0+1.1,3.0,1.8,.8,{c:2,r:1});if(t==='st')P.louver(x0+.6,1.8,W-1.2,2.4);
+    P.rect(x0,1.45,.35,3.6,'#e2b84a')});P.rect(L-.35,1.45,.35,3.6,'#e2b84a');P.hl(1.45,'#c9c4b8',.12)},'#efede8');
+ block({x0:SX0,x1:SX1,z0:SZ1,z1:SZF,h:5.05,s:f1,n:'#eceae4',w:'#eceae4',e:'#eceae4',id:'south',roof:'#c9c6bf',foot:false});
+ // 2F/3F front corridors: slabs, parapets, balcony boxes, columns, eave
+ for(const y of[8.65,12.25])cbS(SX0,SX1,y-.35,y,SZ1,SZP,conc),cbS(SX0,SX1,y-.37,y-.35,SZ1,SZP-.05,soff,false);
+ cbS(SX0,SX1,4.75,5.05,SZF,SZP,conc);
+ const bays=[SX0,SXW,SXW+5,SXW+9,SXW+13,SXW+22,SXW+31,SXW+40,SXW+49,SX1];
+ for(const y of[5.05,8.65]){tw(SX0,SX1,y,y+1.1,SZP-.18,SZP);cbS(SX0-.02,SX1+.02,y+1.1,y+1.16,SZP-.22,SZP+.03,conc,false)}
+ const boxes=[SXW+2.5,SXW+17.5,SXW+26.5,SXW+35.5,SXW+44.5];
+ for(const y of[5.05,8.65])for(const cx of boxes){const a=cx-1.3,b=cx+1.3;tw(a,b,y-.35,y+1.25,SZP,SZP+.75);cbS(a-.04,b+.04,y+1.25,y+1.31,SZP-.02,SZP+.79,conc,false);cbS(a,b,y-.55,y-.35,SZP,SZP+.75,conc,false)}
+ const pipeC=['#d8343a','#e8b923','#2f6fc4','#9a7fc0','#f2f2ee'];
+ bays.forEach((x,i)=>{const xc=Math.min(Math.max(x,SX0+.3),SX1-.3);tw(xc-.3,xc+.3,5.05,12.25,SZP-.55,SZP-.05);
+  const pm=M(pipeC[i%5],{roughness:.5});const pp=new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,13.0,6),pm);pp.position.set(xc+.42,6.5,SZP+.08);scene.add(pp);
+  if(i%2===0&&i<bays.length-1){box(.8,.55,.32,M('#f1f1ee'),xc+.9,10.6,SZP-.2,true,false);box(.8,.55,.32,M('#f1f1ee'),xc+.9,7.0,SZP-.2,true,false)}});
+ {const e=box(SX1-SX0+.4,.08,3.4,M('#e9e8e4',{roughness:.6}),(SX0+SX1)/2,12.95,SZ1+1.55);e.rotation.x=.16;cbS(SX0-.2,SX1+.2,12.6,12.9,SZP+.25,SZP+.33,M('#f6f5f1'),false)}
+ // sunken light well in front of the 1F: dark pit with low windows, sloping concrete cover, granite curb along the sidewalk
+ plane(SX1-SX0,34.4-SZF,M('#2a2d2c',{roughness:1}),(SX0+SX1)/2,(SZF+34.4)/2,.045);
+ {const cv=box(SX1-SX0,.12,Math.hypot(2.7,.7),M('#c9c7c1',{roughness:.9}),(SX0+SX1)/2,1.0,SZF+1.42,true,true);cv.rotation.x=Math.atan2(.7,2.7);regS(cv);
+  for(let x=SX0+1;x<SX1-1;x+=2.4)box(1.8,.45,.04,M('#3c4a52',{roughness:.3}),x+.9,.4,SZF+.03,false,false)}
+ cbS(SX0,SX1,0,.45,34.3,34.6,M('#b7b2a9',{roughness:.85}));
+}
+solar(SXW+1,SX1-2,SZ0+1,SZ1-1,13.35);
+regB('south',{name:'南棟',lx:9,ly:17,lz:23.7,cx:9,cz:23.7,h:13.35,view:{p:[10,20,-2],g:[10,6,25]},
+ info:'依南棟立面圖（南北東西向）與 1～3F 平面配置圖建模：3 層，軸線 1–14 全長 57 公尺、深 11.5 公尺（北側後走廊 2 m、教室 6 m、南側前走廊 3.5 m），北面與西端共用走廊轉角樓塊切齊成一平面；臨建興南路 42 巷的南面依街景：1F 封閉大窗與黃色壁柱、2F／3F 開放走廊與外凸陽台、柱上冷氣與紅黃藍紫白落水管，1F 前方為採光井與斜面水泥蓋板，人行道邊緣為花崗石緣石與彩色欄杆，樓高 360 cm，總高約 13.35 公尺。西端為辦公室、廁所與樓梯，中段 4 間教室，東端樓梯，東西兩端分別緊鄰新棟與東棟。',rooms:[]});
 rooms('south',[0,0,-1],SZ0,sFL,[[1,'青發幼辦公室',SX0+4.5],[1,'課照4 (73)',2.3],[1,'課照3 (72)',11.3],[1,'會議室 (40)',20.3],[1,'教務處 (12)',29.3],
  [2,'活動室／閱讀室',SX0+4.5],[2,'303 (79)',2.3],[2,'302 (78)',11.3],[2,'301 (77)',20.3],[2,'社會一／課照6 (76)',29.3],
  [3,'活動室',SX0+4.5],[3,'604 (85)',2.3],[3,'603 (83)',11.3],[3,'602 (82)',20.3],[3,'601 (81)',29.3],[1,'廁所',SX0+11],[1,'樓梯',SX0+15],[1,'樓梯',35.8]]);
@@ -1321,13 +1360,13 @@ box(.18,.4,.18,trunkM,-25,.2,16.4,false)}
   //   grey-tile parapet box at 2F projecting over the walk (brown slab edge), a recessed 3F parapet and a tiled column
   const gT=mkTile(30,3,44,'#77746e'),XG=KXC+1.05,ZG=KZB-.45;
   for(const y of[4.8,8.4,KR])cb(KXC,KX1,y-.4,y,zE,ZG,conc,true);
-  cb(XG,KX1,4.4,4.8,ZG,KZB+.35,M('#7a5f52'),true);cb(XG,KX1,8.0,8.4,ZG,KZB,conc,true);cb(XG,KX1,KR-.4,KR,ZG,KZB-.2,conc,true);
+  cb(XG,KX1,4.4,4.8,ZG,KZB+.35,M('#7a5f52'),true);cb(XG,KX1,KR-.4,KR,ZG,KZB-.2,conc,true);
   cb(KXC,KX1,0,.15,z0,KZB,M('#c9c5bb'),true);
   tb(KXC,KXC+.45,0,KR,KZN-.47,KZN-.03);
   for(const y of[4.8,8.4])tb(KXC,KXC+.15,y,y+1.05,zE,KZN);
   tb(KXC,XG,0,KAT,ZG-.3,ZG,gT);
   tb(XG,KX1,4.8,5.95,KZB+.17,KZB+.35,gT);tb(KX1-.18,KX1,4.8,5.95,ZG,KZB+.35,gT);cb(XG-.03,KX1+.03,5.95,6.02,ZG,KZB+.38,conc);
-  tb(XG,KX1,8.4,9.45,KZB-.4,KZB-.25,gT);tb(XG,KX1,KR,KAT,KZB-.45,KZB-.2,gT);
+  cb(XG,KX1,8.0,8.4,ZG,KZB+.35,M('#7a5f52'),true);tb(XG,KX1,8.4,9.55,KZB+.17,KZB+.35,gT);tb(KX1-.18,KX1,8.4,9.55,ZG,KZB+.35,gT);cb(XG-.03,KX1+.03,9.55,9.62,ZG,KZB+.38,conc);tb(KX1-.55,KX1-.05,4.8,8.0,KZB-.15,KZB+.35,gT);tb(XG,KX1,KR,KAT,KZB-.45,KZB-.2,gT);
   tb(KX1-.55,KX1-.05,0,4.4,KZB-.15,KZB+.35,gT);
   tb(KXC,KXC+.2,KR,KAT,zE,KZN);
   // sun sails: orange one under the 2F box, blue one sloping east over 南棟's front yard
@@ -1365,7 +1404,7 @@ box(.18,.4,.18,trunkM,-25,.2,16.4,false)}
   cb(XG+.25,KX1-.55,.15,1.5,KZB-1.3,KZB-1.25,M('#f3f3f0'));for(let x=XG+.3;x<KX1-.6;x+=.15)cb(x,x+.04,.15,1.5,KZB-1.32,KZB-1.24,gm);
   {const t=canvasTex(96,128,(g,w,h)=>{g.fillStyle='#e9d55a';g.fillRect(0,0,w,h);for(let i=0;i<14;i++){g.fillStyle=`hsl(${Math.random()*360},60%,60%)`;g.fillRect(8+Math.random()*70,14+Math.random()*100,14,10)}g.fillStyle='#3a6a2a';g.font=`700 12px ${FONT}`;g.textAlign='center';g.fillText('公 告',w/2,12)});
    const nb=new THREE.Mesh(new THREE.PlaneGeometry(.6,.85),new THREE.MeshStandardMaterial({map:t}));nb.position.set(XG+.65,1.35,KZB-1.2);scene.add(nb)}
-  {const x0=XG+.25,x1=-12.5,zf=KZB+.25,cols=['#3b78c4','#e8c23a','#e46d9a','#5bb04a','#ef8a3a'];cb(x0,x1,0,.35,zf-.15,zf+.15,M('#b9b5ab'),true);
+  {const x0=XG+.25,x1=37.6,zf=KZB+.25,cols=['#3b78c4','#e8c23a','#e46d9a','#5bb04a','#ef8a3a'];
    let k=0;for(let x=x0+.1;x<x1;x+=.32)cb(x,x+.05,.35,1.25,zf-.03,zf+.03,M(cols[k++%5]));cb(x0,x1,1.2,1.25,zf-.03,zf+.03,M('#3b78c4'));
    const t=canvasTex(640,96,(g,w,h)=>{g.fillStyle='#fbf6d8';g.fillRect(0,0,w,h);g.fillStyle='#c0285a';g.font=`900 40px ${FONT}`;g.textAlign='center';g.fillText('屏東縣屏東復興非營利幼兒園',w/2+30,44);
     g.font=`700 22px ${FONT}`;g.fillStyle='#5a3a8a';g.fillText('（委託財團法人辦理）',w/2+30,80);g.fillStyle='#f2a93b';g.beginPath();g.arc(42,48,26,0,7);g.fill()});
@@ -1468,7 +1507,7 @@ const WS={x:-132,z:-34};
 const anemo=new THREE.Group();{box(.12,6,.12,M('#ccc'),WS.x,3,WS.z);const hub=new THREE.Mesh(new THREE.CylinderGeometry(.08,.08,.3),M('#ddd'));anemo.add(hub);for(let i=0;i<3;i++){const a=i/3*Math.PI*2;const arm=new THREE.Mesh(new THREE.BoxGeometry(.9,.04,.04),M('#ddd'));arm.position.set(Math.cos(a)*.45,0,Math.sin(a)*.45);arm.rotation.y=-a;anemo.add(arm);const cup=new THREE.Mesh(new THREE.SphereGeometry(.14,10,8,0,Math.PI),M('#e33'));cup.position.set(Math.cos(a)*.9,0,Math.sin(a)*.9);cup.rotation.y=-a;anemo.add(cup)}anemo.position.set(WS.x,6.1,WS.z);scene.add(anemo);box(.9,1.2,.7,M('#f5f5f5'),WS.x,1.6,WS.z);label('校園氣象站',WS.x,8,WS.z,'lbl area')}
 // street lamps
 const lampMat=new THREE.MeshStandardMaterial({color:'#fff',emissive:'#ffcf7a',emissiveIntensity:0});
-for(const [x,z] of[[98,-40],[98,-20],[98,25],[98,40],[-20,43],[20,43],[60,43],[-138,0],[-138,40],[-15,-2],[15,-2],[-30,10],[25,12],[70,8]]){const p=new THREE.Mesh(new THREE.CylinderGeometry(.08,.1,6),M('#555'));p.position.set(x,3,z);scene.add(p);const h=new THREE.Mesh(new THREE.SphereGeometry(.35,12,8),lampMat);h.position.set(x,6.1,z);scene.add(h)}
+for(const [x,z] of[[98,-40],[98,-20],[98,25],[98,40],[-21,37.1],[20,37.1],[60,37.1],[-138,0],[-138,40],[-15,-2],[15,-2],[-30,10],[25,12],[70,8]]){const p=new THREE.Mesh(new THREE.CylinderGeometry(.08,.1,6),M('#555'));p.position.set(x,3,z);scene.add(p);const h=new THREE.Mesh(new THREE.SphereGeometry(.35,12,8),lampMat);h.position.set(x,6.1,z);scene.add(h)}
 const nightLights=[[0,0],[75,8],[-78,15]].map(([x,z])=>{const l=new THREE.PointLight('#ffcf7a',0,100,1.4);l.position.set(x,12,z);scene.add(l);return l});
 // trees
 setLoad(65,'正在種植校園樹木與周邊街廓…');
@@ -1477,7 +1516,7 @@ const trunkM=M('#6b4a2b'),crownMs=['#2f6b2c','#3b7d32','#285e2a','#4a8a3a'].map(
 function tree(x,z,s=1){const g=new THREE.Group();const t=new THREE.Mesh(trunkG,trunkM);t.position.y=1.5;t.castShadow=true;g.add(t);const c=new THREE.Mesh(crownG,crownMs[(Math.random()*4)|0]);c.position.y=4.2;c.scale.set(1,.85,1);c.castShadow=true;g.add(c);g.scale.setScalar(s*(0.8+Math.random()*.5));g.position.set(x,0,z);g.rotation.y=Math.random()*6;scene.add(g)}
 for(let x=-134;x<92;x+=9)tree(x+Math.random()*3,-48+Math.random()*1.5,1.1);
 for(let z=-40;z<95;z+=8)tree(-137+Math.random()*1.5,z,1.1);
-for(let x=-26;x<92;x+=9)tree(x,39.5,.9);
+for(let x=-26;x<92;x+=9)tree(x,36.4,.9);
 for(let t=0.1;t<1;t+=.12)tree(-30-80*t+2,41+57*t-3,1);
 for(const [x,z] of[[-20,-12],[-2,-12],[16,-10],[-18,9],[-17.2,10.2],[10,10],[28,6],[60,-40],[68,-36],[76,-30],[84,-22],[62,-22],[72,-14],[88,-40],[58,34],[92,28],[-110,-40],[-98,-44],[-56,-38],[-56,60],[-62,70],[-100,66],[-112,52],[-125,40],[-130,60],[-118,-30],[-128,-6],[-55,-25]])tree(x,z,1.3);
 // neighbourhood houses
@@ -1515,7 +1554,7 @@ const vball=new THREE.Mesh(new THREE.SphereGeometry(.2,14,10),M('#f7f1d0'));vbal
 const teacher=person({shirt:'#2c3e50',pants:'#555',role:'老師',name:'林老師',act:'在司令台主持朝會'});teacher.base=1.3;teacher.g.position.set(STG.x+1,1.3,STG.z);teacher.g.rotation.y=Math.PI/2;
 const guard=person({shirt:'#34495e',pants:'#222',cap:'#222',role:'警衛',name:'陳伯伯',act:'在正門指揮交通'});guard.g.position.set(93,0,GZ+3);guard.g.rotation.y=Math.PI/2;
 const principal=person({shirt:'#7f1d1d',pants:'#333',role:'校長',name:'校長',act:'正在巡視校園'});
-const zones=[[[-30,-13],[-10,-14],[10,-12],[30,-13],[32,10],[10,10],[-14,8.5],[-33,0],[0,2],[20,0]],[[56,3],[70,3],[86,3],[60,-8],[75,-12],[64,10]],[[-50,-40],[-20,-41],[10,-40],[30,-41]],[[-10,38],[10,38],[30,38],[45,38]],[[-55,-30],[-56,0],[-56,30],[-54,60]]];
+const zones=[[[-30,-13],[-10,-14],[10,-12],[30,-13],[32,10],[10,10],[-14,8.5],[-33,0],[0,2],[20,0]],[[56,3],[70,3],[86,3],[60,-8],[75,-12],[64,10]],[[-50,-40],[-20,-41],[10,-40],[30,-41]],[[-10,35.8],[10,35.8],[30,35.8],[45,35.8]],[[-55,-30],[-56,0],[-56,30],[-54,60]]];
 const walkers=[];for(let i=0;i<16;i++){const p=person({shirt:i%3?'#ffffff':'#f2b705',pants:i%2?'#1e3a8a':'#2c3e50',scale:.8+Math.random()*.2,role:i===3?'家長':'學生',name:names[i%names.length],act:'在校園散步'});p.zone=zones[i<7?0:i<10?1:i<12?2:i<14?3:4];const w=p.zone[(Math.random()*p.zone.length)|0];p.g.position.set(w[0]+Math.random()*3,0,w[1]+Math.random()*3);p.tgt=null;p.wait=Math.random()*3;walkers.push(p)}
 principal.zone=zones[0];walkers.push(principal);principal.g.position.set(20,0,0);principal.wait=0;
 const kids=[];for(let i=0;i<6;i++){const p=person({shirt:['#ff9f0a','#ff375f','#64d2ff','#30d158','#ffd60a','#bf5af2'][i],pants:'#fff',scale:.55,role:'幼兒園小朋友',name:['小熊','小兔','小象','小鹿','小魚','小鳥'][i],act:'在幼兒園前玩老鷹抓小雞'});kids.push(p)}
@@ -1528,7 +1567,7 @@ function car(o){const g=new THREE.Group();const L=o.bus?10:4.2,W=o.bus?2.5:1.8,H
  const wg=new THREE.CylinderGeometry(.35,.35,.25,14);wg.rotateZ(Math.PI/2);const wheels=[];for(const sx of[-1,1])for(const sz of[-1,1]){const w=new THREE.Mesh(wg,M('#111'));w.position.set(sx*W/2,.35,sz*L*.32);g.add(w);wheels.push(w)}
  scene.add(g);const v={g,wheels,...o};cars.push(v);return v}
 for(let i=0;i<10;i++){const dir=i%2?1:-1;car({col:carCols[i%7],axis:'z',lane:dir>0?104:114,dir,pos:-300+i*65,v:9+Math.random()*6,bus:i===4,r0:-360,r1:420})}
-for(let i=0;i<4;i++){const dir=i%2?1:-1;car({col:carCols[(i+3)%7],axis:'x',lane:dir>0?48.3:44.7,dir,pos:-20+i*35,v:6+Math.random()*3,r0:-28,r1:122})}
+for(let i=0;i<4;i++){const dir=i%2?1:-1;car({col:carCols[(i+3)%7],axis:'x',lane:dir>0?43.3:39.7,dir,pos:-15+i*35,v:6+Math.random()*3,r0:-20,r1:122})}
 for(let i=0;i<3;i++){const g=new THREE.Group();const b=new THREE.Mesh(new THREE.BoxGeometry(.5,.7,1.6),M(carCols[i+1]));b.position.y=.6;g.add(b);const r=person({shirt:'#555',pants:'#333',cap:'#eee',role:'騎士',name:'路人',act:'騎機車經過'});r.g.position.set(0,.3,-.1);g.add(r.g);scene.add(g);cars.push({g,wheels:[],axis:'z',lane:i%2?-148.5:-151.5,dir:i%2?1:-1,pos:-60+i*70,v:7,r0:-120,r1:180})}
 for(let i=0;i<9;i++){if(Math.random()<.3)continue;const c=car({col:carCols[i%7],static:true});c.g.position.set(68.5+i*3,0,27.6)}
 for(let i=0;i<9;i++){if(Math.random()<.4)continue;const c=car({col:carCols[(i+2)%7],static:true});c.g.position.set(68.5+i*3,0,35);c.g.rotation.y=Math.PI}
@@ -1631,8 +1670,8 @@ updDash();setInterval(updDash,1000);
 /* ---------- radar minimap ---------- */
 const rc=$('radarC'),rg=rc.getContext('2d');const RB={x0:-160,x1:130,z0:-62,z1:140};
 const toR=(x,z)=>[(x-RB.x0)/(RB.x1-RB.x0)*rc.width,(z-RB.z0)/(RB.z1-RB.z0)*rc.height];
-function drawRadar(){rg.fillStyle='#0d2418';rg.fillRect(0,0,rc.width,rc.height);rg.fillStyle='#3a3f45';let [a,b]=toR(98,0);rg.fillRect(a,0,toR(120,0)[0]-a,rc.height);[a,b]=toR(-30,42.5);rg.fillRect(a,b,rc.width,toR(0,50.5)[1]-b);
- rg.strokeStyle='#3a3f45';rg.lineWidth=7;rg.beginPath();rg.moveTo(...toR(-30,46.5));rg.lineTo(...toR(-125,113));rg.stroke();
+function drawRadar(){rg.fillStyle='#0d2418';rg.fillRect(0,0,rc.width,rc.height);rg.fillStyle='#3a3f45';let [a,b]=toR(98,0);rg.fillRect(a,0,toR(120,0)[0]-a,rc.height);[a,b]=toR(-23,37.5);rg.fillRect(a,b,rc.width,toR(0,45.5)[1]-b);
+ rg.strokeStyle='#3a3f45';rg.lineWidth=7;rg.beginPath();rg.moveTo(...toR(-22.9,41.5));rg.lineTo(...toR(-125,113));rg.stroke();
  const sx=rc.width/(RB.x1-RB.x0),sz=rc.height/(RB.z1-RB.z0);rg.strokeStyle='#c96a4f';rg.lineWidth=6;rg.beginPath();const c=toR(TR.cx,TR.cz);rg.ellipse(c[0],c[1],19*sx,49*sz,0,0,7);rg.stroke();
  for(const [x0,z0,x1,z1,col] of foot){const p=toR(x0,z0),q=toR(x1,z1);rg.fillStyle=col;rg.fillRect(p[0],p[1],q[0]-p[0],q[1]-p[1])}
  rg.fillStyle='#3c9a86';[a,b]=toR(-127,-26);rg.fillRect(a,b,16*sx,50*sz);
