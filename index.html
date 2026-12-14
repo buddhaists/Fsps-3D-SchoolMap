@@ -145,7 +145,7 @@ body.walking #joy{display:block}body.walking #radar,body.walking #dash,body.walk
 <div id="radar" class="glass"><span>方位雷達 N▲</span><canvas id="radarC" width="400" height="300"></canvas></div>
 <div id="tour" class="glass"></div>
 <aside id="info" class="glass"><button class="x" id="infoX" aria-label="關閉">×</button><div id="infoBody"></div></aside>
-<div id="walkHud" class="glass"><b id="wLoc">東棟 1F</b><div class="wf"><button data-f="0">1F</button><button data-f="1">2F</button><button data-f="2">3F</button><button id="wNorth">北棟後樓梯</button><button id="wExit">離開</button></div><small class="kb">W A S D／方向鍵移動・拖曳畫面轉視角・Shift 加速・Esc 離開</small><small class="tc">左下搖桿移動・在畫面上滑動轉視角</small></div>
+<div id="walkHud" class="glass"><b id="wLoc">東棟 1F</b><div class="wf"><button data-f="0">1F</button><button data-f="1">2F</button><button data-f="2">3F</button><button id="wNorthF">北棟前走廊</button><button id="wNorth">北棟後樓梯</button><button id="wExit">離開</button></div><small class="kb">W A S D／方向鍵移動・拖曳畫面轉視角・Shift 加速・Esc 離開</small><small class="tc">左下搖桿移動・在畫面上滑動轉視角</small></div>
 <div id="joy" aria-label="移動搖桿"><div id="joyK"></div></div>
 <div id="hint">拖曳旋轉・滾輪或雙指縮放・點選建築與人物</div>
 
@@ -344,24 +344,18 @@ const NT=['y','r','b','w','r','y','ban1','y','st','y','ban2','y','r','y','y'];
 const NMX=NX0+10.5;// axis 3
 const nFL=[1.55,5.15,8.75];
 const yellowM=M('#f2c811'),planters=[];
-const northFront=facade(69.5,13.4,P=>{
- P.rect(0,0,69.5,1.55,'#d6d0c4');P.rect(0,12.35,69.5,1.05,'#ece4d2');P.hl(12.35,'#cfc5b0',.12);P.hl(13.28,'#bfb6a2',.12);
- nFL.forEach(y=>P.hl(y,'#ddd3be',.18));
- let x=0;NB.forEach((bw,i)=>{const t=NT[i],cx=x+bw/2;
-  P.rect(x,1.55,.3,10.8,'#e2d8c3');
-  if(t==='y'){nFL.forEach(y=>{P.win(x+.55,y+1.1,bw-1.1,2.25,{c:5,r:3});P.rect(cx-bw*.33,y+.15,bw*.66,.95,'#f2c811');P.frame(cx-bw*.33,y+.15,bw*.66,.95,'#b89a10',1)});planters.push(NMX+cx,bw)}
-  if(t==='b')nFL.forEach(y=>P.win(x+.55,y+.6,bw-1.1,2.6,{c:5,r:3}));// front elevation: blue bay has windows but no yellow planters
-  if(t==='r'||t.startsWith('ban')){P.rect(cx-bw*.36,1.55,bw*.72,10.7,'#f7f5ef');nFL.forEach(y=>P.circ(cx,y+1.9,.9))}
-  if(t==='b'){P.rect(cx-bw*.36,4.85,bw*.72,4.95,'#1f5fc4');P.circ(cx,7.35,.85,{ring:'#cfd9e6'})}
-  if(t==='w'){P.rect(cx-bw*.33,1.55,bw*.66,10.6,'#fbfaf6');P.rect(cx-bw*.33,1.55,bw*.66,1.4,'#c4d3dc')}
-  if(t.startsWith('ban')){P.rect(cx-bw*.3,1.7,bw*.6,10.4,'#fcfcfa');P.frame(cx-bw*.3,1.7,bw*.6,10.4,'#9aa0a6',1.5);
-   const cols=['#f2b705','#e74c3c','#3498db','#2ecc71','#9b59b6'];for(let k=0;k<7;k++){P.g.fillStyle=cols[k%5];const tx=(cx-bw*.22+(k%3)*.55)*14,ty=(13.4-11.7+Math.floor(k/3)*.5)*14;P.g.beginPath();P.g.moveTo(tx,ty);P.g.lineTo(tx+7,ty);P.g.lineTo(tx+3.5,ty+6);P.g.fill()}
-   if(t==='ban1'){P.text('適性樂學',cx+.75,10.3,.6,'#444',true);P.text('關懷有愛',cx,10.3,.6,'#444',true);P.text('多元永續',cx-.75,10.3,.6,'#444',true)}
-   else P.text('屏東市復興國民小學',cx,10.6,.82,'#335',true)}
-  if(t==='st'){P.xpanel(x+.4,8.9,bw-.8,3.3,'#d3dde3');P.xpanel(x+.4,5.2,bw-.8,3.6,'#d3dde3');P.stairs(cx-2.1,0,4.2,4.9);
-   P.rect(cx-2.15,4.85,4.3,4.25,'#d1184a');P.text('愛悅樓',cx,8.5,.78,'#ffffff')}
-  x+=bw});
- P.rect(69.2,1.55,.3,10.8,'#e2d8c3')});
+const NZC=NZ1-2.5;// C line: classroom front wall; the open front corridor (前走廊) runs C–B
+// classroom front wall (seen from inside / through the open front corridor): per room a door at each end and windows between;
+// axis 11–12 is the open stair hall (樓梯・走道)
+const NROOMB=[0,1,0,1,0,1,0,1,-1,0,1,0,1,0,1];// 0 = west bay of a room (door at its west end), 1 = east bay (door at its east end)
+const classFront=facade(69.5,13.4,P=>{
+ P.rect(0,0,69.5,1.55,'#d6d0c4');nFL.forEach(y=>P.hl(y,'#ddd3be',.18));
+ let x=0;NB.forEach((bw,i)=>{const t=NT[i];
+  if(t==='st'){P.dark(x+.3,1.55,bw-.6,10.6);P.stairs(x+1.2,1.55,bw-2.4,3.6);P.stairs(x+1.2,5.15,bw-2.4,3.6);P.stairs(x+1.2,8.75,bw-2.4,3.4)}
+  else nFL.forEach(y=>{const dw=1.0,dx=NROOMB[i]?x+bw-.35-dw:x+.35;P.rect(dx-.08,y,dw+.16,2.3,'#f2efe6');P.rect(dx,y,dw,2.2,'#7b5a3d');P.rect(dx+dw*.62,y+1.0,.06,.2,'#d8c58a');
+   const w0=NROOMB[i]?x+.35:x+.35+dw+.3,w1=NROOMB[i]?x+bw-.35-dw-.3:x+bw-.35;P.win(w0,y+.95,w1-w0,1.5,{c:Math.max(2,Math.round((w1-w0)/.8)),r:2})});
+  P.rect(x,1.55,.25,10.8,'#e2d8c3');x+=bw});
+ P.rect(69.25,1.55,.25,10.8,'#e2d8c3')});
 const northBack=facade(69.5,13.4,P=>{
  P.rect(0,0,69.5,1.55,'#d6d0c4');P.rect(0,12.35,69.5,1.05,'#ece4d2');nFL.forEach(y=>P.hl(y,'#ddd3be',.18));
  let x=0;[...NB].reverse().forEach((bw,i)=>{const t=[...NT].reverse()[i];
@@ -369,9 +363,54 @@ const northBack=facade(69.5,13.4,P=>{
   else{nFL.forEach(y=>{P.win(x+.35,y+.9,1.55,2.1,{c:3,r:3});P.win(x+2.6,y+.9,1.55,2.1,{c:3,r:3});P.rect(x+2.05,y+.4,.4,3,'#e8e2d2')})}
   P.rect(x,1.55,.25,10.8,'#e2d8c3');x+=bw});
  P.hatch(14,0,30,1.2,'#d9d4c8','#a9a397')});
-block({x0:NMX,x1:NMX+69.5,z0:NZ0,z1:NZ1,h:13.4,s:northFront,n:northBack,id:'north'});
-// yellow planters protruding (3D)
-for(let i=0;i<planters.length;i+=2){const x=planters[i],bw=planters[i+1];for(const y of nFL){const p=box(bw*.66,.95,.45,yellowM,x,y+.62,NZ1+.22,true,false)}}
+block({x0:NMX,x1:NMX+69.5,z0:NZ0,z1:NZC,h:13.4,s:classFront,n:northBack,id:'north',foot:false});foot.push([NMX,NZ0,NMX+69.5,NZ1,'#efe6d2']);
+var NFWALK=[];
+// ---- open front corridor (前走廊, C–B 2.5 m) from the front elevation + plans: beige columns on every axis, solid parapets,
+//      yellow planters on the parapet, white screen panels with round openings, the blue panel, the white wall, two hanging banners,
+//      and the red 「愛悅樓」 panel in front of the stair hall; walkable from the East-building connector ramps
+{const XW=NMX,XE=NMX+69.5,L=XE-XW,cxw=(XW+XE)/2,CW=NZ1-NZC,zc=(NZC+NZ1)/2,ZF=NZ1-.1;
+ const reg=o=>{o.userData.building='north';pickables.push(o);occluders.push(o);return o};
+ const beige=M('#e2d8c3',{roughness:.9}),band=M('#ece4d2',{roughness:.9}),par=M('#e8dfca',{roughness:.9}),cap=M('#d9cfb8'),soff=M('#f1eee7'),
+   floorT=new THREE.MeshStandardMaterial({map:(()=>{const t=canvasTex(64,64,(g,w,h)=>{g.fillStyle='#cfc8b8';g.fillRect(0,0,w,h);g.strokeStyle='#b7af9e';g.lineWidth=1.5;for(let i=0;i<=w;i+=16){g.beginPath();g.moveTo(i,0);g.lineTo(i,h);g.stroke();g.beginPath();g.moveTo(0,i);g.lineTo(w,i);g.stroke()}});t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(L/1.2,CW/1.2);return t})(),roughness:.8});
+ // 1F plinth (+1.55), 2F/3F slabs, roof band (+12.35 → +13.4) over the corridor
+ const pl=reg(box(L,1.55,CW,[M('#d6d0c4'),M('#d6d0c4'),floorT,M('#d6d0c4'),M('#d6d0c4'),M('#d6d0c4')],cxw,.775,zc));NFWALK.push(pl);
+ for(const y of[nFL[1],nFL[2]]){const sl=reg(box(L,.3,CW,[M('#ddd3be'),M('#ddd3be'),floorT,soff,M('#ddd3be'),M('#ddd3be')],cxw,y-.15,zc));NFWALK.push(sl)}
+ reg(box(L,1.05,CW,[band,band,M('#8f9692'),soff,band,band],cxw,12.875,zc));box(L,.12,.2,M('#cfc5b0'),cxw,12.35,NZ1-.02,false);box(L,.1,.25,M('#bfb6a2'),cxw,13.33,NZ1-.05,false);
+ // bay lines
+ const bx=[XW];for(const w of NB)bx.push(bx[bx.length-1]+w);
+ NB.forEach((bw,i)=>{if(NT[i]==='y')planters.push(bx[i]+bw/2,bw)});
+ for(const x of bx){reg(box(.32,10.8,.45,beige,x,1.55+5.4,NZ1-.225));box(.32,10.8,.3,beige,x,1.55+5.4,NZC+.15,false)}
+ // parapets: gaps at 1F for the stair from the corridor (axes 5–6, east part) and the entrance landing (axes 11–12)
+ const ax5=XW+9,ax6=XW+13.5,st0=XW+36,st1=XW+42.5;
+ for(const y of nFL){const gaps=y===nFL[0]?[[ax5+2.5,ax6],[st0,st1]]:[];
+   for(let i=0;i<bx.length-1;i++){let segs=[[bx[i]+.16,bx[i+1]-.16]];for(const [g0,g1] of gaps)segs=segs.flatMap(([a,b])=>g1<=a||g0>=b?[[a,b]]:[[a,Math.max(a,g0)],[Math.min(b,g1),b]].filter(([p,q])=>q-p>.05));
+     for(const [a,b] of segs){reg(box(b-a,1.0,.2,par,(a+b)/2,y+.5,ZF));box(b-a,.06,.28,cap,(a+b)/2,y+1.03,ZF,false)}}}
+ // yellow planters on the outer face of the parapet (front elevation: 'y' bays, every floor)
+ for(let i=0;i<planters.length;i+=2){const x=planters[i],bw=planters[i+1];for(const y of nFL){box(bw*.66,.95,.45,yellowM,x,y+.62,NZ1+.22,true,false);box(bw*.66-.2,.08,.3,M('#6f8f3a'),x,y+1.1,NZ1+.22,false)}}
+ // screen panels on the B line
+ const ringM=M('#d5dadf'),barM=M('#f4f4f2');
+ const screen=(x0,x1,y0,y1,mat,holes=[])=>{const w=x1-x0,h=y1-y0,sh=new THREE.Shape();sh.moveTo(0,0);sh.lineTo(w,0);sh.lineTo(w,h);sh.lineTo(0,h);sh.lineTo(0,0);
+   for(const [hx,hy,r] of holes){const pa=new THREE.Path();pa.absarc(hx-x0,hy-y0,r,0,Math.PI*2,true);sh.holes.push(pa)}
+   const m=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:.26,bevelEnabled:false,curveSegments:24}),mat);m.position.set(x0,y0,NZ1-.21);m.castShadow=m.receiveShadow=true;scene.add(m);reg(m);
+   for(const [hx,hy,r] of holes){const rg=new THREE.Mesh(new THREE.RingGeometry(r,r*1.14,32),ringM);rg.position.set(hx,hy,NZ1+.065);scene.add(rg);
+     box(2*r,.05,.05,barM,hx,hy,NZ1-.1,false);box(.05,2*r,.05,barM,hx,hy,NZ1-.1,false);box(2*r*1.15,.05,.08,M('#3a3f44'),hx,hy-r*1.25,NZ1+.09,false);box(2*r*1.15,.05,.08,M('#3a3f44'),hx,hy-r*1.38,NZ1+.09,false)}
+   return m};
+ const white=M('#f7f5ef',{roughness:.85}),blueM=M('#1f5fc4',{roughness:.7}),redM=M('#d1184a',{roughness:.7});
+ const grille=new THREE.MeshStandardMaterial({map:canvasTex(128,128,(g,w,h)=>{g.clearRect(0,0,w,h);g.fillStyle='rgba(211,221,227,.35)';g.fillRect(0,0,w,h);g.strokeStyle='#7f939e';g.lineWidth=3;g.strokeRect(1,1,w-2,h-2);g.beginPath();g.moveTo(0,0);g.lineTo(w,h);g.moveTo(w,0);g.lineTo(0,h);g.stroke()}),transparent:true,depthWrite:false,side:THREE.DoubleSide});
+ const xp=(x0,x1,y0,y1)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(x1-x0,y1-y0),grille);m.position.set((x0+x1)/2,(y0+y1)/2,NZ1-.05);scene.add(m)};
+ NB.forEach((bw,i)=>{const t=NT[i],x=bx[i],cx=x+bw/2;
+  if(t==='r'||t.startsWith('ban'))screen(cx-bw*.36,cx+bw*.36,1.55,12.25,white,nFL.map(y=>[cx,y+1.9,.9]));
+  if(t==='w'){screen(cx-bw*.33,cx+bw*.33,1.55,12.15,white);box(bw*.66,1.4,.02,M('#c4d3dc'),cx,1.55+.7,NZ1+.065,false)}
+  if(t==='b')screen(cx-bw*.36,cx+bw*.36,4.85,9.8,blueM,[[cx,7.35,.85]]);
+  if(t.startsWith('ban')){const bw2=bw*.6,bh=10.4,bt=facade(bw2,bh,P=>{P.frame(0,0,bw2,bh,'#9aa0a6',3);const cols=['#f2b705','#e74c3c','#3498db','#2ecc71','#9b59b6'];
+     for(let k=0;k<7;k++){P.g.fillStyle=cols[k%5];const tx=(bw2/2-.65+(k%3)*.55)*14,ty=(.35+Math.floor(k/3)*.5)*14;P.g.beginPath();P.g.moveTo(tx,ty);P.g.lineTo(tx+7,ty);P.g.lineTo(tx+3.5,ty+6);P.g.fill()}
+     if(t==='ban1'){P.text('適性樂學',bw2/2+.75,8.6,.6,'#444',true);P.text('關懷有愛',bw2/2,8.6,.6,'#444',true);P.text('多元永續',bw2/2-.75,8.6,.6,'#444',true)}
+     else P.text('屏東市復興國民小學',bw2/2,8.9,.82,'#335',true)},'#fcfcfa');
+   const bm=new THREE.Mesh(new THREE.PlaneGeometry(bw2,bh),new THREE.MeshStandardMaterial({map:bt.map,roughness:.9,side:THREE.DoubleSide}));bm.position.set(cx,1.7+bh/2,NZ1+.14);scene.add(bm);reg(bm)}
+  if(t==='st'){const rp=new THREE.Mesh(new THREE.BoxGeometry(4.3,4.25,.24),[redM,redM,redM,redM,new THREE.MeshStandardMaterial({map:canvasTex(516,510,(g,w,h)=>{g.fillStyle='#d1184a';g.fillRect(0,0,w,h);g.fillStyle='#fff';g.font=`900 94px ${FONT}`;g.textAlign='center';g.textBaseline='middle';g.fillText('愛悅樓',w/2,72)}),roughness:.7}),redM]);
+   rp.position.set(cx,4.85+2.125,NZ1-.09);rp.castShadow=true;scene.add(rp);reg(rp);
+   xp(x+.2,x+bw-.2,9.1,12.2);for(const [a,b] of[[x+.2,cx-2.15],[cx+2.15,x+bw-.2]]){xp(a,b,5.2,9.1);xp(a,b,1.55,5.15)}}});
+}
 // toilet tower with vaulted parapet (axes 1–2)
 const towerS=facade(6,12.45,P=>{P.rect(0,0,6,1.55,'#d2cbbd');[4.3,7.9,11.5].forEach(y=>P.win(.5,y-.2,5,.38,{c:9,r:1}))},'#e2d9c6');
 const towerW=facade(7.8,12.45,P=>{[5.4,9.0].forEach(y=>{P.win(1.5,y,.9,1.1,{c:2,r:2});P.win(5.4,y,.9,1.1,{c:2,r:2})});P.xpanel(3.4,1.55,1.1,2.2,'#d7dde0');P.stairs(3.2,0,1.5,1.55)},'#e2d9c6');
@@ -529,7 +568,7 @@ var NWALK=[];
  // light-well end beyond the ramp foot: low concrete curb + blue rail, wrapping round to the building at the NE corner pier
  {const xa=rx0,xb=XE-.3,zc=ZB-CD-CW2-.1;box(xb-xa,.45,.2,conc,(xa+xb)/2,.22,zc,true,true);pipe(blu,xa,.45,zc,xb,.45,zc,[.45,.9]);pipe(blu,xb,.45,zc,xb,.45,ZB-CD,[.45,.9])}
  // 北棟 east end wall (cream stucco) with the SDGs poster board, red cabinet and a door, facing the East building
- const ew=XE+.01;box(.06,12.9,NZ1-NZ0-.4,M('#efe6c8',{roughness:.95}),ew+.03,6.45,(NZ0+NZ1)/2,false);
+ const ew=XE+.01;box(.06,12.9,NZC-NZ0,M('#efe6c8',{roughness:.95}),ew+.03,6.45,(NZ0+NZC)/2,false);
  const sd=canvasTex(384,192,(g,w,h)=>{g.fillStyle='#ffffff';g.fillRect(0,0,w,h);const C=['#e5243b','#dda63a','#4c9f38','#c5192d','#ff3a21','#26bde2','#fcc30b','#a21942','#fd6925','#dd1367','#fd9d24','#bf8b2e','#3f7e44','#0a97d9','#56c02b','#00689d','#19486a','#f2f2f2'];
    for(let i=0;i<18;i++){const c=i%6,r=Math.floor(i/6);g.fillStyle=C[i];g.fillRect(8+c*62,8+r*60,58,56);g.fillStyle='#fff';g.font='bold 22px sans-serif';g.fillText(i<17?String(i+1):'SDGs',14+c*62,36+r*60)}});
  const sb=new THREE.Mesh(new THREE.PlaneGeometry(2.8,1.4),new THREE.MeshStandardMaterial({map:sd,roughness:.7}));sb.rotation.y=Math.PI/2;sb.position.set(ew+.08,3.3,NZ0+3.85);scene.add(sb);sb.scale.setScalar(.7);
@@ -581,7 +620,7 @@ var NWALK=[];
 }
 regB('north',{name:'北棟・愛悅樓',lx:-5,ly:17,lz:(NZ0+NZ1)/2,face:'s',cx:-5,cz:(NZ0+NZ1)/2,h:13.4,
  view:{p:[-5,20,12],g:[-5,7,-24]},
- info:'依北棟正向、背向、側向立面圖與 1～3F 平面圖建模：地上 3 層（1F 地坪 +155、每層 360 cm），軸線 1–19 全長約 89.8 公尺；南北向後走廊 237.5 cm＋教室 765 cm＋前走廊 250 cm，共約 12.5 公尺深，女兒牆頂約 13.4 公尺。正面朝中庭，有黃色花台、圓窗白牆、藍色牆板、紅色「愛悅樓」梯間與兩幅直式布幕；西端為圓拱頂的廁所塔（男廁、女廁夾著後走廊），2–3 軸之間為挑空，僅後走廊橋接。正面前方為地下室天井走廊的採光天井（6–11、12–18 軸，上鋪採光罩），12–18 軸外側有下沉花台，5–6 軸有通往地下室的小山牆樓梯口，11–12 軸入口平台跨過天井以寬階梯下到中庭；東端以 2.5 公尺寬的連接廊通往東棟，2F、3F 為斜坡（北棟 +5.15／+8.75 → 東棟 +4.5／+8.1）。',
+ info:'依北棟正向、背向、側向立面圖與 1～3F 平面圖建模：地上 3 層（1F 地坪 +155、每層 360 cm），軸線 1–19 全長約 89.8 公尺；南北向後走廊 237.5 cm＋教室 765 cm＋前走廊 250 cm，共約 12.5 公尺深，女兒牆頂約 13.4 公尺。正面朝中庭，有黃色花台、圓窗白牆、藍色牆板、紅色「愛悅樓」梯間與兩幅直式布幕；西端為圓拱頂的廁所塔（男廁、女廁夾著後走廊），2–3 軸之間為挑空，僅後走廊橋接。正面前方為地下室天井走廊的採光天井（6–11、12–18 軸，上鋪採光罩），12–18 軸外側有下沉花台，5–6 軸有通往地下室的小山牆樓梯口，11–12 軸入口平台跨過天井以寬階梯下到中庭；東端以 2.5 公尺寬的連接廊通往東棟（前走廊為開放式，可從東棟 2F／3F 斜坡或「北棟前走廊」按鈕走進去），2F、3F 為斜坡（北棟 +5.15／+8.75 → 東棟 +4.5／+8.1）。',
  rooms:[]});
 const nSlots=[NMX+4.5,NMX+13.5,NMX+22.5,NMX+31.5,NMX+47,NMX+56,NMX+65];// room centres: axes 4,6,8,10 | 13,15,17
 const nRooms=[['103 (57)','102 (56)','101 (55)','204 (53)','203 (52)','202 (51)','201 (50)'],['英語一 (65)','英語二 (63)','社會二 (62)','404 (61)','403 (60)','402 (59)','401 (58)'],['美術 (64)','輔導 (71)','社會一 (70)','504 (69)','503 (68)','502 (67)','501 (66)']];
@@ -862,7 +901,7 @@ for(let f=0;f<3;f++){const y0=eFL[f],y1=ETOP[f]+(f===2?.3:0),R=EROOMS[f];
 // parapet strip between the 3F ceiling and the roof eaves
 for(const [x0,x1] of[[EXB-.2,EXB],[ERB,ERB+.2]])wb(x0,x1,11.9,12.7,0,EL);wb(EXI0,EXI1,11.9,12.7,0,.2);wb(EXI0,EXI1,11.9,12.7,EL-.2,EL);
 // floor slabs, full depth, with stair-well holes on 2F & 3F
-const walkFloors=[...NWALK];
+const walkFloors=[...NWALK,...NFWALK];
 {const sm=M('#d9d6cf'),X0=EX0+.12,X1=EX1-.12,slab=(x0,x1,ya,yb,m0,m1)=>{const b=box(x1-x0,yb-ya,m1-m0,sm,(x0+x1)/2,(ya+yb)/2,Z((m0+m1)/2),true,true);walkFloors.push(b);return b};
  for(const [ya,yb,hole] of[[0,.3,0],[4.2,4.5,1],[7.8,8.1,1],[11.6,11.9,0]]){
   if(!hole){slab(X0,X1,ya,yb,.05,EL-.05);continue}
@@ -982,9 +1021,8 @@ eTile.wrapS=eTile.wrapT=THREE.RepeatWrapping;eTile.repeat.set(EL/2,1);
  for(let x=CX0+.6;x<CX1-2.2;x+=1.4)box(.05,1.0,.05,blk,x,.8,gF.cz1-.05);box(CL-2.6,.05,.05,blk,cx-1.3,1.3,gF.cz1-.05);
  // open court between the galleries: paved
  // 北棟 east gable wall left behind by the old solid connector
- box(.3,13.4,NZ1-NZ0,M('#e3ded2'),CX0-.15,6.7,(NZ0+NZ1)/2);
- // doors from each gallery level into 北棟 (dark double door + white frame)
- const dm=M('#5a4636'),dfm=M('#f4f2ec');for(const g of[gF])for(const y of nFL){const z=(g.cz0+g.cz1)/2;box(.06,2.35,1.9,dfm,CX0+.03,y+1.17,z,false);box(.08,2.2,1.7,dm,CX0+.04,y+1.1,z,false);box(.1,2.2,.04,dfm,CX0+.05,y+1.1,z,false)}
+ box(.3,13.4,NZC-NZ0,M('#e3ded2'),CX0-.15,6.7,(NZ0+NZC)/2);// stops at C: the front corridor runs straight onto the connector
+ // no doors: 北棟's open front corridor continues straight onto the connector decks
 }
 regB('east',{name:'東棟（行政大樓）',lx:44,ly:19,lz:-8,cx:44,cz:0,h:13.1,view:{p:[100,20,1],g:[46,7,1]},
  info:'依施工圖（1F～頂樓平面、東西向立面）與實景照片修正：3 層，長 60.37 公尺、深 12.65 公尺（前走廊 3 m＋教室 7.5 m＋後走廊 2 m），樓高 4.2／3.6／3.6 m，女兒牆 2.5 m。東側開放式前走廊的欄杆與樑帶滿版彩繪（程式向量繪製：鱷魚、長頸鹿、恐龍與彩虹光芒），C1 增柱位於第 2、5、12、15、17 軸；第 8～9 軸為入口塔（C2 柱突出 1.3 m、高出屋頂），一樓為 8.92 m 寬的中走廊（穿堂）。西側為 2 m 後走廊（二丁掛欄杆、花台），後方設行動不便坡道與磨石子台階；兩端各有樓梯間（可在步行模式走上 2F、3F），屋頂有樓梯出口（R01/R02）與太陽光電。北端加蓋三層鐵皮屋（灰色浪板、紅粉橫帶、藍框帶狀窗、紅瓦雨遮、鐵網門），並以北棟前走廊延伸的 1F～3F 白磁磚長走廊（紅線女兒牆＋不鏽鋼扶手）與北棟銜接（北棟後走廊不相連），步行模式可走過去。',rooms:[]});
@@ -1084,7 +1122,7 @@ const clockG=new THREE.Group();{const face=new THREE.Mesh(new THREE.CircleGeomet
 const hHand=new THREE.Mesh(new THREE.BoxGeometry(.12,.8,.05),M('#222'));hHand.geometry.translate(0,.4,0);hHand.position.z=.06;clockG.add(hHand);
 const mHand=new THREE.Mesh(new THREE.BoxGeometry(.08,1.2,.05),M('#222'));mHand.geometry.translate(0,.6,0);mHand.position.z=.08;clockG.add(mHand);
 const sHand=new THREE.Mesh(new THREE.BoxGeometry(.03,1.3,.05),M('#d00'));sHand.geometry.translate(0,.55,0);sHand.position.z=.1;clockG.add(sHand);
-clockG.scale.setScalar(.7);clockG.position.set(-2.25,6.6,NZ1+.06);scene.add(clockG);
+clockG.scale.setScalar(.7);clockG.position.set(-2.25,6.6,NZ1+.1);scene.add(clockG);
 // LED marquee board beside the gate
 const ledTex=canvasTex(1024,64,()=>{});
 const ledMsgs='歡迎蒞臨屏東縣復興國小 ★ 115學年度 健康・快樂・感恩・卓越 ★ 上下學請注意交通安全 ★ 復興非營利幼兒園招生中 ★ ';
@@ -1278,7 +1316,7 @@ const camLight=new THREE.PointLight('#fff2dc',0,18,1.5);scene.add(camLight);
 const walkCols=occluders;
 function wFloor(p){_wo.set(p.x,p.y+.9,p.z);wRay.set(_wo,wDown);wRay.far=40;const h=wRay.intersectObjects(walkFloors,false)[0];return h?Math.max(h.point.y,0):0}
 function wBlocked(p,dx,dz){const L=Math.hypot(dx,dz);if(L<1e-6)return false;_wd.set(dx/L,0,dz/L);for(const hy of[.45,1.25]){_wo.set(p.x,p.y+hy,p.z);wRay.set(_wo,_wd);wRay.far=L+.3;if(wRay.intersectObjects(walkCols,false).length)return true}return false}
-function eastLoc(p){const m=EZS-p.z;if(p.z<NZ0+.3&&p.z>NZ0-6&&p.x>NX0+6&&p.x<NMX+69.5){const fl=p.y<1.2?'地面':p.y<4.9?'1F':p.y<8.5?'2F':'3F';return (p.x<NMX+4.6&&p.z<NZ0-2.4)?`北棟西側戶外樓梯（${fl}）`:`北棟後走廊 ${fl}`}if(p.x>=NMX+69.5-.2&&p.x<EX0&&(m>=49&&m<=51.6))return`東棟↔北棟 銜接廊 ${p.y<3.5?'1F':p.y<7.4?'2F 斜坡':'3F 斜坡'}（北棟前走廊）`;if(m<-.5||m>EL+.5||p.x<EX0-.8||p.x>EX1+1.5)return'校園戶外（走回東棟或按「離開」）';const fi=p.y<4.0?0:p.y<7.6?1:2;let z;
+function eastLoc(p){const m=EZS-p.z;if(p.z>NZC-.3&&p.z<NZ1+.3&&p.x>NMX&&p.x<NMX+69.5){const fi=p.y<4.9?0:p.y<8.5?1:2;let k=0;nSlots.forEach((x,i)=>{if(Math.abs(x-p.x)<Math.abs(nSlots[k]-p.x))k=i});const nearSt=p.x>NMX+36&&p.x<NMX+42.5;return`北棟 ${fi+1}F・前走廊（${nearSt?'中央樓梯間':nRooms[fi][k]+' 前'}）`}if(p.z<NZ0+.3&&p.z>NZ0-6&&p.x>NX0+6&&p.x<NMX+69.5){const fl=p.y<1.2?'地面':p.y<4.9?'1F':p.y<8.5?'2F':'3F';return (p.x<NMX+4.6&&p.z<NZ0-2.4)?`北棟西側戶外樓梯（${fl}）`:`北棟後走廊 ${fl}`}if(p.x>=NMX+69.5-.2&&p.x<EX0&&(m>=49&&m<=51.6))return`東棟↔北棟 銜接廊 ${p.y<3.5?'1F':p.y<7.4?'2F 斜坡':'3F 斜坡'}（北棟前走廊）`;if(m<-.5||m>EL+.5||p.x<EX0-.8||p.x>EX1+1.5)return'校園戶外（走回東棟或按「離開」）';const fi=p.y<4.0?0:p.y<7.6?1:2;let z;
  if(p.x>EXB)z='前走廊（東側・彩繪欄杆）';else if(p.x<ERB)z='後走廊（西側・中庭）';else{const r=EROOMS[fi].find(r=>m>=r[0]&&m<r[1]);z=r?r[2]:'';if(r&&r[3]==='stair'&&p.y>eFL[fi]+.25)z+='・樓梯中'}return`東棟 ${fi+1}F・${z}`}
 const WSTART=[[EXB+1.5,26.4,Math.PI/2],[EXB+1.5,26.4,Math.PI/2],[EXB+1.5,26.4,Math.PI/2]];
 function walkTo(f,x,m,yaw){W.pos.set(x,eFL[f],EZS-m);W.yaw=yaw;W.pitch=0;W.vy=0;$('wLoc').textContent=eastLoc(W.pos);document.querySelectorAll('#walkHud [data-f]').forEach(b=>b.classList.toggle('on',+b.dataset.f===f))}
@@ -1307,6 +1345,7 @@ addEventListener('pointerup',e=>{if(W.look&&W.look.id===e.pointerId)W.look=null}
  const up=e=>{if(e.pointerId!==jid)return;jid=null;kn.style.transform='';W.joy=[0,0]};jo.addEventListener('pointerup',up);jo.addEventListener('pointercancel',up)}
 $('bWalk').onclick=()=>walking?exitWalk():enterWalk(0);
 $('wExit').onclick=()=>exitWalk();
+$('wNorthF').onclick=()=>{W.pos.set(NMX+28,nFL[1],NZ1-1.25);W.yaw=-Math.PI/2;W.pitch=0;W.vy=0;$('wLoc').textContent=eastLoc(W.pos);document.querySelectorAll('#walkHud [data-f]').forEach(b=>b.classList.remove('on'))};
 $('wNorth').onclick=()=>{W.pos.set(NMX+15,1.55,NZ0-1.1);W.yaw=-Math.PI/2+Math.PI;W.pitch=0;W.vy=0;W.yaw=Math.PI/2;$('wLoc').textContent=eastLoc(W.pos);document.querySelectorAll('#walkHud [data-f]').forEach(b=>b.classList.remove('on'))};
 document.querySelectorAll('#walkHud [data-f]').forEach(b=>b.onclick=()=>{const f=+b.dataset.f,s=WSTART[f];walkTo(f,s[0],s[1],s[2]);blip(520+f*120)});
 window.__walk=(f,x,m,yaw,pitch=0)=>{enterWalk(f);walkTo(f,x,m,yaw);W.pitch=pitch};window.__walkState=()=>({x:W.pos.x,y:W.pos.y,m:EZS-W.pos.z,loc:$('wLoc').textContent});
