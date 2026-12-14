@@ -1155,7 +1155,22 @@ function westPaint(P,flip){const bays=flip?[...WB].reverse():WB;const L=30.11;
   P.rect(x,0,.3,11.3,'#e0d6c2');x+=bw});
  P.rect(L-.3,0,.3,11.3,'#e0d6c2');wFL.slice(1).forEach(y=>{P.hl(y,'#ddd3be',.2);P.rect(0,y+.55,L,.12,'#a9a091')})}
 const westE=facade(30.11,12.4,P=>westPaint(P,false)),westW=facade(30.11,12.4,P=>westPaint(P,true));
-block({x0:WX0,x1:WX1,z0:WZA,z1:WZS,h:12.4,e:westE,w:westW,id:'west'});
+block({x0:WX0+2.0,x1:WX1,z0:WZA,z1:WZS,h:12.4,e:westE,w:westW,id:'west'});
+// west (track-side) face of the main block (photos from the track): 2 m open corridors on 2F/3F behind white small-tile columns,
+// tiled parapets topped with blue steel rails, teal louvres in the upper part of the 3F openings, 1F arcade, tiled roof fascia
+{const CD=2.0,xo=WX0,xi=WX0+CD,xc=(xo+xi)/2,L=WZS-WZA,zc=(WZA+WZS)/2,blueR=M('#3a8ee0',{metalness:.3,roughness:.45});
+ const cz=[WZS];WB.forEach(b=>cz.push(cz[cz.length-1]-b));// column lines, south → north
+ cz.forEach((z,i)=>{const zz=i===0?z-.25:i===cz.length-1?z+.25:z;tbox(.5,11.3,.5,xo+.25,11.3/2,zz,'west')});
+ plane(CD,L,M('#b9b4aa',{roughness:.9}),xc,zc,.27);box(CD,.25,L,M('#cfc8ba'),xc,.125,zc,false,true);
+ for(const y of[3.95,7.7])tbox(CD,.3,L,xc,y-.15,zc);
+ tbox(CD+.1,1.1,L,xc-.05,11.3+.55,zc,'west');// roof slab + fascia band up to the parapet top
+ box(CD-.05,.02,L,M('#efede8',{emissive:'#3a3936'}),xc,11.29,zc,false,true);for(const y of[3.95,7.7])box(CD-.05,.02,L,M('#efede8',{emissive:'#3a3936'}),xc,y-.31,zc,false,true);
+ const louv=new THREE.MeshStandardMaterial({color:'#6fb3a6',transparent:true,opacity:.7,roughness:.4,side:THREE.DoubleSide});
+ for(let i=0;i<cz.length-1;i++){const z0=cz[i+1]+.25,z1=cz[i]-.25,zm=(z0+z1)/2,bl=z1-z0;
+  for(const y of[3.95,7.7]){tbox(.15,.85,bl,xo+.1,y+.425,zm);// tiled parapet
+   box(.06,.06,bl,blueR,xo+.1,y+1.18,zm,false);box(.04,.04,bl,blueR,xo+.1,y+.98,zm,false);for(let z=z0+.4;z<z1;z+=1.0)box(.04,.33,.04,blueR,xo+.1,y+1.0,z,false)}
+  box(.04,1.25,bl,louv,xo+.2,7.7+2.95,zm,false);for(let y=9.75;y<11.2;y+=.2)box(.1,.03,bl,M('#5c9a8f'),xo+.22,y,zm,false)}
+ const iv=new THREE.Mesh(new THREE.BoxGeometry(.1,8,L),new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));iv.position.set(xo+.1,7.7,zc);scene.add(iv)}
 // north annex (西棟增建, photos from the track): 2-storey white small-tile block, lower than the main building; a drive-through
 // passage at 1F along its north side (square tile piers, a round tile column, rolling shutter on the inner south wall), projecting
 // slab band at 2F, big aluminium windows at the NW corner, small high grilled windows at 1F, thick tiled cornice
@@ -1185,7 +1200,7 @@ block({x0:WX0,x1:WX1,z0:WZA,z1:WZS,h:12.4,e:westE,w:westW,id:'west'});
  for(let x=gx0+.6;x<=gx1;x+=1.9){box(.08,gy-.4,.08,stainless,x,(gy-.4)/2,gz1+.4);box(.05,.05,gz1-gz0,M('#8f969b',{metalness:.6}),x,gy-.03,(gz0+gz1)/2,false)}
  box(gx1-gx0,.06,.06,M('#8f969b',{metalness:.6}),(gx0+gx1)/2,gy-.03,gz1,false)}
 regB('west',{name:'西棟',lx:-45.5,ly:16,lz:3,cx:-45.5,cz:3,h:12.4,view:{p:[-12,20,5],g:[-45,6,3]},
- info:'依西棟 1～3F 改善後平面圖與東西向立面圖建模：主體長 30.11 公尺、深 13.8 公尺（兩側走廊），1F 370 cm、2F 375 cm、3F 360 cm；北端增建（7.95 m）為白色小口磁磚兩層樓：一樓北側為東西向穿堂（方形磁磚柱、圓形磁磚柱、內側鐵捲門），穿堂東口接綠色採光罩走廊沿北棟前方延伸；二樓西北角為大面鋁窗，頂部厚簷口，高度低於主體。1F 為體育器材室、配膳室、教室與川堂，2F 教室與自然教室，3F 音樂教室與自然教室。',rooms:[]});
+ info:'依西棟 1～3F 改善後平面圖與東西向立面圖建模：主體長 30.11 公尺、深 13.8 公尺（兩側走廊；朝跑道的西面二、三樓為白色磁磚柱列後的 2 m 開放走廊，磁磚矮牆上加藍色欄杆，三樓開口上半部為綠色百葉，一樓為柱廊），1F 370 cm、2F 375 cm、3F 360 cm；北端增建（7.95 m）為白色小口磁磚兩層樓：一樓北側為東西向穿堂（方形磁磚柱、圓形磁磚柱、內側鐵捲門），穿堂東口接綠色採光罩走廊沿北棟前方延伸；二樓西北角為大面鋁窗，頂部厚簷口，高度低於主體。1F 為體育器材室、配膳室、教室與川堂，2F 教室與自然教室，3F 音樂教室與自然教室。',rooms:[]});
 rooms('west',[1,0,0],WX1,wFL,[[1,'體育室 (41)',15.6],[1,'國際柑仔店 (42)',5],[1,'川堂',-5.5],[1,'穿堂・儲藏室 (74)',-12],[2,'多功能教室 (49)',15.6],[2,'體適能 (44)',5],[2,'自然一 (43)',-5.5],[2,'廁所・儲藏室',-14],[3,'音樂教室 (45)',15.6],[3,'自然三 (47)',5],[3,'自然二 (46)',-5.5]]);
 
 /* --- 新棟 幼兒園 --- 33.6 m, classroom block + toilets + shared corridor/stair to 南棟 */
