@@ -1170,6 +1170,8 @@ block({x0:WX0+2.0,x1:WX1,z0:WZA,z1:WZS,h:12.4,e:westE,w:westW,id:'west'});
   for(const y of[3.95,7.7]){tbox(.15,.85,bl,xo+.1,y+.425,zm);// tiled parapet
    box(.06,.06,bl,blueR,xo+.1,y+1.18,zm,false);box(.04,.04,bl,blueR,xo+.1,y+.98,zm,false);for(let z=z0+.4;z<z1;z+=1.0)box(.04,.33,.04,blueR,xo+.1,y+1.0,z,false)}
   box(.04,1.25,bl,louv,xo+.2,7.7+2.95,zm,false);for(let y=9.75;y<11.2;y+=.2)box(.1,.03,bl,M('#5c9a8f'),xo+.22,y,zm,false)}
+ // 1F of the three bays next to the annex: solid tile wall on the outer line with small high grilled windows (photo from the track)
+ {const za=cz[9],zb=cz[6];tbox(.3,3.8,zb-za,xo+.15,.25+1.9,(za+zb)/2,'west');for(let i=6;i<9;i++)wpl(1.6,.55,xo,3.05,(cz[i]+cz[i+1])/2,'w',4,1)}
  const iv=new THREE.Mesh(new THREE.BoxGeometry(.1,8,L),new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));iv.position.set(xo+.1,7.7,zc);scene.add(iv)}
 // north annex (西棟增建, photos from the track): 2-storey white small-tile block, lower than the main building; a drive-through
 // passage at 1F along its north side (square tile piers, a round tile column, rolling shutter on the inner south wall), projecting
