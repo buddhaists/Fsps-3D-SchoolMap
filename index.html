@@ -551,6 +551,8 @@ var NWALK=[];
   const gp=M('#5f8f6a',{metalness:.4,roughness:.5});pipe(gp,WS0,1.55,zO-OW/2+.05,WS0+R,0,zO-OW/2+.05,[.45,.9]);pipe(gp,NX0+6.3,1.55,zO-OW/2+.05,WS0,1.55,zO-OW/2+.05,[.45,.9])}
  // west landings (grid 2 → flight start) on every floor, east landings where each flight arrives, joined to the corridor
  land(NX0+6,WS0,zO-OW/2,ZB-CD,1.55);
+ // solid white-tile base under the 1F west landing (the first flight's side wall lands on it, photos from the NE)
+ reg(box(WS0-NX0-6,1.25,ZB-CD-(zO-OW/2),TM(1.2,.8),(NX0+6+WS0)/2,.625,(zO-OW/2+ZB-CD)/2));
  for(const y of[5.15,8.75,12.35]){land(NX0+6,WS0,ZB-CD-WZ,ZB-CD,y);land(WS1,WS1+WL,ZB-CD-WZ,ZB-CD,y)}
  // landing parapets (outer edge) and the tile end wall at the east landings
   const zE=ZB-CD-WZ;// outer edge of the stair lane
