@@ -1079,7 +1079,7 @@ rooms('west',[1,0,0],WX1,wFL,[[1,'體育室 (41)',15.6],[1,'國際柑仔店 (42)
 /* --- 新棟 幼兒園 --- grids 1(W)→11(E) 33.61 m (1F plan, scaled to meet 南棟); 1F +120, floors 3.6, roof slab 12.0, white-tile attic to 13.5
    rebuilt in 3D from the 1F plan, courtyard photos (north side, 前庭) and street views (south side, 建興南路42巷):
    north: +120 open corridor on a white-tile plinth, grey slab bands, white 二丁掛 parapets with a red-brick panel + diamond,
-          projecting stair tower at grids 4–6 with entrance steps + white railings, accessible ramp along the plinth, taller stair house
+          projecting stair tower at grids 4–6 with the passage stairs down to 西棟 1F and entrance steps, accessible ramp along the plinth, taller stair house
    south: open balconies (grids 2–8) with white-tile parapets, two red-brick projecting bays per floor with diamonds, green awnings,
           AC units, decorative concrete lattice on the west stair bay, white toilet/kitchen block with murals at the east end
    east:  shared corridor (共用走廊, grids 10–11) to 南棟, stair hall at its north end, white railing gate at the street */
@@ -1103,7 +1103,7 @@ const KZN=20.2,KZW=23.4,KZS=32.2,KZB=34.4,KXT=KG[7],KXC=KG[9],KX1=KG[10];
   kFL.forEach(y=>{P.hl(y,'#d6cfc2',.12);for(let x=.4;x<L-1;x+=3.05)P.win(x,y+.9,2.45,1.95,{c:4,r:2})})},'#f0ebe1');
  const kWe=facade(KZS-KZW,KR,P=>{kFL.forEach(y=>P.win(3.4,y+1.2,2.2,1.4,{c:2,r:2}))},'#eeeae3');
  block({x0:-52,x1:KXT,z0:KZW,z1:KZS,h:KR,n:kN,s:kS,w:kWe,e:kWe,id:'new',roof:'#8f8a84',foot:false});
- foot.push([-52,KZN,KX1,KZB+.6,'#f3c9bf'],[-38.55,16.4,-34,KZN,'#f3c9bf'],[KXC,12.6,KX1,KZN,'#f3c9bf']);
+ foot.push([-52,KZN,KX1,KZB+.6,'#f3c9bf'],[-38.55,14.8,-30,KZN,'#f3c9bf'],[KXC,12.6,KX1,KZN,'#f3c9bf']);
  // ---- west stair bay (grids 1–2) in the south corridor line: concrete lattice screen 2F–3F, kindergarten sign board at 1F
  const latT=canvasTex(256,448,(g,w,h)=>{g.fillStyle='#e7e3db';g.fillRect(0,0,w,h);const n=16,m=28,cw=w/n,ch=h/m;for(let i=0;i<n;i++)for(let j=0;j<m;j++){const gr=g.createLinearGradient(0,j*ch,0,j*ch+ch);gr.addColorStop(0,'#2b2a28');gr.addColorStop(1,'#5b5852');g.fillStyle=gr;g.fillRect(i*cw+cw*.22,j*ch+ch*.22,cw*.56,ch*.56)}});
  const kLat=facade(KG[1]+52,KAT,P=>{P.rect(0,0,KG[1]+52,1.2,'#cfcabf');P.rect(0,3.95,KG[1]+52,.55,'#a3a19a');P.rect(0,KR-.45,KG[1]+52,.45,'#a3a19a')},'#ece8e0');
@@ -1134,31 +1134,70 @@ const KZN=20.2,KZW=23.4,KZS=32.2,KZB=34.4,KXT=KG[7],KXC=KG[9],KX1=KG[10];
  for(const y of[4.8,8.4,KR]){cb(-52,KXC,y-.45,y,KZN,KZW,conc,true);cb(-52,KXC,y-.47,y-.45,KZN+.05,KZW,soff)}
  tb(-52,KXC,KR,KAT,KZN,KZN+.25);
  [-51.75,-47.6,-43.2].forEach(x=>tb(x-.22,x+.22,1.2,KR,KZN+.02,KZN+.46));
- [-31.25,-26.2,KXC+.25].forEach(x=>tb(x-.25,x+.25,0,KR,KZN,KZN+.5));
+ [-26.2,KXC+.25].forEach(x=>tb(x-.25,x+.25,0,KR,KZN,KZN+.5));
  const RB0=-29.4,RB1=-23.6;
- for(const y of[4.8,8.4]){tb(-34,RB0,y,y+1.05,KZN,KZN+.15);tb(RB1,KXC,y,y+1.05,KZN,KZN+.15);
+ for(const y of[4.8,8.4]){tb(-30.0,RB0,y,y+1.05,KZN,KZN+.15);tb(RB1,KXC,y,y+1.05,KZN,KZN+.15);
   tb(RB0,RB1,y-.08,y+1.12,KZN-.07,KZN+.15,rT);cb(RB0-.04,RB1+.04,y+1.12,y+1.18,KZN-.09,KZN+.17,conc);diamond((RB0+RB1)/2,y+.56,KZN-.1,-1)}
- railing([-34,1.2,KZN+.08],[KXC,1.2,KZN+.08],.9,22);
+ railing([-30.0,1.2,KZN+.08],[KXC,1.2,KZN+.08],.9,18);
  // sign above the main entrance (behind the stair tower, on the room wall)
  {const t=canvasTex(512,64,(g,w,h)=>{g.fillStyle='#1d1d1d';g.fillRect(0,0,w,h);g.fillStyle='#f3f3f3';g.font=`900 40px ${FONT}`;g.textAlign='center';g.textBaseline='middle';g.fillText('屏東復興非營利幼兒園',w/2,h/2+2)});
   const s=new THREE.Mesh(new THREE.PlaneGeometry(3.8,.48),new THREE.MeshStandardMaterial({map:t,roughness:.5}));s.rotation.y=Math.PI;s.position.set(-32.6,4.05,KZW-.03);scene.add(s)}
- // projecting stair tower at grids 4–6 (photo: wide tiled parapet bands, scissor flights visible, taller stair house on top)
- const TX0=-38.55,TX1=-34.0,TZ0=16.4;
- tb(TX0,TX1,0,1.2,17.7,KZN);
+ // projecting stair tower at grids 4–6 + the passage down to 西棟 1F (photos: from the 前庭, and inside the passage)
+ //   stair A: from the +120 corridor straight down WEST to 西棟 1F level, white corridor railing above it, stainless-clad portal at its foot
+ //   stair B: from 西棟 1F level up EAST to a landing with a wooden railing (wood handrails, stainless posts, capped white walls),
+ //            then flights back over it to 2F / 3F (sloped white soffits seen overhead); entrance steps from the lawn in the east bay
+ const TX0=-38.55,TX1=-30.0,TZ0=14.8,WY=.25,XA=-37.9,XB=-33.0,XL=-37.0;
+ const wood=M('#8a5a3a',{roughness:.6}),stM=M('#bdb8ae',{roughness:.9}),whiteW=M('#f1eee8',{roughness:.9}),capM=M('#a9a69e',{roughness:.95}),stainless=M('#c9cccd',{metalness:.25,roughness:.35});
+ const flX=(xa,ya,xb,yb,z0,z1,solid)=>{const n=Math.max(2,Math.round(Math.abs(yb-ya)/.17)),zc=(z0+z1)/2,w=z1-z0;
+  for(let k=0;k<n;k++){const u=xa+(xb-xa)*k/n,v=xa+(xb-xa)*(k+1)/n,top=ya+(yb-ya)*(k+1)/n,x0=Math.min(u,v),x1=Math.max(u,v);
+   if(solid)box(x1-x0,top,w,stM,(x0+x1)/2,top/2,zc,false,true);else box(x1-x0,.18,w,stM,(x0+x1)/2,top-.09,zc,false,false);
+   box(x1-x0,.03,w,M('#8d877b'),(x0+x1)/2,top+.005,zc,false,false).scale.x=.12}
+  if(!solid){const L=Math.hypot(xb-xa,yb-ya),m=box(L,.2,w,M('#f2efe9',{emissive:'#4a4843'}),(xa+xb)/2,(ya+yb)/2-.28,zc);m.rotation.z=Math.atan2(yb-ya,xb-xa);reg(m)}};
+ const woodRail=(a,b,n=5)=>{bar([a[0],a[1]+.9,a[2]],[b[0],b[1]+.9,b[2]],.045,wood);for(let k=0;k<=n;k++){const t=k/n,p=[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];bar(p,[p[0],p[1]+.88,p[2]],.018,stainless)}};
+ const slopeWall=(x0,x1,y0,y1,z0,z1,mat,extra=1.0)=>{const s=new THREE.Shape();s.moveTo(0,0);s.lineTo(x1-x0,0);s.lineTo(x1-x0,y1+extra);s.lineTo(0,y0+extra);s.lineTo(0,0);
+  const m=new THREE.Mesh(new THREE.ExtrudeGeometry(s,{depth:z1-z0,bevelEnabled:false}),mat);m.position.set(x0,0,z0);m.castShadow=m.receiveShadow=true;scene.add(m);reg(m);
+  bar([x0,y0+extra+.05,(z0+z1)/2],[x1,y1+extra+.05,(z0+z1)/2],(z1-z0)/2+.03,capM)};
+ // lower landing at 西棟 1F level in front of 西棟's east wall
+ cb(TX0,XA,0,WY,TZ0+.2,KZN,stM,true);
+ // stair A (z 18.4–20.2): +1.2 → 西棟 level, wood handrails both sides; white railing of the +120 corridor along its south edge
+ flX(XA,WY,-35.6,1.2,18.4,KZN,true);
+ woodRail([XA,WY,18.5],[-35.6,1.2,18.5],3);woodRail([XA,WY,KZN-.08],[-35.6,1.2,KZN-.08],3);
+ railing([TX0+.05,1.2,KZN+.06],[-35.6,1.2,KZN+.06],1.0,8);
+ {cb(XA-.12,XA+.03,0,2.75,18.3,18.5,stainless,true);cb(XA-.12,XA+.03,0,2.75,KZN-.2,KZN,stainless,true);tb(XA-.14,XA+.05,2.75,3.25,18.3,KZN)}
+ // capped white wall between stair A and stair B
+ cb(XA,TX1,0,2.2,17.0,18.4,whiteW,true);cb(XA-.03,TX1,2.2,2.3,16.95,18.45,capM);
+ // stair B (z 15.0–16.9): 西棟 level → landing +2.75 (wooden railing), capped white wall on the 前庭 side
+ flX(XA,WY,XB,2.75,15.0,16.9,true);tb(XB,-32.3,0,2.75,15.0,16.9);cb(XB,-32.3,2.45,2.75,16.9,18.2,conc,true);
+ slopeWall(XA,XB,WY,2.75,TZ0+.1,15.0,whiteW,1.0);
+ woodRail([XA,WY,16.82],[XB,2.75,16.82],6);woodRail([XA+.3,WY+.1,15.08],[XB,2.75,15.08],6);
+ {const wr=(a,b,n)=>{bar([a[0],3.65,a[1]],[b[0],3.65,b[1]],.055,wood);bar([a[0],2.85,a[1]],[b[0],2.85,b[1]],.035,wood);for(let k=0;k<=n;k++){const t=k/n;box(.07,.8,.07,wood,a[0]+(b[0]-a[0])*t,3.25,a[1]+(b[1]-a[1])*t,false)}};
+  wr([XB,18.15],[-32.4,18.15],4);wr([-32.4,15.05],[-32.4,18.15],8);wr([XB,15.05],[-32.4,15.05],4)}
+ // flights above (2F, mid landing, 3F) – their white soffits are what the photos show overhead
+ flX(XB,2.75,XL,4.8,17.0,18.2,false);cb(TX0+.2,XL,4.4,4.8,TZ0+.25,KZN,conc,true);
+ flX(XL,4.8,XB,6.6,18.4,KZN,false);cb(XB,-32.3,6.2,6.6,TZ0+.25,KZN,conc,true);
+ flX(XB,6.6,XL,8.4,15.0,16.9,false);cb(TX0+.2,XL,8.0,8.4,TZ0+.25,KZN,conc,true);
+ // entrance steps from the lawn (east bay) up to the +1.2 platform, white railings
+ tb(-35.6,TX1,0,1.2,18.2,KZN);
+ {const sx0=-32.2,sx1=-30.25,z0=15.4,z1=18.2,n=7,tr=(z1-z0)/n,sm=M('#d8d4cb');
+  for(let k=0;k<n;k++){const h=1.2*(k+1)/(n+1),d=z1-(z0+k*tr);box(sx1-sx0,h,d,sm,(sx0+sx1)/2,h/2,z1-d/2,false,true);box(sx1-sx0,.02,.04,M('#8d877b'),(sx0+sx1)/2,h+.01,z1-d+.02,false)}
+  tb(sx1,TX1,0,1.2,z0+.4,z1);
+  for(const x of[sx0+.08,sx1-.08])railing([x,.45,z0+.1],[x,1.2,z1-.1],1.0,6);
+  railing([-35.6,1.2,18.25],[sx0,1.2,18.25],1.0,4)}
+ // tower frame: corner columns, tiled parapet bands at 2F/3F, side walls, stair house with a shed roof and a speaker
  tb(TX0,TX0+.45,0,15.0,TZ0,TZ0+.45);tb(TX1-.45,TX1,0,15.0,TZ0,TZ0+.45);
- for(const y of[4.8,8.4]){tb(TX0,TX1,y-.5,y+1.1,TZ0,TZ0+.25);tb(TX0,TX0+.2,y,y+1.1,TZ0,KZN);tb(TX1-.2,TX1,y,y+1.1,TZ0,KZN);cb(TX0+.2,TX1-.2,y-.4,y,TZ0+.25,17.0,conc);cb(TX0+.2,TX1-.2,y-.4,y,19.4,KZN,conc)}
+ for(const y of[4.8,8.4]){tb(TX0,TX1,y-.5,y+1.1,TZ0,TZ0+.25);tb(TX0,TX0+.2,y,y+1.1,TZ0,KZN);tb(TX1-.2,TX1,y,y+1.1,TZ0,KZN)}
  tb(TX0,TX1,KR-.5,15.0,TZ0,KZN+.4);
  {const p=box(TX1-TX0+.8,.12,KZN-TZ0+1.4,roofM,(TX0+TX1)/2,15.25,(TZ0+KZN+.4)/2);p.rotation.x=-.08;reg(p);
   const sp=new THREE.Mesh(new THREE.CylinderGeometry(.18,.12,.35,10),M('#555'));sp.rotation.x=Math.PI/2;sp.position.set(TX0+.5,15.6,TZ0+.2);scene.add(sp)}
- {const stM=M('#cfcac0'),fl=(xa,xb,za,ya,zb,yb)=>{const L=Math.hypot(zb-za,yb-ya),m=box(xb-xa,.22,L,stM,(xa+xb)/2,(ya+yb)/2-.11,(za+zb)/2);m.rotation.x=Math.atan2(yb-ya,za-zb);
-   const n=10;for(let k=0;k<n;k++){const t=(k+.5)/n;box(xb-xa,.17,L/n*.95,stM,(xa+xb)/2,ya+(yb-ya)*t,za+(zb-za)*t,false,false)}};
-  for(let f=0;f<2;f++){const y=kFL[f],ym=y+1.8;fl(TX0+.3,-36.35,19.4,y,17.0,ym);cb(TX0+.2,TX1-.2,ym-.2,ym,TZ0+.25,17.0,stM);fl(-36.2,TX1-.3,17.0,ym,19.4,y+3.6)}}
- // entrance steps in front of the tower: white-tile cheek walls, white railings
- {const sx0=-37.7,sx1=-34.85,z0=15.0,z1=17.7,n=7,tr=(z1-z0)/n,stM=M('#d8d4cb');
-  for(let k=0;k<n;k++){const h=1.2*(k+1)/(n+1),d=z1-(z0+k*tr);box(sx1-sx0,h,d,stM,(sx0+sx1)/2,h/2,z1-d/2,false,true);box(sx1-sx0,.02,.04,M('#8d877b'),(sx0+sx1)/2,h+.01,z1-d+.02,false)}
-  tb(TX0,sx0,0,1.2,z0+.6,z1);tb(sx1,TX1,0,1.2,z0+.6,z1);
-  for(const x of[sx0+.08,sx1-.08])railing([x,.45,z0+.1],[x,1.2,z1-.1],1.0,6);
-  railing([TX0+.1,1.2,z1+.05],[sx0,1.2,z1+.05],1.0,3);railing([sx1,1.2,z1+.05],[TX1-.1,1.2,z1+.05],1.0,3)}
+ // 西棟 east wall at the foot of the stairs: red-brick dado, blue roller shutter + grilled window (stair A), white double door with posters (stair B)
+ {const XW=-38.585,pl=(w,h,mat,z,y,dx=0)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),mat);m.rotation.y=Math.PI/2;m.position.set(XW+dx,y,z);scene.add(m);return m};
+  const rt=rT.clone();rt.wrapS=rt.wrapT=THREE.RepeatWrapping;rt.repeat.set(5.4/.96,.75/.52);rt.needsUpdate=true;pl(5.4,.75,new THREE.MeshStandardMaterial({map:rt}),17.5,WY+.375);
+  const sh=canvasTex(64,128,(g,w,h)=>{g.fillStyle='#1f4f9a';g.fillRect(0,0,w,h);g.strokeStyle='#163a73';g.lineWidth=2;for(let y=4;y<h;y+=5){g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke()}g.fillStyle='#2b62b8';g.fillRect(0,0,w,14)});
+  pl(1.1,2.4,new THREE.MeshStandardMaterial({map:sh}),19.55,WY+1.2,.01);
+  const gr=canvasTex(96,128,(g,w,h)=>{g.fillStyle='#2b3138';g.fillRect(0,0,w,h);g.strokeStyle='#e9e9e6';g.lineWidth=5;g.strokeRect(2,2,w-4,h-4);g.lineWidth=1.2;for(let k=-h;k<w+h;k+=8){g.beginPath();g.moveTo(k,0);g.lineTo(k+h,h);g.moveTo(k,h);g.lineTo(k+h,0);g.stroke()}g.lineWidth=3;g.beginPath();g.moveTo(w/2,0);g.lineTo(w/2,h);g.moveTo(0,h/2);g.lineTo(w,h/2);g.stroke()});
+  pl(.75,1.9,new THREE.MeshStandardMaterial({map:gr}),18.75,WY+1.95,.01);
+  const dr=canvasTex(128,160,(g,w,h)=>{g.fillStyle='#f4f3ef';g.fillRect(0,0,w,h);g.strokeStyle='#b9b6ae';g.lineWidth=3;g.strokeRect(3,3,w/2-4,h-6);g.strokeRect(w/2+1,3,w/2-4,h-6);g.fillStyle='#3d8fd1';g.fillRect(12,30,40,70);g.fillRect(74,30,40,70);g.fillStyle='#cfe8f6';g.fillRect(16,36,32,58);g.fillRect(78,36,32,58);g.fillStyle='#c9a227';g.fillRect(58,90,4,14);g.fillRect(66,90,4,14)});
+  pl(1.5,2.3,new THREE.MeshStandardMaterial({map:dr}),15.95,WY+1.15,.01)}
  // accessible ramp along the plinth (行動不便坡道): red-brick outer wall + steel handrails, top at the entrance
  {const RZ0=18.6,x0=TX1,x1=-22.4,Lx=x1-x0;
   const w=new THREE.Shape();w.moveTo(0,0);w.lineTo(Lx,0);w.lineTo(0,1.2);w.lineTo(0,0);
