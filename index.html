@@ -461,13 +461,14 @@ const towerW2=facade(2.8,12.45,P=>{[5.4,9.0].forEach(y=>P.win(.95,y,.9,1.1,{c:2,
 const TWN=NZ0-2.375-2.8,TWS=NZ0+2.8;
 block({x0:NX0,x1:NX0+6,z0:TWN,z1:NZ0-2.375,h:12.45,s:towerS,n:towerS,w:towerW2,e:towerW2,id:'north',wall:'#e2d9c6'});
 block({x0:NX0,x1:NX0+6,z0:NZ0,z1:TWS,h:12.45,s:towerS,n:towerS,w:towerW2,e:towerW2,id:'north',wall:'#e2d9c6'});
-box(6,.12,2.375,M('#e2d9c6'),NX0+3,12.39,NZ0-2.375/2);
-{const v=new THREE.Mesh(new THREE.CylinderGeometry(3.9,3.9,6,24,1,false,0,Math.PI),M('#e2d9c6'));v.rotation.z=Math.PI/2;v.scale.set(1,1,1);v.position.set(NX0+3,12.45,(TWN+TWS)/2);v.scale.set(3/3.9,1,(TWS-TWN)/7.8);v.castShadow=true;scene.add(v);
+box(6,.12,2.375,M('#86b75a'),NX0+3,12.39,NZ0-2.375/2);
+{const v=new THREE.Mesh(new THREE.CylinderGeometry(3.9,3.9,6,24,1,false,0,Math.PI),M('#86b75a',{roughness:.95}));v.rotation.z=Math.PI/2;v.scale.set(1,1,1);v.position.set(NX0+3,12.45,(TWN+TWS)/2);v.scale.set(3/3.9,1,(TWS-TWN)/7.8);v.castShadow=true;scene.add(v);
  // scale y of vault: after rotation, local x maps to world y
 }
 // link (axes 2–3) with glazed X panels
 const linkS=facade(4.5,12.35,P=>{nFL.forEach(y=>P.xpanel(.3,y+.3,3.9,3.0,'#c9d9e2'));P.rect(0,0,4.5,1.55,'#d6d0c4')},'#dfe6ea');
-block({x0:NX0+6,x1:NMX,z0:-30.5,z1:-19.5,h:12.35,s:linkS,n:linkS,id:'north'});
+const linkN=facade(4.5,12.35,P=>{P.rect(0,0,4.5,1.55,'#d6d0c4');P.dark(1.2,1.55,2.6,2.9);[5.15,8.75].forEach(y=>{P.rect(2.6,y,1.0,2.2,'#cbbd9f');P.frame(2.6,y,1.0,2.2,'#f4f2ec',2);P.win(.5,y+1.0,1.6,1.2,{c:2,r:2})})},'#efe2b8');
+block({x0:NX0+6,x1:NMX,z0:-30.5,z1:-19.5,h:12.35,s:linkS,n:linkN,id:'north'});
 // east connector (axes 18–end) to East building
 const conS=facade(9.8,13.4,P=>{nFL.forEach(y=>{P.xpanel(.2,y+.25,5.7,3.1,'#cfdbe2');P.xpanel(6.1,y+.25,3.5,3.1,'#cfdbe2')});P.rect(0,0,9.8,1.55,'#c9c7c0');P.rect(0,12.35,9.8,1.05,'#e3e8ea')},'#dfe6ea');
 // (replaced by the open 3-storey white-tile corridors built with the East building's north end)
@@ -476,7 +477,7 @@ var NWALK=[];
 // ---- 北棟 rear (north) side, from photos: open rear corridor with white small-tile parapets/columns, cream fins with round holes,
 //      rear stair bay with a big cream panel + circular opening, diagonal exterior stair at the west, Mondrian end wall, drain + ramps
 {const ZB=NZ0,CD=2.375,XE=NMX+69.5,XW=NMX,L=XE-XW,cxb=(XE+XW)/2,XC0=NX0,LC=XE-XC0,cxc=(XE+XC0)/2;// rear corridor D–E 237.5 cm, runs from the WC block (grid 2) to grid 18
- const tileC=canvasTex(64,64,(g,w,h)=>{g.fillStyle='#f3f1ec';g.fillRect(0,0,w,h);g.strokeStyle='#c9c5bc';g.lineWidth=1.2;for(let i=0;i<=w;i+=8){g.beginPath();g.moveTo(i,0);g.lineTo(i,h);g.stroke();g.beginPath();g.moveTo(0,i);g.lineTo(w,i);g.stroke()}});
+ const tileC=canvasTex(64,64,(g,w,h)=>{g.fillStyle='#f7f6f2';g.fillRect(0,0,w,h);g.strokeStyle='#d3cfc6';g.lineWidth=1;for(let i=0;i<=w;i+=8){g.beginPath();g.moveTo(i,0);g.lineTo(i,h);g.stroke();g.beginPath();g.moveTo(0,i);g.lineTo(w,i);g.stroke()}});
  const TM=(rx,ry)=>{const t=tileC.clone();t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx,ry);t.needsUpdate=true;return new THREE.MeshStandardMaterial({map:t,roughness:.75})};
  const cream=M('#efe6c8',{roughness:.9}),slab=M('#ddd8cc'),soff=M('#ece9e2');
  const reg=o=>{o.userData.building='north';pickables.push(o);occluders.push(o);return o};
@@ -523,29 +524,42 @@ var NWALK=[];
  // west rear-corridor exterior stair 1F→2F→3F (walkable): two lanes so the flights cross in an X like the photos
  //  lane A (outer): 1F corridor (+1.55, east landing) → 2F (+5.15, west landing);  lane B (inner): 2F west landing → 3F (+8.75, east landing)
  const zS=ZB-CD-WZ/2,SW=WZ-.2,zO=ZB-CD-WZ-.7,OW=1.25;// stacked lane (1.75 m) + 1F outer down-lane (1.25 m)
- const stairT=M('#e9e6df'),invis=new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false});
+ const stairT=M('#a29e95',{roughness:.9}),soffM=M('#efe2b4',{roughness:.95}),gIn=M('#62a83a',{roughness:.9}),invis=new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false});
  const flight=(y0,y1,z,w,x0,x1)=>{const R=x1-x0,dy=y1-y0,len=Math.hypot(R,dy),a=Math.atan2(dy,R),cx=(x0+x1)/2,cy=(y0+y1)/2;
    const n=Math.max(2,Math.round(Math.abs(dy)/.17));for(let k=0;k<n;k++){const t0=k/n,t1=(k+1)/n,yt=y0+dy*(dy>0?t1:t0);const bh=.22;box(R/n+.01,bh,w,stairT,x0+(t0+t1)/2*R,yt-bh/2,z,false,true)}
-   const u=new THREE.Mesh(new THREE.BoxGeometry(len,.25,w),TM(len/1.6,1));u.position.set(cx,cy-.33,z);u.rotation.z=a;u.castShadow=true;scene.add(u);
+   const u=new THREE.Mesh(new THREE.BoxGeometry(len,.25,w),soffM);u.position.set(cx,cy-.33,z);u.rotation.z=a;u.castShadow=true;scene.add(u);
    const s=new THREE.Mesh(new THREE.BoxGeometry(len,.1,w),invis);s.position.set(cx,cy-.05,z);s.rotation.z=a;scene.add(s);NWALK.push(s);
    return{len,a,cx,cy}};
- const bal=(f,z,hh=1.05)=>{const w=new THREE.Mesh(new THREE.BoxGeometry(f.len,hh,.14),TM(f.len/1.6,.6));w.position.set(f.cx,f.cy+hh/2-.05,z);w.rotation.z=f.a;w.castShadow=true;scene.add(w);reg(w)};
+ const bal=(f,z,hh=1.05)=>{const H=hh+.65,w=new THREE.Mesh(new THREE.BoxGeometry(f.len+.1,H,.22),[gIn,gIn,gIn,soffM,gIn,TM(f.len/1.6,H/1.6)]);w.position.set(f.cx,f.cy+hh-H/2-.05,z-.04);w.rotation.z=f.a;w.castShadow=w.receiveShadow=true;scene.add(w);reg(w)};
+ // solid parapet box: white tile on one outer face (index into [+x,-x,+y,-y,+z,-z]), green-painted inside + cap, cream soffit
+ const pbox=(w,h,d,x,y,z,face)=>{const mats=[gIn,gIn,gIn,soffM,gIn,gIn];mats[face]=TM(Math.max(w,d)/1.6,h/1.6);const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mats);m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;scene.add(m);return reg(m)};
  // 1F→2F, 2F→3F, 3F→roof, all rising east in the same lane; solid white-tile balustrade on the outer side (the parallel diagonals of the rear elevation)
  const land=(x0,x1,z0,z1,y)=>{const l=reg(box(x1-x0,.3,z1-z0,slab,(x0+x1)/2,y-.15,(z0+z1)/2));NWALK.push(l);return l};
  for(const y0 of[1.55,5.15,8.75]){const ym=y0+1.8;
    bal(flight(y0,ym,zS,SW,WS0,WM0),ZB-CD-WZ+.07);bal(flight(ym,y0+3.6,zS,SW,WM1,WS1),ZB-CD-WZ+.07);
    land(WM0,WM1,ZB-CD-WZ,ZB-CD,ym);// tiled half-landing box: solid tile parapet on the outside and toward the corridor
-   reg(box(WM1-WM0,1.05,.14,TM(1,.6),(WM0+WM1)/2,ym+.52,ZB-CD-WZ+.07));box(WM1-WM0,.9,WZ,TM(1,.8),(WM0+WM1)/2,ym-.75,ZB-CD-WZ/2,true,false)}
+   reg(box(WM1-WM0,1.05,.14,TM(1,.6),(WM0+WM1)/2,ym+.52,ZB-CD-WZ+.07));box(WM1-WM0,.9,WZ,soffM,(WM0+WM1)/2,ym-.75,ZB-CD-WZ/2,true,false)}
  // 1F outer lane: 下 from the west landing, east down to the road (grade) — rear elevation shows its railing under the flights
- {const f=flight(1.55,0,zO,OW,WS0,WS0+2.3);pipe(M('#2e7a4a',{metalness:.4}),WS0,1.55,zO-OW/2+.05,WS0+2.3,0,zO-OW/2+.05,[.45,.9])}
+ {const R=2.6,n=9,sh=new THREE.Shape();sh.moveTo(0,0);sh.lineTo(0,1.55);for(let k=1;k<=n;k++){const x=R*k/n;sh.lineTo(x,1.55*(n-k+1)/n);sh.lineTo(x,1.55*(n-k)/n)}sh.lineTo(0,0);
+  const sb=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:OW,bevelEnabled:false}),M('#e6e5e0',{roughness:.95}));sb.position.set(WS0,0,zO-OW/2);sb.castShadow=sb.receiveShadow=true;scene.add(sb);reg(sb);
+  const s=new THREE.Mesh(new THREE.BoxGeometry(Math.hypot(R,1.55),.1,OW),invis);s.position.set(WS0+R/2,.72,zO);s.rotation.z=-Math.atan2(1.55,R);scene.add(s);NWALK.push(s);
+  const gp=M('#5f8f6a',{metalness:.4,roughness:.5});pipe(gp,WS0,1.55,zO-OW/2+.05,WS0+R,0,zO-OW/2+.05,[.45,.9]);pipe(gp,NX0+6.3,1.55,zO-OW/2+.05,WS0,1.55,zO-OW/2+.05,[.45,.9])}
  // west landings (grid 2 → flight start) on every floor, east landings where each flight arrives, joined to the corridor
  land(NX0+6,WS0,zO-OW/2,ZB-CD,1.55);
  for(const y of[5.15,8.75,12.35]){land(NX0+6,WS0,ZB-CD-WZ,ZB-CD,y);land(WS1,WS1+WL,ZB-CD-WZ,ZB-CD,y)}
  // landing parapets (outer edge) and the tile end wall at the east landings
- reg(box(WS0-NX0-6,1.05,.14,TM(1.5,.6),(NX0+6+WS0)/2,1.55+.52,zO-OW/2-.07));
- for(const y of[5.15,8.75,12.35]){reg(box(WS0-NX0-6,1.05,.14,TM(1.5,.6),(NX0+6+WS0)/2,y+.52,ZB-CD-WZ+.07));reg(box(WL,1.05,.14,TM(1,.6),WS1+WL/2,y+.52,ZB-CD-WZ+.07));reg(box(.14,1.05,WZ,TM(1.2,.6),WS1+WL+.07,y+.52,ZB-CD-WZ/2))}
+  const zE=ZB-CD-WZ;// outer edge of the stair lane
+ for(const y of[5.15,8.75,12.35]){pbox(WS0-NX0-6,1.55,.24,(NX0+6+WS0)/2,y+.3,zE-.12,5);box(WS0-NX0-6,.02,WZ,soffM,(NX0+6+WS0)/2,y-.31,zE+WZ/2,false,true);
+   pbox(WL+.1,1.55,.24,WS1+WL/2+.05,y+.3,zE-.12,5);pbox(.24,1.55,WZ+.24,WS1+WL+.12,y+.3,zE+WZ/2-.12,0)}
  // the space under the flights is closed by the 1F corridor parapet; tile piers at the zone corners
- for(const x of[NX0+6.2,(WM0+WM1)/2,WS1+WL-.2])box(.45,12.35,.45,colm,x,6.17,ZB-CD-WZ+.2);
+ // tall white-tile pier at grid 3 carrying the half-landings (rises above the roof), corner pier at grid 4, tiled 1F wall under the east flights
+ {const pw=WM1-WM0+.1;reg(box(pw,13.95,.7,TM(pw/1.6,13.95/1.6),(WM0+WM1)/2,6.975,zE-.1));reg(box(.7,13.6,.7,TM(.44,8.5),WS1+WL-.25,6.8,zE+.2));
+  reg(box(WS1-WM1,1.6,.24,TM((WS1-WM1)/1.6,1),(WM1+WS1)/2,.8,zE+.12));
+  // green-painted end wall of the WC block behind the west landings, red hydrant cabinet at 1F
+  box(.05,12.3,NZ0-2.375-TWN,gIn,NX0+6.03,6.15,(TWN+NZ0-2.375)/2,false);box(.25,1.2,.7,M('#c8272d'),NX0+6.15,2.35,ZB-CD-.6,false);
+  // rusty steel gate where the last flight reaches the roof (photo from the 3F landing)
+  const rs=M('#7a4a2c',{metalness:.5,roughness:.6}),gx=WS1+.08,gz0=zE+.1,gz1=ZB-CD-.1;box(.06,.06,gz1-gz0,rs,gx,12.35+2.0,(gz0+gz1)/2,false);box(.06,.06,gz1-gz0,rs,gx,12.35+.1,(gz0+gz1)/2,false);
+  for(let z=gz0;z<=gz1+.01;z+=(gz1-gz0)/8)box(.04,2.0,.04,rs,gx,12.35+1.05,z,false);for(const zz of[gz0+.3,gz1-.3]){const sp=new THREE.Mesh(new THREE.ConeGeometry(.05,.35,6),rs);sp.position.set(gx,12.35+2.25,zz);scene.add(sp)}}
  // grid 1: steps going DOWN WEST out of the rear corridor between the toilets (1F plan + right-side elevation)
  {const x1=NX0,x0=NX0-2.5,zc=ZB-CD/2,w=2.1,n=9;for(let k=0;k<n;k++){const d=2.5*(n-k)/n;box(d,1.55/n,w,stp,x1-d/2,1.55/n*(k+.5),zc,false,true)}
   const s=new THREE.Mesh(new THREE.BoxGeometry(Math.hypot(2.5,1.55),.1,w),invis);s.position.set((x0+x1)/2,.72,zc);s.rotation.z=Math.atan2(1.55,2.5);scene.add(s);NWALK.push(s);
