@@ -1152,13 +1152,19 @@ const KZN=20.2,KZW=23.4,KZS=32.2,KZB=34.4,KXT=KG[7],KXC=KG[9],KX1=KG[10];
  const TX0=-38.55,TX1=-34.0,TZ0=16.4;
  tb(TX0,TX1,0,1.2,17.7,KZN);
  tb(TX0,TX0+.45,0,15.0,TZ0,TZ0+.45);tb(TX1-.45,TX1,0,15.0,TZ0,TZ0+.45);
- for(const y of[4.8,8.4]){tb(TX0,TX1,y-.5,y+1.1,TZ0,TZ0+.25);tb(TX0,TX0+.2,y,y+1.1,TZ0,KZN);tb(TX1-.2,TX1,y,y+1.1,TZ0,KZN);cb(TX0+.2,TX1-.2,y-.4,y,TZ0+.25,17.0,conc);cb(TX0+.2,TX1-.2,y-.4,y,19.4,KZN,conc)}
+ for(const y of[4.8,8.4]){tb(TX0,TX1,y-.5,y+1.1,TZ0,TZ0+.25);tb(TX0,TX0+.2,y,y+1.1,TZ0,KZN);tb(TX1-.2,TX1,y,y+1.1,TZ0,KZN)}
  tb(TX0,TX1,KR-.5,15.0,TZ0,KZN+.4);
  {const p=box(TX1-TX0+.8,.12,KZN-TZ0+1.4,roofM,(TX0+TX1)/2,15.25,(TZ0+KZN+.4)/2);p.rotation.x=-.08;reg(p);
   const sp=new THREE.Mesh(new THREE.CylinderGeometry(.18,.12,.35,10),M('#555'));sp.rotation.x=Math.PI/2;sp.position.set(TX0+.5,15.6,TZ0+.2);scene.add(sp)}
- {const stM=M('#cfcac0'),fl=(xa,xb,za,ya,zb,yb)=>{const L=Math.hypot(zb-za,yb-ya),m=box(xb-xa,.22,L,stM,(xa+xb)/2,(ya+yb)/2-.11,(za+zb)/2);m.rotation.x=Math.atan2(yb-ya,za-zb);
-   const n=10;for(let k=0;k<n;k++){const t=(k+.5)/n;box(xb-xa,.17,L/n*.95,stM,(xa+xb)/2,ya+(yb-ya)*t,za+(zb-za)*t,false,false)}};
-  for(let f=0;f<2;f++){const y=kFL[f],ym=y+1.8;fl(TX0+.3,-36.35,19.4,y,17.0,ym);cb(TX0+.2,TX1-.2,ym-.2,ym,TZ0+.25,17.0,stM);fl(-36.2,TX1-.3,17.0,ym,19.4,y+3.6)}}
+ //   per storey: back flight rises EAST from the west landing, mid landing at the east, front flight rises back WEST
+ {const stM=M('#cfcac0'),sof=M('#f2efe9',{emissive:'#4a4843'}),XW=-37.3,XE=-35.2,XL0=TX0+.45,XL1=TX1-.45,ZF0=16.65,ZF1=17.95,ZK0=18.45,ZK1=19.75;
+  const fx=(xa,ya,xb,yb,z0,z1)=>{const n=Math.max(2,Math.round(Math.abs(yb-ya)/.18)),w=z1-z0,zc=(z0+z1)/2;
+   for(let k=0;k<n;k++){const u=xa+(xb-xa)*k/n,v=xa+(xb-xa)*(k+1)/n,top=ya+(yb-ya)*(k+1)/n;box(Math.abs(v-u),.17,w,stM,(u+v)/2,top-.085,zc,false,false)}
+   const L=Math.hypot(xb-xa,yb-ya),m=box(L,.2,w,sof,(xa+xb)/2,(ya+yb)/2-.3,zc);m.rotation.z=Math.atan2(yb-ya,xb-xa);reg(m);
+   bar([xa,ya+.9,z0+.05],[xb,yb+.9,z0+.05],.03);bar([xa,ya+.9,z1-.05],[xb,yb+.9,z1-.05],.03)};
+  for(let f=0;f<2;f++){const y=kFL[f],ym=y+1.8,yt=y+3.6;
+   fx(XW,y,XE,ym,ZK0,ZK1);cb(XE,XL1,ym-.25,ym,ZF0,ZK1,stM,true);fx(XE,ym,XW,yt,ZF0,ZF1);
+   cb(XL0,XW,yt-.4,yt,ZF0,ZK1,conc,true);cb(XL0,XL1,yt-.4,yt,ZK1,KZN,conc,true)}}
  // entrance steps in front of the tower: white-tile cheek walls, white railings
  {const sx0=-37.7,sx1=-34.85,z0=15.0,z1=17.7,n=7,tr=(z1-z0)/n,stM=M('#d8d4cb');
   for(let k=0;k<n;k++){const h=1.2*(k+1)/(n+1),d=z1-(z0+k*tr);box(sx1-sx0,h,d,stM,(sx0+sx1)/2,h/2,z1-d/2,false,true);box(sx1-sx0,.02,.04,M('#8d877b'),(sx0+sx1)/2,h+.01,z1-d+.02,false)}
@@ -1179,7 +1185,7 @@ const KZN=20.2,KZW=23.4,KZS=32.2,KZB=34.4,KXT=KG[7],KXC=KG[9],KX1=KG[10];
   cb(x1,xe,0,yl,RZ0,RZ1,mats[0],true);cb(x1,xe,yl,yl+.01,RZ0,RZ1,mats[1]);           // turning landing
   wedge([[0,0],[RZ0-zN,0],[0,yl]],xe-x1,[x1,0,RZ0],Math.PI/2);                        // north leg (along z, descending north)
   // stair-hall west wall continued south to the corridor (white tile, capped) + wheelchair sign
-  tb(-21.94,KXC,0,2.3,15.6,RZ0);cb(-22.0,KXC,2.3,2.37,12.2,RZ0,conc);
+  
   {const t=canvasTex(128,128,(g,w,h)=>{g.fillStyle='#ffffff';g.fillRect(0,0,w,h);g.strokeStyle='#1f4fa8';g.lineWidth=9;g.lineCap='round';
     g.beginPath();g.arc(60,40,11,0,7);g.stroke();g.beginPath();g.moveTo(56,58);g.lineTo(56,84);g.lineTo(84,84);g.lineTo(96,108);g.stroke();g.beginPath();g.arc(56,86,24,.4,2.9);g.stroke()});
    const sg=new THREE.Mesh(new THREE.PlaneGeometry(.5,.5),new THREE.MeshStandardMaterial({map:t}));sg.rotation.y=-Math.PI/2;sg.position.set(-21.955,1.55,16.2);scene.add(sg);
@@ -1252,18 +1258,33 @@ box(.18,.4,.18,trunkM,-25,.2,16.4,false)}
  {const acM=M('#f1f1ee');[[0,-45.5],[0,-40.2],[0,-35.1],[1,-46.2],[1,-37.5],[1,-31.6],[2,-44.8],[2,-40.6],[2,-36.9],[2,-32.4]].forEach(([f,x])=>{box(.82,.56,.3,acM,x,kFL[f]+2.75,KZS+.16,true,false);box(.5,.02,.31,M('#9aa0a4'),x,kFL[f]+2.75,KZS+.17,false,false)})}
  // ======== EAST: shared corridor (共用走廊, grids 10–11) from the 前庭 to the street gate, stair hall at its north end
  {const z0=12.6,zE=19.0;
-  for(const y of[4.8,8.4,KR]){cb(KXC,KX1,y-.4,y,z0,KZB,conc,true)}
+  for(const y of[4.8,8.4,KR]){cb(KXC,KX1,y-.4,y,zE,KZB,conc,true)}
   cb(KXC,KX1,0,.15,z0,KZB,M('#c9c5bb'),true);
-  for(const z of[16.3,KZN-.25]){tb(KXC,KXC+.45,0,KR,z-.22,z+.22)}
-  tb(KX1-.4,KX1,0,KR,16.1,16.5);
-  for(const y of[4.8,8.4]){tb(KXC,KXC+.15,y,y+1.05,15.6,KZN);tb(KX1-.15,KX1,y,y+1.05,15.6,zE);tb(KXC,KX1,y,y+1.05,KZB-.15,KZB)}
-  tb(KXC,KX1,KR,KAT,KZB-.2,KZB);tb(KXC,KXC+.2,KR,KAT,15.6,KZN);
-  // stair hall (tall white-tile box with louvred openings and a roof-top speaker)
-  tb(KXC-.3,KX1+1.0,0,15.4,z0-.4,15.6);
-  const lv=canvasTex(64,128,(g,w,h)=>{g.fillStyle='#3a3936';g.fillRect(0,0,w,h);g.strokeStyle='#d8d4cc';g.lineWidth=3;for(let y=6;y<h;y+=10){g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke()}});
-  for(const y of[2.6,6.2,9.8]){const p=new THREE.Mesh(new THREE.PlaneGeometry(1.1,2.0),new THREE.MeshStandardMaterial({map:lv}));p.rotation.y=-Math.PI/2;p.position.set(KXC-.32,y,14.0);scene.add(p)}
-  cb(KXC-.5,KX1+1.2,15.4,15.55,z0-.6,15.8,conc);
-  const sp=new THREE.Mesh(new THREE.CylinderGeometry(.2,.13,.4,10),M('#555'));sp.rotation.x=-Math.PI/2;sp.position.set(KXC,15.9,z0-.2);scene.add(sp);
+  tb(KXC,KXC+.45,0,KR,KZN-.47,KZN-.03);
+  for(const y of[4.8,8.4]){tb(KXC,KXC+.15,y,y+1.05,zE,KZN);tb(KXC,KX1,y,y+1.05,KZB-.15,KZB)}
+  tb(KXC,KX1,KR,KAT,KZB-.2,KZB);tb(KXC,KXC+.2,KR,KAT,zE,KZN);
+  // corner block at the north end (photos from the 前庭): an OPEN three-storey block projecting into the 前庭 –
+  //   raised 1F (+1.2) on a white-tile plinth with potted plants on its low parapet, white-tile parapet bands with a concrete
+  //   cap at 2F/3F on the north, west and east faces, square tiled columns at the corners, a tall attic band with two
+  //   roof-top speakers; inside, a flight up along the east side and a white back wall with children's posters
+  {const CX0=KXC-.3,CX1=-15.2,CZ0=z0-.4,CZ1=zE;
+   tb(CX0,CX1,0,1.2,CZ0,CZ1);
+   for(const y of[4.8,8.4,KR]){cb(CX0,CX1,y-.45,y,CZ0,CZ1,conc,true);cb(CX0+.05,CX1-.05,y-.47,y-.45,CZ0+.05,CZ1,soff)}
+   for(const [x,z] of[[CX0,CZ0],[CX1-.5,CZ0],[-18.4,CZ0],[CX0,CZ1-.5],[CX1-.5,CZ1-.5]])tb(x,x+.5,1.2,KR,z,z+.5);
+   const band=(y0,y1)=>{tb(CX0,CX1,y0,y1,CZ0,CZ0+.18);tb(CX0,CX0+.18,y0,y1,CZ0,CZ1);tb(CX1-.18,CX1,y0,y1,CZ0,CZ1);
+    cb(CX0-.04,CX1+.04,y1,y1+.07,CZ0-.05,CZ0+.22,conc);cb(CX0-.05,CX0+.22,y1,y1+.07,CZ0,CZ1,conc);cb(CX1-.22,CX1+.05,y1,y1+.07,CZ0,CZ1,conc)};
+   band(1.2,2.05);band(4.8,5.9);band(8.4,9.5);
+   tb(CX0,CX1,KR-.5,KAT+.5,CZ0,CZ0+.25);tb(CX0,CX0+.25,KR-.5,KAT+.5,CZ0,CZ1);tb(CX1-.25,CX1,KR-.5,KAT+.5,CZ0,CZ1);cb(CX0,CX1,KAT+.5,KAT+.58,CZ0,CZ1,conc);
+   for(const x of[CX0+.5,CX1-.5]){const sp=new THREE.Mesh(new THREE.CylinderGeometry(.2,.13,.4,10),M('#555'));sp.rotation.x=-Math.PI/2;sp.position.set(x,KAT+.85,CZ0+.25);scene.add(sp);bar([x,KAT+.58,CZ0+.4],[x,KAT+.85,CZ0+.4],.03,M('#666'))}
+   {const pm=[M('#b5653e'),M('#f2f0ea')],lf=M('#4f8a3c',{flatShading:true});
+    for(let x=CX0+.5;x<CX1-.4;x+=.7){box(.2,.18,.2,pm[(x*3|0)&1],x,2.21,CZ0+.1,false,false);const l=new THREE.Mesh(new THREE.IcosahedronGeometry(.16,0),lf);l.position.set(x,2.4,CZ0+.1);scene.add(l)}}
+   // back wall + posters (1F), interior flight along the east side up to 2F
+   cb(CX0+.2,CX1-.2,1.2,4.35,CZ1-.25,CZ1-.05,M('#f3f0e8'));
+   for(const [x,c,w,h] of[[-20.2,'#f2a7c3',1.3,.9],[-18.6,'#f6d37a',.7,1.0],[-17.5,'#9fd3f0',1.0,.7]]){const pl=new THREE.Mesh(new THREE.PlaneGeometry(w,h),M(c));pl.position.set(x,2.9,CZ1-.26);pl.rotation.y=Math.PI;scene.add(pl)}
+   {const stM=M('#cfcac0'),fx0=CX1-1.45,fx1=CX1-.25,za=CZ1-.6,zb=CZ0+1.2,n=20;
+    for(let k=0;k<n;k++){const t0=k/n,t1=(k+1)/n,top=1.2+3.6*t1,zz0=za+(zb-za)*t0,zz1=za+(zb-za)*t1;box(fx1-fx0,.17,Math.abs(zz1-zz0),stM,(fx0+fx1)/2,top-.085,(zz0+zz1)/2,false,false)}
+    const L=Math.hypot(za-zb,3.6),m=box(fx1-fx0,.2,L,M('#f2efe9',{emissive:'#4a4843'}),(fx0+fx1)/2,1.2+1.8-.3,(za+zb)/2);m.rotation.x=Math.atan2(3.6,za-zb);
+    bar([fx0,2.1,za],[fx0,5.7,zb],.03)}}
   // street gate (欄杆小門): white steel railing gate between the toilet block and 南棟
   const gm=M('#f6f6f4',{metalness:.2});cb(KXC+.05,KX1-.05,1.35,1.42,KZB+.05,KZB+.1,gm);cb(KXC+.05,KX1-.05,.1,.16,KZB+.05,KZB+.1,gm);
   for(let x=KXC+.1;x<KX1-.05;x+=.14)cb(x,x+.04,.1,1.42,KZB+.06,KZB+.09,gm)}
