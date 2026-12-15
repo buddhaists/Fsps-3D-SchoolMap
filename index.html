@@ -1109,7 +1109,36 @@ foot.push([ERB,EZS-EL,EXB,EZS,'#f2b134'],[EX0,EZS-EL,ERB,EZS,'#e9dcc0'],[EXB,EZS
   for(const [y0,y1,cs,cn] of[[10.92,12.7,'#8fc3ea','#eea7c9'],[7.34,9.17,'#3a82d4','#eea7c9'],[3.76,5.58,'#b7c8e2','#eea7c9']]){
    const e1=box(x1-x0,y1-y0,T,M(cs),(x0+x1)/2,(y0+y1)/2,S0),e2=box(x1-x0,y1-y0,T,M(cn),(x0+x1)/2,(y0+y1)/2,N0);for(const e of[e1,e2]){e.userData.building='east';pickables.push(e);occluders.push(e)}}
   box(x1-x0,1.1,T,M('#eea7c9'),(x0+x1)/2,.55,N0);}
- const ew=M('#e4e1da');box(ERB-EX0-.3,12.6,.35,ew,(EX0+.3+ERB)/2,6.3,EZS-.2);{const tm2=M('#f1efe9'),rl=M('#c0353a');for(const [y0,y1] of[[0,1.0],[4.2,5.6],[7.8,9.2],[11.4,12.8]]){box(ERB-EX0-.25,y1-y0,.25,y0?tm2:M('#b9b2a3'),(EX0+.25+ERB)/2,(y0+y1)/2,EZS-EL+.125);if(y0)box(ERB-EX0-.25,.12,.27,rl,(EX0+.25+ERB)/2,y1-.25,EZS-EL+.125,false)}}
+ const ew=M('#e4e1da');box(ERB-EX0-.3,12.6,.35,ew,(EX0+.3+ERB)/2,6.3,EZS-.2);
+ // street end (photos 2025, from 建興南路42巷): the room block's south gable is a white 二丁掛 wall with coloured letters
+ //   「復興國小」 and a green italic "Fu Shing", a rainbow-swirl mosaic mural at the foot, climbing vines with yellow flowers
+ //   and a shrub growing on the roof corner; the rear corridor end beside it (toward 南棟) is caged with white iron grilles
+ {const wW=EXB-ERB,wH=12.7,S=48;
+  const t=canvasTex(Math.round(wW*S),Math.round(wH*S),(g,w,h)=>{g.fillStyle='#ece7e3';g.fillRect(0,0,w,h);g.fillStyle='#d3cdc7';
+   for(let y=0,r=0;y<h;y+=3.4,r++){g.fillRect(0,y,w,.8);for(let x=(r%2)*5.5;x<w;x+=11)g.fillRect(x,y,.8,3.4)}
+   const Y=m=>h-m*S,X=m=>m*S;
+   // mosaic mural: tesserae with a rainbow swirl
+   const mx0=X(.6),mx1=X(wW-.3),my0=Y(3.3),my1=Y(.55);g.fillStyle='#c9c2b7';g.fillRect(mx0,my0,mx1-mx0,my1-my0);
+   const rb=['#d8343a','#ef8a3a','#f2c230','#5bb04a','#2f6fc4','#6a4fb0'];
+   for(let y=my0;y<my1;y+=4)for(let x=mx0;x<mx1;x+=4){const u=(x-mx0)/(mx1-mx0),v=(y-my0)/(my1-my0);const d=Math.hypot(u-.78,(v-.95)*1.4);
+    let c;if(d>.32&&d<.62)c=rb[Math.floor((d-.32)/.05)%6];else c=['#5c8fc9','#8bb4dc','#e9d7a4','#7d6f9c','#e7e3d8','#3d6ea8'][(Math.random()*6)|0];
+    g.fillStyle=c;g.fillRect(x+.5,y+.5,3,3)}
+   // letters
+   g.textAlign='center';g.textBaseline='middle';g.font=`900 ${.95*S}px ${FONT}`;
+   [['復','#d3343a'],['興','#2a4f9e'],['國','#5b3d91'],['小','#7a2b2e']].forEach(([c,col],i)=>{g.fillStyle='rgba(0,0,0,.18)';g.fillText(c,X(1.9+i*1.15)+2,Y(6.35+(i===3?.15:0))+2);g.fillStyle=col;g.fillText(c,X(1.9+i*1.15),Y(6.35+(i===3?.15:0)))});
+   g.font=`italic 800 ${.72*S}px Arial,sans-serif`;g.fillStyle='rgba(0,0,0,.18)';g.fillText('Fu Shing',X(3.7)+2,Y(5.2)+2);g.fillStyle='#2f7a5c';g.fillText('Fu Shing',X(3.7),Y(5.2));
+   // vines: up the west edge, along the top of the mural and up the downpipe
+   const vine=(x0,y0,x1,y1,n,sp)=>{for(let i=0;i<n;i++){const k=Math.random(),x=X(x0+(x1-x0)*k)+(Math.random()-.5)*sp*S,y=Y(y0+(y1-y0)*k)+(Math.random()-.5)*sp*S;
+    g.fillStyle=['#3d6e2c','#4f8a37','#2f5a24','#67a046'][(Math.random()*4)|0];g.beginPath();g.arc(x,y,2+Math.random()*4,0,7);g.fill();if(Math.random()<.12){g.fillStyle='#f2d035';g.beginPath();g.arc(x,y,2,0,7);g.fill()}}};
+   vine(.25,.3,.45,12.4,900,.55);vine(.3,3.3,wW-.4,3.6,700,.5);vine(wW-.55,3.4,wW-.55,6.0,160,.25);vine(.6,8.5,1.5,12.4,250,.5)});
+  const sw=new THREE.Mesh(new THREE.PlaneGeometry(wW,wH),new THREE.MeshStandardMaterial({map:t,roughness:.85}));sw.position.set((ERB+EXB)/2,wH/2,EZS+.04);sw.receiveShadow=true;scene.add(sw);
+  sw.userData.building='east';pickables.push(sw);
+  const lf=[M('#3f7a33',{flatShading:true}),M('#55913f',{flatShading:true})];for(const [dx,s] of[[-1.4,.75],[-.6,1],[-1.0,.6]]){const b=new THREE.Mesh(new THREE.IcosahedronGeometry(.75*s,0),lf[(s*10|0)%2]);b.position.set(EXB+dx,12.9+.6*s,EZS-.6);b.castShadow=true;scene.add(b)}
+  const gw=M('#f4f4f1',{roughness:.45}),gx0=EX0+.3,gx1=ERB;
+  const dk=M('#55585a',{roughness:.9});
+  for(const [y0,y1] of[[1.0,4.2],[5.6,7.8],[9.2,11.4]]){box(gx1-gx0,y1-y0,.02,dk,(gx0+gx1)/2,(y0+y1)/2,EZS-.005,false,false);box(gx1-gx0,.06,.06,gw,(gx0+gx1)/2,y0+.03,EZS+.05,false,false);box(gx1-gx0,.06,.06,gw,(gx0+gx1)/2,y1-.03,EZS+.05,false,false);box(gx1-gx0,.04,.04,gw,(gx0+gx1)/2,(y0+y1)/2,EZS+.05,false,false);
+   for(let x=gx0+.08;x<gx1;x+=.13)box(.03,y1-y0,.03,gw,x,(y0+y1)/2,EZS+.05,false,false)}
+  const rl2=M('#9a4634');for(const y of[4.2,5.6,7.8,9.2,11.4])box(gx1-gx0,.07,.03,rl2,(gx0+gx1)/2,y+.35,EZS+.02,false,false)}{const tm2=M('#f1efe9'),rl=M('#c0353a');for(const [y0,y1] of[[0,1.0],[4.2,5.6],[7.8,9.2],[11.4,12.8]]){box(ERB-EX0-.25,y1-y0,.25,y0?tm2:M('#b9b2a3'),(EX0+.25+ERB)/2,(y0+y1)/2,EZS-EL+.125);if(y0)box(ERB-EX0-.25,.12,.27,rl,(EX0+.25+ERB)/2,y1-.25,EZS-EL+.125,false)}}
  }
 // ---- rear (west) corridor 2 m deep: 二丁掛-tile parapet bands, 1F planters, ramp and steps
 const eTile=canvasTex(256,64,(g,w,h)=>{g.fillStyle='#d9d4c8';g.fillRect(0,0,w,h);g.strokeStyle='#b9b2a3';g.lineWidth=2;for(let y=0;y<=h;y+=16){g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke();for(let x=(y/16%2)*32;x<w;x+=64){g.beginPath();g.moveTo(x,y);g.lineTo(x,y+16);g.stroke()}}});
@@ -1260,25 +1289,44 @@ block({x0:SX0,x1:SXW,z0:SZ1-.2,z1:SZ1,h:13.35,s:facade(4,13.35,P=>{P.rect(0,0,4,
   // corridor floor finish
   plane(SX1-SX0,SZN-SZ0-.2,M('#c4beb2',{roughness:.9}),(SX1+SX0)/2,(SZ0+.2+SZN)/2,1.46)}
  // enclosed 1F front: big windows, yellow pilasters at the bay lines
- const f1=facade(SX1-SX0,5.05,P=>{const L=SX1-SX0;P.rect(0,0,L,1.45,'#d9d6cf');let x=4;
+ // street photos (2025): between the west stair bay and the old south gate (SGX) the 1F also has a 2 m open front corridor
+ //   over the light well – window wall set back on the room line with yellow pilasters, a stainless pipe rail on the slab
+ //   edge, potted plants; the sloping canopy starts right at that slab edge. East of the gate the 1F front stays enclosed.
+ const SGX=SXW+36;
+ const f1draw=(P,off)=>{const L=SX1-SX0,Q={rect:(x,...a)=>P.rect(x-off,...a),win:(x,...a)=>P.win(x-off,...a),louver:(x,...a)=>P.louver(x-off,...a)};
+   Q.rect(0,0,L,1.45,'#d9d6cf');let x=4;
    [['st',4],...SSEG].forEach(([t,w],i)=>{const x0=i?x:0;if(i)x+=w;const W=i?w:4;
-    if(t==='cls'||t==='room'){for(let k=0;k<Math.floor(W/2.25);k++)P.win(x0+.4+k*2.25,1.75,2.0,2.4,{c:3,r:3,f:'#e9efe6'})}
-    if(t==='wc')P.win(x0+1.1,3.0,1.8,.8,{c:2,r:1});if(t==='st'&&i)P.louver(x0+.6,1.8,W-1.2,2.4);
-    if(!i){P.rect(0,0,4,1.45,'#f2f1ec');for(let y=.12;y<1.4;y+=.16)P.rect(0,y,4,.03,'#bdbab2')}
-    if(i)P.rect(x0,1.45,.35,3.6,'#e2b84a')});P.rect(L-.35,1.45,.35,3.6,'#e2b84a');P.hl(1.45,'#c9c4b8',.12)},'#efede8');
- block({x0:SX0,x1:SX1,z0:SZ1,z1:SZF,h:5.05,s:f1,n:'#eceae4',w:'#eceae4',e:'#eceae4',id:'south',roof:'#c9c6bf',foot:false});
+    if(t==='cls'||t==='room'){for(let k=0;k<Math.floor(W/2.25);k++)Q.win(x0+.4+k*2.25,1.75,2.0,2.4,{c:3,r:3,f:'#e9efe6'});if(x0+W<=SGX-SX0+.01&&W>6)Q.rect(x0+W-1.3,1.5,.95,2.3,'#8b7a63')}
+    if(t==='wc')Q.win(x0+1.1,3.0,1.8,.8,{c:2,r:1});if(t==='st'&&i)Q.louver(x0+.6,1.8,W-1.2,2.4);
+    if(!i){Q.rect(0,0,4,1.45,'#f2f1ec');for(let y=.12;y<1.4;y+=.16)Q.rect(0,y,4,.03,'#bdbab2')}
+    if(i)Q.rect(x0,1.45,.35,3.6,'#e2b84a')});Q.rect(L-.35,1.45,.35,3.6,'#e2b84a');P.hl(1.45,'#c9c4b8',.12)};
+ const f1part=(xa,xb,z1)=>block({x0:xa,x1:xb,z0:SZ1,z1,h:5.05,s:facade(xb-xa,5.05,P=>f1draw(P,xa-SX0),'#efede8'),n:'#eceae4',w:'#eceae4',e:'#eceae4',id:'south',roof:'#c9c6bf',foot:false});
+ f1part(SX0,SXW,SZF);f1part(SGX,SX1,SZF);f1part(SXW,SGX,SZ1+.06);
+ {const stl=M('#b4bac0',{metalness:.65,roughness:.3});
+  cbS(SXW,SGX,0,1.15,SZ1,SZF,M('#d6d2c9',{roughness:.9}));cbS(SXW,SGX,1.15,1.45,SZ1+.06,SZP,conc);
+  plane(SGX-SXW,SZP-SZ1-.1,M('#bdb7ab',{roughness:.9}),(SXW+SGX)/2,(SZ1+SZP)/2,1.46);
+  cbS(SXW,SGX,4.75,5.05,SZ1+.06,SZF,conc);cbS(SXW,SGX,4.73,4.75,SZ1+.06,SZP-.05,soff,false);
+  // stainless two-bar pipe rail on the 1F slab edge
+  for(const y of[2.0,2.45])box(SGX-SXW,.05,.05,stl,(SXW+SGX)/2,y,SZP-.1,false,false);
+  for(let x=SXW+.4;x<SGX;x+=1.5)box(.05,1.0,.05,stl,x,1.95,SZP-.1,false,false);
+  // potted plants, a wooden chair and a few things kept on the 1F corridor (photos)
+  const pots=[M('#b5653e'),M('#3e6f9a'),M('#d9d6cf')],lv=[M('#3f7a33',{flatShading:true}),M('#5a9440',{flatShading:true})];
+  for(const [x,s] of[[-13.9,1.2],[-13.2,.8],[-12.3,1.0],[-8.9,.7],[-2.6,.9],[6.4,.8],[13.1,1.0],[18.6,.7]]){box(.32*s,.3*s,.32*s,pots[(x*7&3)%3],x,1.45+.15*s,SZP-.45,false,false);
+   const l=new THREE.Mesh(new THREE.IcosahedronGeometry(.3*s,0),lv[(x|0)&1]);l.scale.set(1,1.5,1);l.position.set(x,1.45+.3*s+.4*s,SZP-.45);l.castShadow=true;scene.add(l)}
+  {const w=M('#9b6a3e');box(.45,.05,.45,w,-4.6,1.9,SZ1+.6,false,false);box(.45,.5,.05,w,-4.6,2.15,SZ1+.36,false,false);for(const dx of[-.2,.2])for(const dz of[-.2,.2])box(.04,.45,.04,w,-4.6+dx,1.68,SZ1+.6+dz,false,false)}}
  // 2F/3F front corridors: slabs, parapets, balcony boxes, columns, eave
  for(const y of[8.65,12.25])cbS(SX0,SX1,y-.35,y,SZ1,SZP,conc),cbS(SX0,SX1,y-.37,y-.35,SZ1,SZP-.05,soff,false);
  cbS(SX0,SX1,4.75,5.05,SZF,SZP,conc);
  const bays=[SX0,...SAX];
- for(const y of[5.05,8.65]){tw(SX0,SX1,y,y+1.1,SZP-.18,SZP);cbS(SX0-.02,SX1+.02,y+1.1,y+1.16,SZP-.22,SZP+.03,conc,false)}
+ const redL=M('#9a4634',{roughness:.7});// thin red-brown line wrapping the white-tile parapets and balcony boxes (street photos)
+ for(const y of[5.05,8.65]){tw(SX0,SX1,y,y+1.1,SZP-.18,SZP);cbS(SX0-.02,SX1+.02,y+1.1,y+1.16,SZP-.22,SZP+.03,conc,false);cbS(SX0,SX1,y+.8,y+.86,SZP-.19,SZP+.012,redL,false)}
  const boxes=[SXW+6.75,SXW+15.75,SXW+24.75,SXW+33.75,SXW+50.75];
- for(const y of[5.05,8.65])for(const cx of boxes){const a=cx-1.3,b=cx+1.3;tw(a,b,y-.35,y+1.25,SZP,SZP+.75);cbS(a-.04,b+.04,y+1.25,y+1.31,SZP-.02,SZP+.79,conc,false);cbS(a,b,y-.55,y-.35,SZP,SZP+.75,conc,false)}
+ for(const y of[5.05,8.65])for(const cx of boxes){const a=cx-1.3,b=cx+1.3;tw(a,b,y-.35,y+1.25,SZP,SZP+.75);cbS(a-.04,b+.04,y+1.25,y+1.31,SZP-.02,SZP+.79,conc,false);cbS(a,b,y-.55,y-.35,SZP,SZP+.75,conc,false);cbS(a-.012,b+.012,y+.94,y+1.0,SZP+.01,SZP+.762,redL,false)}
  const pipeC=['#d8343a','#e8b923','#2f6fc4','#9a7fc0','#f2f2ee'];
- bays.forEach((x,i)=>{const xc=Math.min(Math.max(x,SX0+.3),SX1-.3);tw(xc-.3,xc+.3,5.05,12.25,SZP-.55,SZP-.05);
+ bays.forEach((x,i)=>{const xc=Math.min(Math.max(x,SX0+.3),SX1-.3);tw(xc-.3,xc+.3,xc>=SXW-.01&&xc<=SGX+.01?1.45:5.05,12.25,SZP-.55,SZP-.05);
   const pm=M(pipeC[i%5],{roughness:.5});const pp=new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,13.0,6),pm);pp.position.set(xc+.42,6.5,SZP+.08);scene.add(pp);
   if(i%2===0&&i<bays.length-1){box(.8,.55,.32,M('#f1f1ee'),xc+.9,10.6,SZP-.2,true,false);box(.8,.55,.32,M('#f1f1ee'),xc+.9,7.0,SZP-.2,true,false)}});
- {const e=box(SX1-SX0+.4,.08,2.8,M('#e9e8e4',{roughness:.6}),(SX0+SX1)/2,12.95,SZ1+1.2);e.rotation.x=.16;cbS(SX0-.2,SX1+.2,12.6,12.9,SZP+.25,SZP+.33,M('#f6f5f1'),false)}
+ {const e=box(SX1-SX0+.4,.08,2.8,M('#e9e8e4',{roughness:.6}),(SX0+SX1)/2,12.95,SZ1+1.2);e.rotation.x=.16;cbS(SX0-.2,SX1+.2,12.55,12.95,SZP+.25,SZP+.33,M('#8c2f2b',{roughness:.6}),false)}
  // street side (street view): the old south gate sits in the east stair bay (x 20.8–24.8). Looking out from it, to the right (west) the
  //   basement light well runs under a ~2 m sloping rain canopy from the 1F wall down onto the fence's base wall; to the left (east)
  //   a raised white planter with a hibiscus (扶桑花) hedge runs to 東棟
@@ -1287,16 +1335,13 @@ block({x0:SX0,x1:SXW,z0:SZ1-.2,z1:SZ1,h:13.35,s:facade(4,13.35,P=>{P.rect(0,0,4,
   plane(GX0-SXW,ZW-SZF,M('#2a2d2c',{roughness:1}),(SXW+GX0)/2,(SZF+ZW)/2,.045);
   for(let x=SXW+.6;x<GX0-1.5;x+=2.4)box(1.8,.45,.04,M('#3c4a52',{roughness:.3}),x+.9,.4,SZF+.03,false,false);
   cbS(SXW,GX0,0,.6,ZW,29.35,M('#cfccc4',{roughness:.9}));
-  {const y0=1.75,y1=.68,dz=ZW+.15-SZF,L=Math.hypot(dz,y0-y1);
+  {const y0=1.2,y1=.68,dz=ZW+.15-SZP,L=Math.hypot(dz,y0-y1);// from the 1F corridor slab edge down onto the fence base
    const cvT=canvasTex(64,64,(g,w,h)=>{g.fillStyle='#d4d6d2';g.fillRect(0,0,w,h);g.fillStyle='#b9bcb8';for(let x=0;x<w;x+=8)g.fillRect(x,0,3,h)});
    cvT.wrapS=cvT.wrapT=THREE.RepeatWrapping;cvT.repeat.set((GX0-SXW)/.4,1);
-   const cv=box(GX0-SXW,.06,L,new THREE.MeshStandardMaterial({map:cvT,roughness:.6,metalness:.25}),(SXW+GX0)/2,(y0+y1)/2,SZF+dz/2,true,true);
+   const cv=box(GX0-SXW,.06,L,new THREE.MeshStandardMaterial({map:cvT,roughness:.6,metalness:.25}),(SXW+GX0)/2,(y0+y1)/2,SZP+dz/2,true,true);
    cv.rotation.x=Math.atan2(y0-y1,dz);regS(cv);
    box(GX0-SXW,.1,.14,steel,(SXW+GX0)/2,y1+.02,ZW+.12,false,false);
-   for(let x=SXW+1.5;x<GX0;x+=3)box(.08,(y0+y1)/2-.1,.08,steel,x,((y0+y1)/2-.1)/2,SZF+dz/2,true,false);
-   // pipe handrail along the top of the canopy at the 1F wall
-   box(GX0-SXW,.06,.06,steel,(SXW+GX0)/2,y0+.95,SZF+.35,false,false);
-   for(let x=SXW+.5;x<GX0;x+=2.25)box(.05,.95,.05,steel,x,y0+.48,SZF+.35,false,false)}
+   for(let x=SXW+1.5;x<GX0;x+=3)box(.08,(y0+y1)/2-.1,.08,steel,x,((y0+y1)/2-.1)/2,SZP+dz/2,true,false)}
   // gate bay: paved forecourt, arched black iron gate set back, green rolling shutter on the 1F wall, red flowering planters each side
   plane(GX1-GX0,29.65-SZF,M('#b9b5ad',{roughness:.95}),(GX0+GX1)/2,(SZF+29.65)/2,.055);
   {const iron=M('#22262a',{metalness:.5,roughness:.5}),zg=28.25;
@@ -1349,7 +1394,7 @@ block({x0:SX0,x1:SXW,z0:SZ1-.2,z1:SZ1,h:13.35,s:facade(4,13.35,P=>{P.rect(0,0,4,
 }
 solar(SXW+1,SX1-2,SZN+.3,SZ1-.3,13.35);
 regB('south',{name:'南棟',lx:9,ly:17,lz:21.5,cx:9,cz:21.5,h:13.35,view:{p:[10,20,-2],g:[10,6,25]},
- info:'依南棟 1F 平面圖與立面圖建模：3 層，軸線 14（西）→ 1（東）全長 57 公尺：西端樓梯 4 m（接共用走廊轉角樓塊）、4 間教室各 9 m（柱距 4.5 m）、樓梯 4 m、廁所 4 m、東端辦公室 9 m（緊鄰東棟）。深 11.5 公尺：北側（中庭）前走廊 3.5 m、教室 6 m、南側（建興南路 42 巷）後走廊 2 m。北面為開放走廊，白色二丁掛女兒牆與軸線柱，1F 地坪 GL+1.45 下方為半地下通風窗，北面入口樓梯在西段；南面 1F 封閉大窗與黃色壁柱、2F／3F 開放走廊與外凸陽台、冷氣與彩色落水管，西端樓梯間臨街 2F／3F 為白色鐵格柵窗，1F 為白牆與帶不鏽鋼扶手、盆栽的青苔混凝土矮台，下方白色橫條板牆，前方是幼兒園小遊戲區（溜滑梯、攀爬架、藍色沙桌），彩色立柱加彩色橫桿欄杆、白色庭園燈與行道樹；樓梯間以東前方為約 2 公尺寬的地下室採光井與斜面遮雨棚，外緣即臨街彩色欄杆與人行道，東段樓梯間為舊南側門（黑色拱形鐵門、綠色鐵捲門），門東側為白色花台扶桑花綠籬（紅、黃花）。樓高 360 cm，女兒牆 110 cm，總高約 13.35 公尺。',rooms:[]});
+ info:'依南棟 1F 平面圖與立面圖建模：3 層，軸線 14（西）→ 1（東）全長 57 公尺：西端樓梯 4 m（接共用走廊轉角樓塊）、4 間教室各 9 m（柱距 4.5 m）、樓梯 4 m、廁所 4 m、東端辦公室 9 m（緊鄰東棟）。深 11.5 公尺：北側（中庭）前走廊 3.5 m、教室 6 m、南側（建興南路 42 巷）後走廊 2 m。北面為開放走廊，白色二丁掛女兒牆與軸線柱，1F 地坪 GL+1.45 下方為半地下通風窗，北面入口樓梯在西段；南面 2F／3F 開放走廊與外凸陽台，白色二丁掛女兒牆與陽台繞一圈紅褐色細線，紅色封簷板，冷氣與彩色落水管；1F 由西端樓梯間到舊南側門之間也是 2 m 開放走廊（窗牆退到教室線、黃色壁柱、樓板邊不鏽鋼雙橫桿欄杆、盆栽與木椅），軸線柱一路落到 1F，舊南側門以東 1F 為封閉大窗；西端樓梯間臨街 2F／3F 為白色鐵格柵窗，1F 為白牆與帶不鏽鋼扶手、盆栽的青苔混凝土矮台，下方白色橫條板牆，前方是幼兒園小遊戲區（溜滑梯、攀爬架、藍色沙桌），彩色立柱加彩色橫桿欄杆、白色庭園燈與行道樹；樓梯間以東前方為約 2 公尺寬的地下室採光井，斜面遮雨棚由 1F 走廊樓板邊斜降到外緣花崗石矮牆，牆上為密排的彩色木板條欄杆（藍、天藍、綠、黃、粉紅、紅、青），外側即人行道，東段樓梯間為舊南側門（黑色拱形鐵門、綠色鐵捲門），門東側為白色花台扶桑花綠籬（紅、黃花）；東端緊鄰東棟南端山牆：白色二丁掛牆上有彩色「復興國小」與綠色「Fu Shing」字樣、底部彩虹漩渦馬賽克壁畫與爬藤，旁邊東棟後走廊端部為白色鐵格柵。樓高 360 cm，女兒牆 110 cm，總高約 13.35 公尺。',rooms:[]});
 rooms('south',[0,0,-1],SZ0,sFL,[[1,'青發幼辦公室',-10.7],[1,'課照4 (73)',-1.7],[1,'課照3 (72)',7.3],[1,'會議室 (40)',16.3],[1,'教務處 (12)',33.3],
  [2,'活動室／閱讀室',-10.7],[2,'303 (79)',-1.7],[2,'302 (78)',7.3],[2,'301 (77)',16.3],[2,'社會一／課照6 (76)',33.3],
  [3,'活動室',-10.7],[3,'604 (85)',-1.7],[3,'603 (83)',7.3],[3,'602 (82)',16.3],[3,'601 (81)',33.3],[1,'樓梯',-17.2],[1,'樓梯',22.8],[1,'廁所',26.8]]);
@@ -1812,7 +1857,10 @@ box(.18,.4,.18,trunkM,-25,.2,16.4,false)}
    const ns=canvasTex(64,64,(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,w,h);g.strokeStyle='#d0202a';g.lineWidth=6;g.beginPath();g.arc(32,32,24,0,7);g.stroke();g.fillStyle='#222';g.fillRect(16,29,32,6);g.beginPath();g.moveTo(15,49);g.lineTo(49,15);g.stroke()});
    const sm=new THREE.Mesh(new THREE.PlaneGeometry(.22,.22),new THREE.MeshStandardMaterial({map:ns}));sm.position.set(XG+.08,1.45,KFN+.15);scene.add(sm)}
   {const x0=XG+.25,x1=19.3,xg=SXW-.2,zf=29.5,cols=['#3b78c4','#e8c23a','#e46d9a','#5bb04a','#ef8a3a','#7fb4e0'];
-   let k=0;for(let x=x0+.1;x<x1;x+=.32)cb(x,x+.06,.45,1.4,zf-.03,zf+.03,M(cols[k++%6]));cb(xg,x1,1.35,1.4,zf-.03,zf+.03,M('#3b78c4'));
+   // dense flat painted slats (street photos 2025): ~9 cm boards, ~5 cm gaps, runs of blue / sky / green / yellow / pink / red / teal
+   const sc=['#2f6fc4','#7fb4e0','#3fa652','#f0c534','#ef8fb4','#d8343a','#2aa39a','#f2f2ee','#5b8fd8','#9fd15a'].map(c=>M(c,{roughness:.55}));
+   let k=0,r=1;for(let x=x0+.06;x<x1;x+=.14){r=(r*16807)%2147483647;cb(x,x+.09,.45,1.38+(r%5)*.012,zf-.012,zf+.012,sc[(k+(r%3===0?3:0))%sc.length]);if(r%4)k++}
+   cb(xg,x1,1.2,1.26,zf-.06,zf-.015,M('#2f6fc4'));cb(xg,x1,.6,.66,zf-.06,zf-.015,M('#2f6fc4'));
    // coloured horizontal rails in front of the stair bay (a two-rail grid, each run a different colour)
    const rc=['#5bb04a','#3b78c4','#e8c23a','#e46d9a','#3b78c4','#5bb04a'];let i=0;
    for(let x=x0;x<xg-.05;x+=.96,i++){const xb=Math.min(x+.96,xg);cb(x,xb,1.12,1.17,zf-.05,zf+.05,M(rc[i%6]));cb(x,xb,.72,.77,zf-.05,zf+.05,M(rc[(i+3)%6]))}
