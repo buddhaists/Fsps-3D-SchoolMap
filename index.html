@@ -1325,8 +1325,8 @@ block({x0:WX0+2.0,x1:WX1,z0:WZA,z1:WZS,h:12.4,e:westE,w:westW,id:'west'});
  box(1.3,.9,1.3,ss,AXM+2.6,EH+.45,P1+1.6);box(1.5,.12,1.5,M('#9da2a6',{metalness:.5}),AXM+2.6,EH+.96,P1+1.6);
  box(.55,AH+.8-EH+.6,.55,ss,AXM+.35,(EH-.6+AH+.8)/2,P1+.35);box(1.9,.5,.5,ss,AXM+1.2,AH+.55,P1+.35);
  box(1.2,.8,1.0,ss,AX0+4.6,AH+.4,AZ1-1.6);
- // green translucent walkway canopy from the passage's east end along the 北棟 front, steel posts on its south edge
- const gcv=new THREE.MeshStandardMaterial({color:'#4fae95',transparent:true,opacity:.75,roughness:.35,side:THREE.DoubleSide}),gx0=AXM,gx1=-31.2,gz0=AZ0+.1,gz1=P1-.4,gy=3.05;
+ // green translucent walkway canopy from the passage's east end to the 西棟 east wall line (AX1), hung off the east part's north wall
+ const gcv=new THREE.MeshStandardMaterial({color:'#4fae95',transparent:true,opacity:.75,roughness:.35,side:THREE.DoubleSide}),gx0=AXM,gx1=AX1,gz0=AZ0+.1,gz1=P1-.4,gy=3.05;
  box(gx1-gx0,.04,gz1-gz0,gcv,(gx0+gx1)/2,gy,(gz0+gz1)/2,false);
  const ec=new THREE.Mesh(new THREE.CylinderGeometry(.45,.45,gx1-gx0,16,1,true,0,Math.PI/2),gcv);ec.rotation.z=Math.PI/2;ec.position.set((gx0+gx1)/2,gy-.45,gz1);scene.add(ec);
  for(let x=gx0+.6;x<=gx1;x+=1.9){if(x>AX1)box(.08,gy-.4,.08,stainless,x,(gy-.4)/2,gz1+.4);box(.05,.05,gz1-gz0,M('#8f969b',{metalness:.6}),x,gy-.03,(gz0+gz1)/2,false)}
@@ -1341,7 +1341,7 @@ polyPlane([[-58.5,-28.3],[-46,-28.3],[-46,-19.5],[-38.6,-19.5],[-38.6,-10],[-58.
  g.position.set(-54.4,0,-35.4);scene.add(g);
  box(.35,.25,.03,M('#3f8f4a'),-53.6,.55,-34.3,false);box(.03,.45,.03,M('#555'),-53.6,.22,-34.32,false)}
 regB('west',{name:'西棟',lx:-45.5,ly:16,lz:3,cx:-45.5,cz:3,h:12.4,view:{p:[-12,20,5],g:[-45,6,3]},
- info:'依西棟 1～3F 改善後平面圖與東西向立面圖建模：主體長 30.11 公尺、深 13.8 公尺（兩側走廊；朝跑道的西面二、三樓為白色磁磚柱列後的 2 m 開放走廊，磁磚矮牆上加藍色欄杆，三樓開口上半部為綠色百葉，一樓為柱廊），1F 370 cm、2F 375 cm、3F 360 cm；北端增建（7.95 m）為廚房增建物，白色小口磁磚兩層樓，高度遠低於主體：西側 6 m 為女兒牆較高的量體，一樓北側為東西向穿堂（西北角方形磁磚柱、東北角圓形磁磚柱、內側鐵捲門），二樓北面為面向雨遮的大面 2×2 鋁窗，西面西北角為四格帶窗並掛太陽能路燈；東側量體退縮到穿堂線後、略低，二樓開窗，一樓門上有綠色採光遮雨棚，屋頂有廚房排煙罩與不鏽鋼排風管；穿堂東口接綠色採光罩走廊沿北棟前方延伸。1F 為體育器材室、配膳室、教室與川堂，2F 教室與自然教室，3F 音樂教室與自然教室。',rooms:[]});
+ info:'依西棟 1～3F 改善後平面圖與東西向立面圖建模：主體長 30.11 公尺、深 13.8 公尺（兩側走廊；朝跑道的西面二、三樓為白色磁磚柱列後的 2 m 開放走廊，磁磚矮牆上加藍色欄杆，三樓開口上半部為綠色百葉，一樓為柱廊），1F 370 cm、2F 375 cm、3F 360 cm；北端增建（7.95 m）為廚房增建物，白色小口磁磚兩層樓，高度遠低於主體：西側 6 m 為女兒牆較高的量體，一樓北側為東西向穿堂（西北角方形磁磚柱、東北角圓形磁磚柱、內側鐵捲門），二樓北面為面向雨遮的大面 2×2 鋁窗，西面西北角為四格帶窗並掛太陽能路燈；東側量體退縮到穿堂線後、略低，二樓開窗，一樓門上有綠色採光遮雨棚，屋頂有廚房排煙罩與不鏽鋼排風管；穿堂東口接綠色採光罩走廊，延伸至西棟東面外牆為止。1F 為體育器材室、配膳室、教室與川堂，2F 教室與自然教室，3F 音樂教室與自然教室。',rooms:[]});
 rooms('west',[1,0,0],WX1,wFL,[[1,'體育室 (41)',15.6],[1,'國際柑仔店 (42)',5],[1,'川堂',-5.5],[1,'穿堂・儲藏室 (74)',-12],[2,'多功能教室 (49)',15.6],[2,'體適能 (44)',5],[2,'自然一 (43)',-5.5],[2,'廁所・儲藏室',-14],[3,'音樂教室 (45)',15.6],[3,'自然三 (47)',5],[3,'自然二 (46)',-5.5]]);
 
 /* --- 新棟 幼兒園 --- grids 1(W)→11(E) 33.61 m (1F plan, scaled to meet 南棟); 1F +120, floors 3.6, roof slab 12.0, white-tile attic to 13.5
