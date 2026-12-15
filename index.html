@@ -1150,13 +1150,23 @@ function southBack(P,L,segs,fl=[5.05,8.65]){P.rect(0,0,L,13.35,'#eceae4');let x=
 const southN=facade(SX1-SXW,13.35,P=>{P.rect(0,0,SX1-SXW,1.45,'#cfcbc2');southBack(P,SX1-SXW,[...SSEG].reverse(),sFL);P.rect(0,0,SX1-SXW,1.45,'#cfcbc2')}),
  southS=facade(SX1-SXW,13.35,P=>southBack(P,SX1-SXW,SSEG));
 block({x0:SXW,x1:SX1,z0:SZN,z1:SZ1,h:13.35,n:southN,s:southS,e:'#e9e3d6',id:'south'});
-block({x0:SX0,x1:SXW,z0:19,z1:SZ1,h:13.35,s:facade(4,13.35,P=>southBack(P,4,[['st',4]])),n:'#f1ede3',w:'#e9e3d6',id:'south'});
+// west stair bay (SX0–SXW): a north–south switchback stair, open on the north to the corner block's 1F walkway
+block({x0:SX0,x1:SXW,z0:SZ1-.2,z1:SZ1,h:13.35,s:facade(4,13.35,P=>southBack(P,4,[['st',4]])),n:'#f1ede3',w:'#e9e3d6',e:'#e9e3d6',id:'south'});
 {const regS=o=>{o.userData.building='south';pickables.push(o);occluders.push(o);return o};
  const tile=canvasTex(128,64,(g,w,h)=>{g.fillStyle='#d8d6d0';g.fillRect(0,0,w,h);for(let r=0;r<8;r++)for(let c=0;c<16;c++){g.fillStyle=`hsl(40,5%,${90+Math.random()*6}%)`;g.fillRect(c*8+1,r*8+1,6,6)}});
  const TMs=(rx,ry)=>{const c=tile.clone();c.wrapS=c.wrapT=THREE.RepeatWrapping;c.repeat.set(Math.max(rx,.3),Math.max(ry,.3));c.needsUpdate=true;return new THREE.MeshStandardMaterial({map:c,roughness:.8})};
  const tw=(x0,x1,y0,y1,z0,z1)=>{const w=x1-x0,h=y1-y0,d=z1-z0;return regS(box(w,h,d,TMs(Math.max(w,d)/1.0,h/.5),(x0+x1)/2,(y0+y1)/2,(z0+z1)/2))};
  const cbS=(x0,x1,y0,y1,z0,z1,m,r=true)=>{const o=box(x1-x0,y1-y0,z1-z0,m,(x0+x1)/2,(y0+y1)/2,(z0+z1)/2);return r?regS(o):o};
  const conc=M('#b3b0a8',{roughness:.9}),soff=M('#f1efe9',{emissive:'#3e3d3a'});
+ // west stair hall: flights run north–south (up southward on the east half, back north on the west half), landings at both ends
+ {const z0=19,zN=20.6,zS=23.9,z1=SZ1-.2,xm=(SX0+SXW)/2,stM=M('#cfcac0',{roughness:.85}),sof=M('#f2efe9',{emissive:'#4a4843'}),rail=M('#a9afb5',{metalness:.6,roughness:.35});
+  tw(SX0,SX0+.2,0,13.35,z0,z1);cbS(SX0,SXW,13.0,13.35,z0,z1,M('#c9c6bf'));cbS(SX0,SXW,0,1.45,z0,z1,M('#d6d2c9',{roughness:.9}));
+  cbS(SX0,SXW,1.2,1.45,z0-.3,z0,stM);
+  const flight=(xa,xb,ya,za,zb)=>{const n=11,dz=(zb-za)/n;for(let k=0;k<n;k++){const t=ya+1.8*(k+1)/n;cbS(xa,xb,t-.17,t,Math.min(za+dz*k,za+dz*(k+1)),Math.max(za+dz*k,za+dz*(k+1)),stM,false)}
+   const L=Math.hypot(zb-za,1.8),m=box(xb-xa,.18,L,sof,(xa+xb)/2,ya+.9-.28,(za+zb)/2,false,false);m.rotation.x=Math.atan2(1.8,zb-za)*(zb>za?-1:1);
+   box(.05,.05,L,rail,xa<xm?xb-.05:xa+.05,ya+1.8,(za+zb)/2,false,false).rotation.x=m.rotation.x};
+  for(const y of[1.45,5.05]){flight(xm+.05,SXW-.05,y,zN,zS);cbS(SX0+.2,SXW,y+1.6,y+1.8,zS,z1,stM);flight(SX0+.2,xm-.05,y+1.8,zS,zN);cbS(SX0+.2,SXW,y+3.4,y+3.6,z0,zN,stM)}
+  cbS(xm-.05,xm+.05,1.45,8.65,zN,zS,M('#e9e7e1'),false)}
  // 前走廊 (3.5 m, courtyard side): raised 1F floor with semi-basement vents, open slabs, white-tile parapets, columns on the axes
  {cbS(SXW,SX1,0,1.45,SZ0+.2,SZN,M('#d6d2c9',{roughness:.9}));
   tw(SXW,SX1,0,1.45,SZ0,SZ0+.2);for(let k=0;k<SAX.length-1;k++){const a=SAX[k],b=SAX[k+1];if(b<-11)continue;for(let x=a+.6;x<b-1;x+=1.6)box(1.0,.35,.03,M('#3c4a52',{roughness:.3}),x+.5,.75,SZ0-.02,false,false)}
@@ -1557,7 +1567,7 @@ box(.18,.4,.18,trunkM,-25,.2,16.4,false)}
   // corner block at the north end (photos from the 前庭): an OPEN three-storey block projecting into the 前庭 –
   //   raised 1F (+1.2) on a white-tile plinth with potted plants on its low parapet, white-tile parapet bands with a concrete
   //   cap at 2F/3F on the north, west and east faces, square tiled columns at the corners, a tall attic band with two
-  //   roof-top speakers; inside, a flight up along the east side and a white back wall with children's posters
+  //   roof-top speakers; its 1F is the corridor walkway (white back wall with children's posters), the stair is in 南棟's west bay
   {const CX0=KXC-.3,CX1=-15.2,CZ0=z0-.4,CZ1=zE;
    tb(CX0,CX1,0,1.2,CZ0,CZ1);
    for(const y of[4.8,8.4,KR]){cb(CX0,CX1,y-.45,y,CZ0,CZ1,conc,true);cb(CX0+.05,CX1-.05,y-.47,y-.45,CZ0+.05,CZ1,soff)}
@@ -1569,13 +1579,11 @@ box(.18,.4,.18,trunkM,-25,.2,16.4,false)}
    for(const x of[CX0+.5,CX1-.5]){const sp=new THREE.Mesh(new THREE.CylinderGeometry(.2,.13,.4,10),M('#555'));sp.rotation.x=-Math.PI/2;sp.position.set(x,KAT+.85,CZ0+.25);scene.add(sp);bar([x,KAT+.58,CZ0+.4],[x,KAT+.85,CZ0+.4],.03,M('#666'))}
    {const pm=[M('#b5653e'),M('#f2f0ea')],lf=M('#4f8a3c',{flatShading:true});
     for(let x=CX0+.5;x<CX1-.4;x+=.7){box(.2,.18,.2,pm[(x*3|0)&1],x,2.21,CZ0+.1,false,false);const l=new THREE.Mesh(new THREE.IcosahedronGeometry(.16,0),lf);l.position.set(x,2.4,CZ0+.1);scene.add(l)}}
-   // back wall + posters (1F), interior flight along the east side up to 2F
-   cb(CX0+.2,CX1-.2,1.2,4.35,CZ1-.25,CZ1-.05,M('#f3f0e8'));
-   for(const [x,c,w,h] of[[-20.2,'#f2a7c3',1.3,.9],[-18.6,'#f6d37a',.7,1.0],[-17.5,'#9fd3f0',1.0,.7]]){const pl=new THREE.Mesh(new THREE.PlaneGeometry(w,h),M(c));pl.position.set(x,2.9,CZ1-.26);pl.rotation.y=Math.PI;scene.add(pl)}
-   {const stM=M('#cfcac0'),fz0=CZ1-1.45,fz1=CZ1-.3,xa=CX1-.3,xb=CX0+.6,n=20;
-    for(let k=0;k<n;k++){const t0=k/n,t1=(k+1)/n,top=1.2+3.6*t1,x0=xa+(xb-xa)*t0,x1=xa+(xb-xa)*t1;box(Math.abs(x1-x0),.17,fz1-fz0,stM,(x0+x1)/2,top-.085,(fz0+fz1)/2,false,false)}
-    const L=Math.hypot(xa-xb,3.6),m=box(L,.2,fz1-fz0,M('#f2efe9',{emissive:'#4a4843'}),(xa+xb)/2,1.2+1.8-.3,(fz0+fz1)/2);m.rotation.z=-Math.atan2(3.6,xa-xb);
-    bar([xa,2.1,fz0],[xb,5.7,fz0],.03)}}
+   // 1F is the corridor walkway: back wall + posters behind the corridor part only; east of it the walkway opens south into
+   //   南棟's west stair hall (north–south flights)
+   cb(CX0+.2,SX0,1.2,4.35,CZ1-.25,CZ1-.05,M('#f3f0e8'));
+   for(const [x,c,w,h] of[[-20.2,'#f2a7c3',1.3,.9],[-21.35,'#f6d37a',.6,.9]]){const pl=new THREE.Mesh(new THREE.PlaneGeometry(w,h),M(c));pl.position.set(x,2.9,CZ1-.26);pl.rotation.y=Math.PI;scene.add(pl)}
+}
   // street gate (欄杆小門): white steel railing gate in front of the grey wall, a white board post beside it; inside, a white
   //   railing with a notice board closes the open passage; 南棟's front yard has a low rainbow-post fence with a banner
   const gm=M('#f6f6f4',{metalness:.2}),gx0=KXC+.02,gx1=XG-.05;cb(gx0,gx1,1.45,1.52,KFN+.05,KFN+.1,gm);cb(gx0,gx1,.1,.16,KFN+.05,KFN+.1,gm);
