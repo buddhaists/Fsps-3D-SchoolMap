@@ -1251,9 +1251,8 @@ block({x0:SX0,x1:SXW,z0:SZ1-.2,z1:SZ1,h:13.35,s:facade(4,13.35,P=>{P.rect(0,0,4,
  {cbS(SX0,SX1,0,1.45,SZ0+.2,SZN,M('#d6d2c9',{roughness:.9}));
   tw(SX0,SX1,0,1.45,SZ0,SZ0+.2);for(let k=0;k<SAX.length-1;k++){const a=SAX[k],b=SAX[k+1];if(b<-11)continue;for(let x=a+.6;x<b-1;x+=1.6)box(1.0,.35,.03,M('#3c4a52',{roughness:.3}),x+.5,.75,SZ0-.02,false,false)}
   for(const y of[5.05,8.65,12.25])cbS(SX0,SX1,y-.35,y,SZ0,SZN,conc),cbS(SX0,SX1,y-.37,y-.35,SZ0+.05,SZN,soff,false);
-  // west of the entrance stair bay, in front of the stair hall: parapets on the 前庭 edge, a column at the corridor corner
-  for(const y of[1.45,5.05,8.65]){tw(SX0,-15.0,y,y+1.1,SZ0,SZ0+.18);cbS(SX0,-15.0,y+1.1,y+1.16,SZ0-.04,SZ0+.22,conc,false)}
-  tw(SX0,SX0+.5,1.45,12.25,SZ0,SZ0+.5);
+  // between the entrance stair bay (in front of the west stair hall) and the classroom parapets: parapets on the 前庭 edge
+  for(const y of[1.45,5.05,8.65]){tw(-15.55,-11.4,y,y+1.1,SZ0,SZ0+.18);cbS(-15.55,-11.4,y+1.1,y+1.16,SZ0-.04,SZ0+.22,conc,false)}
   for(const y of[1.45,5.05,8.65]){const x0=y<2?-11.4:-11.4;tw(x0,SX1,y,y+1.1,SZ0,SZ0+.18);cbS(x0-.02,SX1+.02,y+1.1,y+1.16,SZ0-.04,SZ0+.22,conc,false)}
   tw(SX0,SX1,12.25,13.35,SZ0,SZ0+.18);cbS(SX0-.02,SX1+.02,13.35,13.41,SZ0-.04,SZ0+.22,conc,false);
   SAX.forEach(x=>{const xc=Math.min(Math.max(x,SXW+.25),SX1-.25);tw(xc-.25,xc+.25,1.45,12.25,SZ0,SZ0+.5)});
@@ -1676,13 +1675,14 @@ box(.18,.4,.18,trunkM,-25,.2,16.4,false)}
   // rocks on the lawn beside 西棟
   {const rM=M('#8a8780',{flatShading:true});for(const [x,z,s] of[[-37.4,12.6,.45],[-36.6,13.1,.35],[-37.9,13.3,.3]]){const r=new THREE.Mesh(new THREE.DodecahedronGeometry(s,0),rM);r.position.set(x,s*.45,z);r.scale.set(1.4,.7,1);r.rotation.y=x;r.castShadow=true;scene.add(r)}}
  }
- // ======== 南棟 north entrance stair, just east of the corner block (photos from the 前庭 walk): a projecting white-tile bay
+ // ======== 南棟 north entrance stair (photos from the 前庭 walk; 1F plan): right in front of 南棟's west stair hall, just east of
+ //   the shared corridor, so the flights from 2F land on the +145 landing and step straight down to the 前庭: a white-tile bay
  //   with yellow mosaic jambs, outdoor steps up to the +145 landing between two round-nosed white planters topped with clipped
  //   hedges (stainless rails on the inner faces), the stair hall seen through the opening, a red diamond on the 2F parapet;
  //   a paver walk with pink squares runs north to the plaza – bare earth mound with roots to the east, a mesh-fenced garden with
  //   plant tags to the west; 南棟's wall east of it: pink/blue diamonds, blue canopy over the low windows, green bay with a round window
  {const regS=o=>{o.userData.building='south';pickables.push(o);occluders.push(o);return o};
-  const XS0=-15.0,XS1=-11.4,ZF=SZ0,sx0=-14.25,sx1=-12.15,zb=ZF-4.0,zl=ZF-1.4,yl=1.45,wtile=mkTile(36,6,93,'#d3cfc7');
+  const DX=-4.15,XS0=-15.0+DX,XS1=-11.4+DX,ZF=SZ0,sx0=-14.25+DX,sx1=-12.15+DX,zb=ZF-4.0,zl=ZF-1.4,yl=1.45,wtile=mkTile(36,6,93,'#d3cfc7');
   const tbS=(x0,x1,y0,y1,z0,z1)=>regS(tb(x0,x1,y0,y1,z0,z1,wtile,false));
   tbS(XS0,XS0+.45,0,13.35,ZF-.6,ZF);tbS(XS1-.45,XS1,0,13.35,ZF-.6,ZF);
   for(const y of[5.05,8.65])regS(cb(XS0,XS1,y-.35,y,ZF-.55,ZF,conc));
@@ -1710,16 +1710,16 @@ box(.18,.4,.18,trunkM,-25,.2,16.4,false)}
   // paver walk to the plaza, curbs, earth mound to the east, fenced garden to the west
   {const t=canvasTex(256,256,(g,w,h)=>{g.fillStyle='#bdbab4';g.fillRect(0,0,w,h);for(let y=0;y<h;y+=8)for(let x=(y/8%2)*8;x<w;x+=16){const r=Math.random();g.fillStyle=r<.45?'#d9d6cf':r<.8?'#9c9a95':'#7d7c78';g.fillRect(x+1,y+1,14,6)}
     g.fillStyle='rgba(176,110,100,.75)';g.fillRect(84,84,88,88);g.strokeStyle='#e4e1da';g.lineWidth=10;g.strokeRect(50,50,156,156)});
-   t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(1,2);plane(4.4,zb-7.2,M('#ffffff',{map:t}),-13.2,(zb+7.2)/2,.055);
-   const cu=M('#a6a39c');cb(-15.55,-15.4,0,.15,8.4,zb,cu);cb(-11.0,-10.85,0,.15,7.2,zb,cu);
+   t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(1,2);plane(4.4,zb-7.2,M('#ffffff',{map:t}),-13.2+DX,(zb+7.2)/2,.055);
+   const cu=M('#a6a39c');cb(-15.55+DX,-15.4+DX,0,.15,8.4,zb,cu);cb(-11.0+DX,-10.85+DX,0,.15,7.2,zb,cu);
    const dirt=canvasTex(128,128,(g,w,h)=>{g.fillStyle='#a8977c';g.fillRect(0,0,w,h);for(let i=0;i<900;i++){g.fillStyle=Math.random()<.35?`hsl(${80+Math.random()*30},30%,${35+Math.random()*12}%)`:`hsl(32,${15+Math.random()*12}%,${50+Math.random()*14}%)`;g.fillRect(Math.random()*w,Math.random()*h,2,2)}});
-   const dm=M('#ffffff',{map:dirt,roughness:1});plane(6.8,ZF-7.2,dm,-7.45,(ZF+7.2)/2,.05);
+   const dm=M('#ffffff',{map:dirt,roughness:1});plane(11.0,ZF-7.2,dm,-9.55,(ZF+7.2)/2,.05);
    const md=new THREE.Mesh(new THREE.SphereGeometry(1,20,8,0,Math.PI*2,0,Math.PI/2),dm);md.scale.set(3.1,.75,3.4);md.position.set(-7.2,0,11.8);md.receiveShadow=true;scene.add(md);
    const rt=M('#6a5038');for(const [a,b] of[[[-9.6,.35,9.4],[-6.2,.7,9.9]],[[-9.8,.25,11.6],[-6.8,.72,12.0]],[[-8.8,.45,13.8],[-5.6,.55,13.2]]])bar(a,b,.07,rt);
    // mesh fence with plant name tags on the garden side
    const fp=M('#8a6a4f'),mesh=new THREE.MeshStandardMaterial({color:'#3a3f3a',transparent:true,opacity:.35,side:THREE.DoubleSide}),tag=M('#f4f6ef');
-   for(let z=8.6;z<=zb-.3;z+=1.0){bar([-15.75,0,z],[-15.75,1.1,z],.025,fp);if(((z*10)|0)%2===0){const tg=new THREE.Mesh(new THREE.PlaneGeometry(.3,.22),tag);tg.rotation.y=Math.PI/2;tg.position.set(-15.72,.7,z+.3);scene.add(tg)}}
-   const mf=new THREE.Mesh(new THREE.PlaneGeometry(zb-8.6,.9),mesh);mf.rotation.y=Math.PI/2;mf.position.set(-15.75,.45,(zb+8.6)/2);scene.add(mf)}
+   for(let z=8.6;z<=zb-.3;z+=1.0){bar([-15.75+DX,0,z],[-15.75+DX,1.1,z],.025,fp);if(((z*10)|0)%2===0){const tg=new THREE.Mesh(new THREE.PlaneGeometry(.3,.22),tag);tg.rotation.y=Math.PI/2;tg.position.set(-15.72+DX,.7,z+.3);scene.add(tg)}}
+   const mf=new THREE.Mesh(new THREE.PlaneGeometry(zb-8.6,.9),mesh);mf.rotation.y=Math.PI/2;mf.position.set(-15.75+DX,.45,(zb+8.6)/2);scene.add(mf)}
   // 南棟 wall east of the stair bay
   rd(-9.4,5.6,ZF-.03,'#e8508a');rd(-6.6,5.6,ZF-.03,'#e0233a');rd(-9.4,2.05,ZF-.03,'#2f86d6');rd(-6.6,2.05,ZF-.03,'#2f86d6');
   cb(-11.3,-3.4,1.3,1.4,ZF-.9,ZF,M('#2f6fc4',{metalness:.3}));
@@ -1869,7 +1869,7 @@ box(.18,.4,.18,trunkM,-25,.2,16.4,false)}
   for(const x of[-37.1,-33.9,-30.7])box(.1,3.4,.1,M('#2c6e72'),x,1.7,KZB+4.2)}
 }
 regB('new',{name:'新棟・幼兒園',lx:-37,ly:16,lz:28,cx:-37,cz:28,h:12.4,view:{p:[-30,20,62],g:[-36,5,28]},
- info:'依新棟 1～3F 建築平面圖、前庭照片與建興南路 42 巷街景建模：復興非營利幼兒園（委託辦理），總長約 33.6 公尺。北側（前庭）為 +120 開放走廊，白色二丁掛欄杆與紅磚飾板、第 4–6 軸突出樓梯間與入口階梯、沿走廊的無障礙坡道（紅磚地坪、外側不鏽鋼扶手、坡腳轉北貼共用走廊樓梯間西牆）；前庭為草地花園：U 形綠籬、龍柏、雞蛋花、踏石步道與「請勿停車」路障，北接花紋地磚廣場；南側（街道）為陽台走廊，每層兩處紅磚凸窗台與菱形飾磚、綠色遮陽篷，西端樓梯間為花磚格柵，東端廁所・廚房為白牆彩繪，與陽台齊平臨街；前院沿街為淺綠矮牆、黃色門柱與白色欄杆，中間是古銅色花鐵雙開門（門柱上有球燈）、黑底名牌與「雨露與新芽」佈告欄；東側共用走廊（南棟通往新棟的 1～3F 走廊）臨街：西側約 1 公尺為整面深灰二丁掛牆，前方白色欄杆小門（藍框公告、黃色告示）與貼禁菸標誌的白色方柱；其餘為三層開放柱間，各層樓板邊為厚實的灰色花崗石飾帶，二、三樓為白色二丁掛女兒牆加花崗石壓頂，東緣一支白色磁磚柱由地面通到屋頂飾帶；一樓為通道：門內木棧板、往北上到 +120 走廊的水泥階梯與木格柵扶手、階梯頂端高的白色欄杆內門（黃色告示），天花板掛兩盞紅燈籠、牆上電箱，可一路望穿到前庭；門東側花崗石矮牆上的彩色立柱欄杆掛不鏽鋼名牌「屏東縣屏東復興非營利幼兒園」。1F 幼幼班 101（57 m²）、幼幼班 102（69 m²）、多功能辦公室與改建廚房；2F 幼兒園教室 201、202（各 69 m²）與男女廁；北側為走廊，東側共用走廊與樓梯連接南棟一樓幼兒園辦公室、二樓幼兒園活動室；共用走廊轉角樓塊東側為南棟北面入口樓梯。依 1F 平面圖，共用走廊（第 10–11 軸，寬 250 cm）連同北端轉角樓塊都只有走廊寬，北端與南棟前走廊齊平並由東側接通；走廊東側為南棟西端樓梯間的白色磁磚牆，西側一樓矮牆漆成黑板。入口樓梯兩側圓頭白色花台綠籬、不鏽鋼扶手，地磚步道北通廣場，東側為裸土小丘、西側為圍網植物園。',rooms:[]});
+ info:'依新棟 1～3F 建築平面圖、前庭照片與建興南路 42 巷街景建模：復興非營利幼兒園（委託辦理），總長約 33.6 公尺。北側（前庭）為 +120 開放走廊，白色二丁掛欄杆與紅磚飾板、第 4–6 軸突出樓梯間與入口階梯、沿走廊的無障礙坡道（紅磚地坪、外側不鏽鋼扶手、坡腳轉北貼共用走廊樓梯間西牆）；前庭為草地花園：U 形綠籬、龍柏、雞蛋花、踏石步道與「請勿停車」路障，北接花紋地磚廣場；南側（街道）為陽台走廊，每層兩處紅磚凸窗台與菱形飾磚、綠色遮陽篷，西端樓梯間為花磚格柵，東端廁所・廚房為白牆彩繪，與陽台齊平臨街；前院沿街為淺綠矮牆、黃色門柱與白色欄杆，中間是古銅色花鐵雙開門（門柱上有球燈）、黑底名牌與「雨露與新芽」佈告欄；東側共用走廊（南棟通往新棟的 1～3F 走廊）臨街：西側約 1 公尺為整面深灰二丁掛牆，前方白色欄杆小門（藍框公告、黃色告示）與貼禁菸標誌的白色方柱；其餘為三層開放柱間，各層樓板邊為厚實的灰色花崗石飾帶，二、三樓為白色二丁掛女兒牆加花崗石壓頂，東緣一支白色磁磚柱由地面通到屋頂飾帶；一樓為通道：門內木棧板、往北上到 +120 走廊的水泥階梯與木格柵扶手、階梯頂端高的白色欄杆內門（黃色告示），天花板掛兩盞紅燈籠、牆上電箱，可一路望穿到前庭；門東側花崗石矮牆上的彩色立柱欄杆掛不鏽鋼名牌「屏東縣屏東復興非營利幼兒園」。1F 幼幼班 101（57 m²）、幼幼班 102（69 m²）、多功能辦公室與改建廚房；2F 幼兒園教室 201、202（各 69 m²）與男女廁；北側為走廊，東側共用走廊與樓梯連接南棟一樓幼兒園辦公室、二樓幼兒園活動室；共用走廊轉角樓塊東側為南棟北面入口樓梯。依 1F 平面圖，共用走廊（第 10–11 軸，寬 250 cm）連同北端轉角樓塊都只有走廊寬，北端與南棟前走廊齊平並由東側接通；走廊東側為南棟西端樓梯間的白色磁磚牆，西側一樓矮牆漆成黑板。南棟北面入口樓梯位於西端樓梯間正前方，2F 下到 1F 的梯段落在 +145 平台後，直接接往前庭的戶外階梯；兩側圓頭白色花台綠籬、不鏽鋼扶手，地磚步道北通廣場，東側為裸土小丘、西側為圍網植物園。',rooms:[]});
 rooms('new',[0,0,-1],20.0,kFL,[[1,'多功能辦公室',-47.5],[1,'幼幼班 101',-42],[1,'幼幼班 102',-35],[1,'廁所・廚房',-28],[2,'幼兒園教室 201',-44],[2,'幼兒園教室 202',-36],[2,'廁所',-28],[3,'教室 301',-44],[3,'教室 302',-36],[1,'共用走廊・樓梯',-22]]);
 label('中庭',0,2,0,'lbl area');
 
@@ -1932,7 +1932,7 @@ for(let z=-40;z<95;z+=8)tree(-137+Math.random()*1.5,z,1.1);
 for(let x=-26;x<92;x+=9)if(x!==-17)tree(x,roadC(x)-5.1,.9);// none in front of the corridor's white street gate (street view)
 tree(-15.9,30.55,.95);// …but one right by the fence in front of 南棟's west stair bay (photos 2024-12)
 for(let t=0.1;t<1;t+=.12)tree(-30-80*t+2,41+57*t-3,1);
-for(const [x,z] of[[-20,-12],[16,-10],[-18,9],[-17.2,10.2],[10,10],[28,6],[60,-40],[68,-36],[76,-30],[84,-22],[62,-22],[72,-14],[88,-40],[58,34],[92,28],[-110,-40],[-98,-44],[-56,-38],[-56,60],[-62,70],[-100,66],[-112,52],[-125,40],[-130,60],[-118,-30],[-128,-6],[-57.5,-11]])tree(x,z,1.3);
+for(const [x,z] of[[-20,-12],[16,-10],[-13.4,9],[-12.9,10.8],[10,10],[28,6],[60,-40],[68,-36],[76,-30],[84,-22],[62,-22],[72,-14],[88,-40],[58,34],[92,28],[-110,-40],[-98,-44],[-56,-38],[-56,60],[-62,70],[-100,66],[-112,52],[-125,40],[-130,60],[-118,-30],[-128,-6],[-57.5,-11]])tree(x,z,1.3);
 // neighbourhood houses
 const roofCols=['#d9d4c7','#c8c3b5','#e6e1d6','#9a6a5b','#a7b8c4','#cbb89a'];
 function house(x,z,w=8,d=10){const h=4+Math.random()*8;box(w,h,d,M('#e9e2d4'),x,h/2,z);box(w+.4,.3,d+.4,M(roofCols[(Math.random()*6)|0]),x,h+.15,z,false,false)}
