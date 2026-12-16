@@ -534,7 +534,8 @@ const yellowM=M('#f2c811',{roughness:.7});
  // steps helper: from ground up to +1.55 running toward -z (into the building), cheek walls + steel rails
  const steps=(x0,x1,zFront,run,n,wallM)=>{const w=x1-x0,xc=(x0+x1)/2,stM=M('#bdb8ae'),tr=run/n,landD=zFront-run-NZ1;
   reg(box(w,1.55,landD,stM,xc,.775,NZ1+landD/2));
-  for(let k=0;k<n;k++){const h=1.55*(k+1)/(n+1),d=run-k*tr;box(w,h,d,stM,xc,h/2,zFront-d/2,false,true);box(w-.02,.02,.04,M('#8d877b'),xc,h+.01,zFront-d+.02,false)}
+  for(let k=0;k<n;k++){const h=1.55*(k+1)/(n+1),d=run-k*tr,zb=zFront-run;// each step runs from the landing out to its nosing: rises from south (grade) to north (landing)
+   box(w,h,d,stM,xc,h/2,zb+d/2,false,true);box(w-.02,.02,.04,M('#8d877b'),xc,h+.01,zb+d-.02,false)}
   const sh=new THREE.Shape();sh.moveTo(0,0);sh.lineTo(zFront-NZ1,0);sh.lineTo(zFront-NZ1,.45);sh.lineTo(landD,1.55+.45);sh.lineTo(0,1.55+.45);sh.lineTo(0,0);
   for(const xs of[x0-.22,x1]){const m=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:.22,bevelEnabled:false}),wallM);m.rotation.y=-Math.PI/2;m.position.set(xs+.22,0,NZ1);m.castShadow=m.receiveShadow=true;scene.add(m);reg(m);
    const xr=xs+.11,a=new THREE.Vector3(xr,.45+.9,zFront-.1),b=new THREE.Vector3(xr,1.55+.45+.9,NZ1+landD),L2=a.distanceTo(b);
