@@ -1835,7 +1835,7 @@ function westCol(x,z,top=11.3){const c=new THREE.Mesh(new THREE.CylinderGeometry
 // square tile pier at the NW corner, round tile column at the NE corner, rolling shutter on the inner wall), 2F big 2×2 aluminium window on
 // the north face over the silver canopy, a 4-pane ribbon at the NW corner of the west face, a solar lamp on a bracket. East part set back
 // behind the passage line, a little lower, with 2F windows, a green awning over its 1F door, kitchen exhaust hood + stainless duct on the roof.
-{const AX0=WX0,AX1=WX1,AZ0=WZN,AZ1=WZA,AXM=AX0+6,P1=AZ0+3.4,AY=3.4,AH=7.6,EH=12.4,ZN=P1+.2,ZJ=WZA-2.05,ax=(AX0+AXM)/2,aw=AXM-AX0,ex=(AXM+AX1)/2,ew=AX1-AXM;
+{const AX0=WX0,AX1=WX1,AZ0=WZN,AZ1=WZA,AXM=AX0+6,P1=AZ0+3.4,AY=3.4,AH=7.6,EH=8.9,ZN=P1+.2,ZJ=WZA-2.05,ax=(AX0+AXM)/2,aw=AXM-AX0,ex=(AXM+AX1)/2,ew=AX1-AXM;
  // (south of ZN: the 體適能 corridor over 1F rooms, then the stair and the junction to the 後走廊, built below)
  tbox(aw,AY,ZJ-P1,ax,AY/2,(P1+ZJ)/2,'west');// 1F rooms south of the passage
  // 2F over the passage: 體適能 + 儲藏室, built hollow with 1F rooms below
@@ -1859,7 +1859,10 @@ function westCol(x,z,top=11.3){const c=new THREE.Mesh(new THREE.CylinderGeometry
  // blue railing on the annex roof (3F level): the 3F corridor railing of the main block runs on over the annex (photos)
  {const bR=M('#3a8ee0',{metalness:.3,roughness:.45});box(.06,.06,ZN-AZ0,bR,AX0+.12,AH+1.0,(AZ0+ZN)/2,false);box(.04,.04,ZN-AZ0,bR,AX0+.12,AH+.6,(AZ0+ZN)/2,false);
   for(let z=AZ0+.2;z<ZN;z+=1.2)box(.05,1.0,.05,bR,AX0+.12,AH+.5,z,false)}
- for(const x of[AXM+1.6,AXM+5.6])for(const y of[AY+1.75,7.7+1.6])wpl(2.4,1.5,x,y,P1,'n',3,2);
+ // east part's north face (photo from the 北棟): a row of four tall narrow 2F windows between tiled pilasters over the green canopy,
+ // a big stainless exhaust duct running down the NE corner from the roof hoods
+ for(let k=0;k<4;k++){const x=AXM+1.4+k*1.75;wpl(1.0,2.1,x,AY+1.95,P1,'n',2,3);tbox(.25,2.5,.12,x+.87,AY+1.95,P1-.06)}
+ {const ssd=M('#c3c7cb',{metalness:.65,roughness:.3});box(.7,EH+1.2-3.75,.7,ssd,AX1-.6,(3.75+EH+1.2)/2,P1-.45);box(.7,.7,1.6,ssd,AX1-.6,EH+1.2,P1+.2)}
  tbox(ew+.1,.25,.2,ex,7.72,P1-.1);// 3F slab band
  // courtyard (east) face of the stair tower's NE corner: downpipe, rust stain and climbing plants (photos)
  {box(.1,EH-.2,.1,M('#e6e6e2'),AX1+.07,(EH-.2)/2,P1+.12,false);
@@ -1873,7 +1876,7 @@ function westCol(x,z,top=11.3){const c=new THREE.Mesh(new THREE.CylinderGeometry
  box(.3,.02,AZ1-P1,M('#3b3f42',{metalness:.4}),AX0-.45,.04,(P1+AZ1)/2,false,true);
  // kitchen exhaust: hood on the east part's roof, stainless duct rising in the corner by the NW volume
  const ss=M('#c3c7cb',{metalness:.65,roughness:.3});
- box(1.3,.9,1.3,ss,AXM+2.6,EH+.45,P1+1.6);box(1.5,.12,1.5,M('#9da2a6',{metalness:.5}),AXM+2.6,EH+.96,P1+1.6);
+ box(1.3,EH+.9-7.7,1.3,ss,AXM+2.6,(7.7+EH+.9)/2,P1+1.6);box(1.5,.12,1.5,M('#9da2a6',{metalness:.5}),AXM+2.6,EH+.96,P1+1.6);
  box(.55,EH+.8-AH,.55,ss,AXM-.35,(AH+EH+.8)/2,P1+1.0);// duct from the kitchen rising up the east part's west wall
  box(1.2,.8,1.0,ss,AX0+3.6,AH+.4,ZN-1.6);
  // green translucent walkway canopy from the passage's east end to the 西棟 east wall line (AX1): its north edge meets the 北棟 elevator-front
@@ -1891,36 +1894,39 @@ function westCol(x,z,top=11.3){const c=new THREE.Mesh(new THREE.CylinderGeometry
 // 2F 前走廊 (courtyard side), reached through the east landing, which is also the foot of the 2F→3F flight stacked in the same slot
 // (rising west to the 3F 後走廊 end; the 3F corridor runs over the 2F one). Terrazzo treads with dark anti-slip strips, steel handrails
 // on both walls, 「安全第一 上下樓梯 請小心慢慢走」 sign on the 前走廊 by the 2F→3F foot, map board on the 川堂 side on 1F.
-{const X0=WX0,X1=WX1,ZS=WZA,SX0=WX0+6,P1=WZN+3.4,CN=P1+.2,CS=WZA-2.05,SN=CS+.2,SS=ZS-.2,K=RoomKit;
+{const X0=WX0,X1=WX1,ZS=WZA,SX0=WX0+6,P1=WZN+3.4,CN=P1+.2,CS=WZA-2.05,SN=CS+.2,SS=ZS-.2,RH=8.9,K=RoomKit;// RH: parapet top of the 2-storey kitchen addition
  const Wm=Inst(K.wallM,{cast:true}),ST=Inst(new THREE.MeshStandardMaterial({color:'#cfc8bb',roughness:.8}),{cast:true});
  const blueR=M('#3a8ee0',{metalness:.3,roughness:.45}),soffW=M('#efede8',{emissive:'#3a3936'}),flM=M('#b9b4aa',{roughness:.9});
  const wadd=(x0,x1,y0,y1,z0,z1,c)=>Wm.add(Math.min(x0,x1),Math.max(x0,x1),y0,y1,Math.min(z0,z1),Math.max(z0,z1),c);
  const L=X1-X0,xc=(X0+X1)/2,D=CS-CN,zc=(CN+CS)/2,jw=SX0-X0,jx=(X0+SX0)/2,jd=ZS-CS,jz=(CS+ZS)/2;
- // floors: 體適能 corridor (north strip, full width) on 2F/3F, the junction west of the stair (joins the 後走廊) on 1F/2F/3F, roof over all
+ // floors: 體適能 corridor (north strip, full width) on 2F with the 2-storey addition's roof over it (+7.7), the junction west of the
+ // stair (joins the 後走廊) on 1F/2F/3F; the main roof only over the stair and the junction
  box(jw,.25,jd,M('#cfc8ba'),jx,.125,jz,false,true).userData.building='west';plane(jw,jd,flM,jx,jz,.26).userData.building='west';
  for(const y of[3.95,7.7]){for(const [w,d,x,z] of[[L,D,xc,zc],[jw,jd,jx,jz]]){tbox(w,.3,d,x,y-.15,z,'west');plane(w-.05,d-.05,flM,x,z,y+.005).userData.building='west';box(w-.05,.02,d,soffW,x,y-.31,z,false,true)}}
- tbox(L+.1,1.1,ZS-P1,xc,11.3+.55,(P1+ZS)/2,'west');box(L-.05,.02,ZS-CN,soffW,xc,11.29,(CN+ZS)/2,false,true);
+ tbox(L+.1,1.1,ZS-CS,xc,11.3+.55,(CS+ZS)/2,'west');box(L-.05,.02,ZS-SN,soffW,xc,11.29,(SN+ZS)/2,false,true);
  // 1F under the corridor east of the kitchen wing: closed store (tiled)
  tbox(X1-SX0,3.65,D,(SX0+X1)/2,1.825,zc,'west');
  // open ends on 2F/3F: tiled parapet + blue rails (west: corridor + junction onto the track side; east: the corridor end), corner column
  const rails=(x,z0,z1)=>{for(const y of[3.95,7.7]){tbox(.15,.85,z1-z0,x,y+.425,(z0+z1)/2);box(.06,.06,z1-z0,blueR,x,y+1.18,(z0+z1)/2,false);box(.04,.04,z1-z0,blueR,x,y+.98,(z0+z1)/2,false);
   for(let z=z0+.4;z<z1;z+=1.0)box(.04,.33,.04,blueR,x,y+1.0,z,false)}};
  rails(X0+.1,CN+.25,ZS-.25);
- // courtyard (east) face north of the stair = the kitchen addition's east part (photo from the courtyard): plain white small-tile wall up
- // to the roof, no openings above 1F; at 1F a small grilled window, an exhaust fan, a rust stain, climbing plants by the downpipe
- tbox(.2,12.4-3.65,CS-CN,X1-.1,(3.65+12.4)/2,zc,'west');
+ // courtyard (east) face north of the stair = the kitchen addition's east part (photos from the courtyard and from the 北棟): plain white
+ // small-tile wall, two storeys up to the addition's parapet (well below the main roof), no openings above 1F; at 1F a small grilled window, an exhaust fan, a rust stain, climbing plants by the downpipe
+ tbox(.2,RH-3.65,CS-CN,X1-.1,(3.65+RH)/2,zc,'west');
  {wpl(1.3,.6,X1,2.75,CS-.9,'e',4,1);box(.08,.6,.6,M('#d6d8da',{metalness:.3}),X1+.04,2.6,CS-2.0,false);
   const fr=new THREE.Mesh(new THREE.RingGeometry(.12,.25,16),M('#7d8185'));fr.rotation.y=Math.PI/2;fr.position.set(X1+.09,2.6,CS-2.0);scene.add(fr);
   box(.02,1.7,.55,M('#b27a4a',{roughness:.9}),X1+.02,1.15,CS-1.5,false)}
  westCol(X0+.25,CN+.25);
- // 3F: parapet along the 2-storey kitchen wing's roof north of the corridor
- tbox(SX0-X0,.85,.15,(X0+SX0)/2,7.7+.425,CN-.075);box(SX0-X0,.06,.06,blueR,(X0+SX0)/2,7.7+1.18,CN-.075,false);
- // tower: tiled north wall (outside faces the canopy yard), west wall above the kitchen wing roof
- tbox(X1-SX0,12.4,CN-P1,(SX0+X1)/2,6.2,(P1+CN)/2,'west');
- tbox(.2,12.4-7.6,CN-P1,SX0+.1,(7.6+12.4)/2,(P1+CN)/2,'west');
- // stair slot (z SN..SS): east face open on 1F, solid parapet at the 2F east landing, 3F east wall with a small window; west wall on 1F
+ // 3F: parapet + blue rail between the junction (3F 後走廊 end) and the 2-storey addition's roof north of it
+ tbox(SX0-X0,.85,.15,(X0+SX0)/2,7.7+.425,CS-.075);box(SX0-X0,.06,.06,blueR,(X0+SX0)/2,7.7+1.18,CS-.075,false);
+ // addition's east part: tiled north wall (outside faces the canopy yard) up to the parapet
+ tbox(X1-SX0,RH,CN-P1,(SX0+X1)/2,RH/2,(P1+CN)/2,'west');
+ // stair slot (z SN..SS), rising above the addition's roof on 3F (photo from the 北棟): east face open on 1F, solid parapet at the 2F east
+ // landing, on 3F a dark opening with a steel railing under a tiled band; west wall on 1F
  tbox(.2,1.25,SS-SN,X1-.1,3.65+.625,(SN+SS)/2,'west');
- tbox(.2,12.4-7.4,ZS-CS,X1-.1,(7.4+12.4)/2,(CS+ZS)/2,'west');wpl(1.0,1.2,X1,9.6,(SN+SS)/2,'e',2,2);
+ tbox(.2,1.2,ZS-CS,X1-.1,7.4+.6,(CS+ZS)/2,'west');tbox(.2,12.4-10.4,ZS-CS,X1-.1,(10.4+12.4)/2,(CS+ZS)/2,'west');
+ for(const z of[CS+.1,ZS-.1])tbox(.2,10.4-8.6,.2,X1-.1,9.5,z,'west');
+ {const gm=M('#3a3d40',{metalness:.5});for(const y of[9.0,9.6,10.2])box(.04,.04,SS-SN,gm,X1-.12,y,(SN+SS)/2,false);for(let z=SN+.15;z<SS;z+=.25)box(.03,1.8,.03,gm,X1-.12,9.5,z,false)}
  wadd(SX0,SX0+.2,0,3.65,SN,SS,'#f1efe9');
  // 1F → 2F flight A: 22 risers × .168, 21 treads × .26 from x AF down to AT; 2F → 3F flight B: 21 risers × .1786, 20 treads × .25
  const AF=X1-1.0,AT=AF-21*.26,BF=X1-1.6,BT=BF-20*.25,z0=SN,z1=SS,TER='#cfc8bb',NOSE='#3d3a36';
@@ -1931,8 +1937,9 @@ function westCol(x,z,top=11.3){const c=new THREE.Mesh(new THREE.CylinderGeometry
  for(const [xa,xb,y] of[[SX0+.01,AT,3.95],[BF,X1-.2,3.95],[SX0+.01,BT,7.7]]){wadd(xa,xb,y-.3,y-.02,z0,z1,'#e6e2d8');ST.add(xa,xb,y-.02,y,z0,z1,TER)}
  // slot's north wall (onto the 體適能 corridor) with the landing doorways; south wall against the main block, open at the 2F east
  // landing onto the 前走廊
- const holesN=[[SX0+.01,AT+.05,3.95,6.3],[BF,X1-.21,3.95,6.3],[SX0+.01,BT+.05,7.7,10.0]],holesS=[[BF,X1-.21,3.95,6.3]];
+ const holesN=[[SX0+.01,AT+.05,3.95,6.3],[BF,X1-.21,3.95,6.3]],holesS=[[BF,X1-.21,3.95,6.3]];
  K.cutRect(SX0,X1,0,12.4,holesN,(a,b,ya,yb)=>wadd(a,b,ya,yb,CS,SN,'#f1efe9'));
+ tbox(X1-SX0+.2,12.4-7.7,.06,(SX0+X1)/2+.1,(7.7+12.4)/2,CS-.03,'west');// tiled outer face above the addition's roof
  K.cutRect(SX0,X1,0,12.4,holesS,(a,b,ya,yb)=>wadd(a,b,ya,yb,SS,ZS,'#f1efe9'));
  for(const [a,b,ya,yb] of holesN){wadd(a-.06,a,ya,yb+.06,CS-.03,CS,'#e8e4da');wadd(b,b+.06,ya,yb+.06,CS-.03,CS,'#e8e4da');wadd(a-.06,b+.06,yb,yb+.06,CS-.03,CS,'#e8e4da')}
  for(const [a,b,ya,yb] of holesS){wadd(a-.06,a,ya,yb+.06,ZS,ZS+.03,'#e8e4da');wadd(b,b+.06,ya,yb+.06,ZS,ZS+.03,'#e8e4da');wadd(a-.06,b+.06,yb,yb+.06,ZS,ZS+.03,'#e8e4da')}
@@ -1970,7 +1977,7 @@ function westCol(x,z,top=11.3){const c=new THREE.Mesh(new THREE.CylinderGeometry
   F.build().userData.building='west';G.build().userData.noCol=true;Lm.build().userData.noCol=true;
   NSROOMS.push({b:'west',xa:X0,xb:PX,z0:zN0,z1:CN,y:y0,name:'體適能 (44)'},{b:'west',xa:PX,xb:SX0,z0:zN0,z1:CN,y:y0,name:'儲藏室'},{b:'west',xa:X0,xb:SX0,z0:P1,z1:CS,y:.25,name:'儲藏室 (74)'})}
  const m1=Wm.build();m1.userData.building='west';pickables.push(m1);const m2=ST.build();m2.userData.building='west';
- [1,2,3].forEach(f=>{if(f>1)NSROOMS.push({b:'west',xa:X0,xb:X1,z0:CN,z1:CS,y:wFL[f-1],name:'體適能走廊'});NSROOMS.push({b:'west',xa:X0,xb:SX0,z0:CS,z1:ZS,y:wFL[f-1],name:f>1?'後走廊':'川堂'});NSROOMS.push({b:'west',xa:SX0,xb:X1,z0:SN,z1:SS,y:wFL[f-1],name:'樓梯'})});
+ [1,2,3].forEach(f=>{if(f===2)NSROOMS.push({b:'west',xa:X0,xb:X1,z0:CN,z1:CS,y:wFL[f-1],name:'體適能走廊'});NSROOMS.push({b:'west',xa:X0,xb:SX0,z0:CS,z1:ZS,y:wFL[f-1],name:f>1?'後走廊':'川堂'});NSROOMS.push({b:'west',xa:SX0,xb:X1,z0:SN,z1:SS,y:wFL[f-1],name:'樓梯'})});
  NSROOMS.push({b:'west',xa:SX0,xb:X1,z0:CN,z1:CS,y:.25,name:'儲藏室'});
  foot.push([X0,P1,X1,ZS,'#efe6d2'])}
 // asphalt yard between the track and the 北棟 west end / kitchen annex (photos: dark asphalt with drain gratings up to the track edge)
@@ -2012,8 +2019,8 @@ function photoTree(x,z,o){const g=new THREE.Group(),bk=M(o.bark||'#4a4038',{roug
  photoTree(-54.7,27.3,{r:.42,h0:4.8,limbs:[[-3.6,12.6,-4.4],[3.4,13.4,-3.0],[-.6,16.0,-.4],[-3.2,12.0,3.8],[3.0,14.2,3.4],[.4,15.0,5.2],[-.4,13.8,-5.6],[-4.6,10.6,.2]],blob:[1.1,1.6],n:9,sp:3.8,cols:rc,bark:rb});
  photoTree(-55.4,39.8,{r:.4,h0:4.4,limbs:[[-3.4,12.0,-4.0],[3.0,12.8,-3.4],[-.4,15.4,0],[-3.6,11.6,3.6],[3.2,13.4,3.2],[.2,14.0,5.0],[4.6,10.8,0]],blob:[1.1,1.55],n:9,sp:3.6,cols:rc,bark:rb})}
 regB('west',{name:'西棟・育樂樓',lx:-45.5,ly:16,lz:3,cx:-45.5,cz:3,h:12.4,view:{p:[-12,20,5],g:[-45,6,3]},
- info:'依西棟 1～3F 改善後平面圖與東西向立面圖建模：主體長 30.11 公尺、深 13.8 公尺（依平面圖面積式 (3.98+2.73)×30.11：西側走廊 3.98 m、教室 7.09 m、東側走廊 2.73 m；朝跑道的西面二、三樓為白色磁磚柱列後的 3.98 m 深開放走廊，磁磚矮牆上加藍色欄杆，三樓開口上半部為綠色百葉，一樓為圓形磁磚柱的柱廊，北端一個柱間為帶寬格柵高窗與落水管的磁磚實牆、其上二樓為深色的室內空間，次一柱間以古銅色鐵捲門與貼紅黃告示的磁磚壁柱封閉，川堂牆面有紅磚腳的綠色佈告欄；柱廊與跑道之間只有約 3 公尺的深灰色鋪面與排水溝蓋，教室牆為白牆加低矮暗紅踢腳、南段有白色雙開門與木長椅；柱廊前與跑道之間種有三棵楓樹（中間一棵為雙幹），樹冠高及屋頂；朝中庭的東面為 2.73 m 開放走廊，白色磁磚柱列（一樓為圓柱、二樓以上為方柱）、二三樓磁磚矮牆加藍色欄杆，二樓矮牆底部有一排長方形通風孔，二樓欄杆面有紅字「育樂樓」，一樓為柱廊，教室牆腳為暗紅色磚紋、部分教室為藍色鐵捲門、牆角有黃色護角；一樓北段四個柱間（13.21 m）為東西貫通的川堂；東側走廊南端有樓梯往上接幼兒園的 +120 走廊），1F 370 cm、2F 375 cm、3F 360 cm；北端增建（7.95 m）為廚房增建物，白色小口磁磚兩層樓，高度遠低於主體：西側 6 m 為兩層樓量體，一樓北側為東西向穿堂（西北角方形磁磚柱、東北角圓形磁磚柱、內側鐵捲門），二樓北面為面向雨遮的大面 2×2 鋁窗，西面二樓為兩組三格窗與西北角帶窗、一樓為格柵高窗，屋頂沿西緣有接續三樓走廊的藍色欄杆，並掛太陽能路燈；北端樓梯緊貼主體北面（依照片與師長說明）：1F→2F 為兩側牆面夾住的直跑梯，由中庭側（東面一樓開口，旁邊南側就是川堂）由東向西爬升，上到二樓後往前左轉是二樓後走廊（跑道側），右轉是沿樓梯北側、經過體適能教室的「體適能走廊」，往東走經二樓東端平台即到二樓前走廊（中庭側）；2F→3F 疊在同一梯井，由二樓東端平台（前走廊旁）往西上到三樓後走廊端，三樓也有沿樓梯北側的走廊；兩側為牆面與不鏽鋼扶手，二樓前走廊梯口有黃色「安全第一 上下樓梯 請小心慢慢走」告示，一樓川堂側牆上有地圖看板；體適能走廊西端為磁磚矮牆加藍色欄杆，一樓下方為儲藏空間；樓梯以北朝中庭的東面為廚房增建東半部的白色小口磁磚實牆，高及屋頂、二三樓不開窗，一樓有小格柵窗、排風扇、鏽水痕，落水管旁爬滿藤蔓；樓梯間北面二、三樓開窗、一樓有門與鐵捲門，上方綠色採光遮雨棚，屋頂有廚房排煙罩與不鏽鋼排風管；穿堂東口接綠色採光罩走廊，延伸至西棟東面外牆為止。室內隔間（可用步行模式走進教室，由北到南）：1F 廚房增建（儲藏室）、川堂、國際柑仔店（42）、體育室（41）；2F 自然一、自然二、自然三；3F 自然四、多功能教室（49）、音樂教室（45）；廚房增建 2F 為體適能（44）與儲藏室，門都開向二樓體適能走廊；中庭側走廊每開間都有門進教室，跑道側一樓有門、二三樓為窗，教室黑板在南面牆、課桌椅面向南。',rooms:[]});
-rooms('west',[1,0,0],WX1,wFL,[[1,'體育室 (41)',15.6],[1,'國際柑仔店 (42)',7],[1,'川堂',-4.0],[1,'樓梯',-11.1],[2,'自然三',15.6],[2,'自然二',7],[2,'自然一',-3.5],[2,'樓梯',-11.1],[2,'體適能走廊',-13.25],[3,'音樂教室 (45)',15.6],[3,'多功能教室 (49)',7],[3,'自然四',-3.5],[3,'樓梯',-11.1],[3,'走廊',-13.25]]);
+ info:'依西棟 1～3F 改善後平面圖與東西向立面圖建模：主體長 30.11 公尺、深 13.8 公尺（依平面圖面積式 (3.98+2.73)×30.11：西側走廊 3.98 m、教室 7.09 m、東側走廊 2.73 m；朝跑道的西面二、三樓為白色磁磚柱列後的 3.98 m 深開放走廊，磁磚矮牆上加藍色欄杆，三樓開口上半部為綠色百葉，一樓為圓形磁磚柱的柱廊，北端一個柱間為帶寬格柵高窗與落水管的磁磚實牆、其上二樓為深色的室內空間，次一柱間以古銅色鐵捲門與貼紅黃告示的磁磚壁柱封閉，川堂牆面有紅磚腳的綠色佈告欄；柱廊與跑道之間只有約 3 公尺的深灰色鋪面與排水溝蓋，教室牆為白牆加低矮暗紅踢腳、南段有白色雙開門與木長椅；柱廊前與跑道之間種有三棵楓樹（中間一棵為雙幹），樹冠高及屋頂；朝中庭的東面為 2.73 m 開放走廊，白色磁磚柱列（一樓為圓柱、二樓以上為方柱）、二三樓磁磚矮牆加藍色欄杆，二樓矮牆底部有一排長方形通風孔，二樓欄杆面有紅字「育樂樓」，一樓為柱廊，教室牆腳為暗紅色磚紋、部分教室為藍色鐵捲門、牆角有黃色護角；一樓北段四個柱間（13.21 m）為東西貫通的川堂；東側走廊南端有樓梯往上接幼兒園的 +120 走廊），1F 370 cm、2F 375 cm、3F 360 cm；北端增建（7.95 m）為廚房增建物，白色小口磁磚兩層樓，高度遠低於主體：西側 6 m 為兩層樓量體，一樓北側為東西向穿堂（西北角方形磁磚柱、東北角圓形磁磚柱、內側鐵捲門），二樓北面為面向雨遮的大面 2×2 鋁窗，西面二樓為兩組三格窗與西北角帶窗、一樓為格柵高窗，屋頂沿西緣有接續三樓走廊的藍色欄杆，並掛太陽能路燈；北端樓梯緊貼主體北面（依照片與師長說明）：1F→2F 為兩側牆面夾住的直跑梯，由中庭側（東面一樓開口，旁邊南側就是川堂）由東向西爬升，上到二樓後往前左轉是二樓後走廊（跑道側），右轉是沿樓梯北側、經過體適能教室的「體適能走廊」，往東走經二樓東端平台即到二樓前走廊（中庭側）；2F→3F 疊在同一梯井，由二樓東端平台（前走廊旁）往西上到三樓後走廊端；兩側為牆面與不鏽鋼扶手，二樓前走廊梯口有黃色「安全第一 上下樓梯 請小心慢慢走」告示，一樓川堂側牆上有地圖看板；體適能走廊西端為磁磚矮牆加藍色欄杆，一樓下方為儲藏空間；樓梯以北的廚房增建東半部為兩層樓高的白色小口磁磚量體（屋頂與女兒牆明顯低於主體三樓，樓梯間三樓高出其屋頂、東面為深色開口加鐵欄杆），朝中庭的東面為不開窗的磁磚實牆，北面二樓為一排四扇高窄窗、東北角有不鏽鋼排風管與屋頂排煙罩，一樓有小格柵窗、排風扇、鏽水痕，落水管旁爬滿藤蔓；樓梯間北面二、三樓開窗、一樓有門與鐵捲門，上方綠色採光遮雨棚，屋頂有廚房排煙罩與不鏽鋼排風管；穿堂東口接綠色採光罩走廊，延伸至西棟東面外牆為止。室內隔間（可用步行模式走進教室，由北到南）：1F 廚房增建（儲藏室）、川堂、國際柑仔店（42）、體育室（41）；2F 自然一、自然二、自然三；3F 自然四、多功能教室（49）、音樂教室（45）；廚房增建 2F 為體適能（44）與儲藏室，門都開向二樓體適能走廊；中庭側走廊每開間都有門進教室，跑道側一樓有門、二三樓為窗，教室黑板在南面牆、課桌椅面向南。',rooms:[]});
+rooms('west',[1,0,0],WX1,wFL,[[1,'體育室 (41)',15.6],[1,'國際柑仔店 (42)',7],[1,'川堂',-4.0],[1,'樓梯',-11.1],[2,'自然三',15.6],[2,'自然二',7],[2,'自然一',-3.5],[2,'樓梯',-11.1],[2,'體適能走廊',-13.25],[3,'音樂教室 (45)',15.6],[3,'多功能教室 (49)',7],[3,'自然四',-3.5],[3,'樓梯',-11.1]]);
 rooms('west',[1,0,0],-49.4,wFL,[[1,'儲藏室 (74)',-13.3]]);rooms('west',[1,0,0],-50.7,wFL,[[2,'體適能 (44)',-16.2]]);rooms('west',[1,0,0],-47.7,wFL,[[2,'儲藏室',-16.2]]);
 
 /* --- 新棟 幼兒園 --- grids 1(W)→11(E) 33.61 m (1F plan, scaled to meet 南棟); 1F +120, floors 3.6, roof slab 12.0, white-tile attic to 13.5
