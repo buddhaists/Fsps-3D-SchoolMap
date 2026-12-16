@@ -1702,8 +1702,8 @@ function westCol(x,z,top=11.3){const c=new THREE.Mesh(new THREE.CylinderGeometry
    Hollow shell like 北棟/南棟: both corridor faces keep the westPaint paintings (cut into textured quads), behind them real walls with
    doorways cut where the doors are painted (east = courtyard corridor: one door per bay, west = track corridor: 1F doors only), window
    glass seen from inside, floor slabs, ceilings and cross walls per floor:
-   1F 體育室 (bays 0–2) | 配膳室 (1.4 m, plan) | 國際柑仔店 | 川堂 bays 5–8 (13.21 m, open right through)
-   2F 多功能教室 | 體適能 | 自然準備室 (bay 5) | 自然一 (bays 6–8);  3F 音樂教室 | 自然三 | 自然準備室 | 自然二 */
+   (north → south) 1F 川堂 bays 5–8 (13.21 m, open right through) | 國際柑仔店 | 體育室;  2F 自然一 | 自然二 | 自然三;
+   3F 自然四 | 多功能教室 | 音樂教室 (the 廚房增建 north of the 北側走廊 holds 1F 儲藏室, 2F 體適能 + 儲藏室) */
 {const K=RoomKit,T=K.T,xW=WXW,xE=WXE,xi0=xW+T,xi1=xE-T,ROOF=11.3,TOP=12.4,IW=K.IWALL;
  const Wm=Inst(K.wallM,{cast:true}),G=Inst(K.glassM),Lm=Inst(K.lampM);
  const wadd=(x0,x1,y0,y1,z0,z1,c)=>Wm.add(Math.min(x0,x1),Math.max(x0,x1),y0,y1,Math.min(z0,z1),Math.max(z0,z1),c);
