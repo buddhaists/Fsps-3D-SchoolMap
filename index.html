@@ -1719,6 +1719,7 @@ function westCol(x,z,top=11.3){const c=new THREE.Mesh(new THREE.CylinderGeometry
     else{D.push([...span(ux+.6,ux+1.6),yf,yf+2.4]);Wn.push([...span(ux+1.9,ux+bw-.4),yf+.95,yf+2.45])}}
    ux+=bw});return{D,Wn}}
  // one painted face of bays i0..i1 between y0 and y0+h: textured outer quads + inner wall boxes around the doorways
+ const DR=[];// all doorways {e,a,b,y}
  function face(side,i0,i1,y0,h,floors){const z0=WCZ[i1+1],z1=WCZ[i0],L=z1-z0,f=facade(L,h,P=>westPaint(P,side,i0,i1,y0,floors));
   const mat=new THREE.MeshStandardMaterial({map:f.map,emissiveMap:f.emis,emissive:'#ffd27a',emissiveIntensity:0,roughness:.82});litMats.push(mat);
   const e=side==='e',x=e?xE:xW,xin=e?xE-T:xW+T,dir=e?-1:1,u=e?z=>z1-z:z=>z-z0,pos=[],uv=[],ix=[],{D,Wn}=westOps(side,i0,i1,floors);
@@ -1728,7 +1729,7 @@ function westCol(x,z,top=11.3){const c=new THREE.Mesh(new THREE.CylinderGeometry
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(ix);g.computeVertexNormals();
   const m=new THREE.Mesh(g,mat);m.castShadow=m.receiveShadow=true;m.userData.building='west';scene.add(m);pickables.push(m);occluders.push(m);
   // door frames on the room side + a leaf swung open against the inner wall; window glass + white frames seen from inside
-  for(const [a,b,y,yt] of D){const xf=xin+dir*.03;wadd(xin,xf,y,yt+.06,a-.06,a,'#f4f2ec');wadd(xin,xf,y,yt+.06,b,b+.06,'#f4f2ec');wadd(xin,xf,yt,yt+.06,a-.06,b+.06,'#f4f2ec');
+  for(const [a,b,y,yt] of D){DR.push({e,a,b,y});const xf=xin+dir*.03;wadd(xin,xf,y,yt+.06,a-.06,a,'#f4f2ec');wadd(xin,xf,y,yt+.06,b,b+.06,'#f4f2ec');wadd(xin,xf,yt,yt+.06,a-.06,b+.06,'#f4f2ec');
    wadd(xin+dir*.05,xin+dir*(.05+Math.min(b-a,1.0)),y,yt-.02,b+.06,b+.1,'#8b7a63')}
   for(const [a,b,ya,yb] of Wn){G.add(Math.min(xin+dir*.004,xin+dir*.016),Math.max(xin+dir*.004,xin+dir*.016),ya,yb,a,b,'#d6ebf5');
    const fr=(za,zb,y0,y1)=>wadd(xin,xin+dir*.04,y0,y1,za,zb,'#f7f7f4');fr(a-.05,b+.05,ya-.05,ya);fr(a-.05,b+.05,yb,yb+.05);fr(a-.05,a,ya,yb);fr(b,b+.05,ya,yb);fr(a,b,(ya+yb)/2-.02,(ya+yb)/2+.02);
@@ -1745,27 +1746,27 @@ function westCol(x,z,top=11.3){const c=new THREE.Mesh(new THREE.CylinderGeometry
  wadd(xW+.01,xE-.01,wFL[1]-.3,TOP-.01,WZA+.01,WZA+T,'#ecebe6');
  wadd(xi0,xi1,0,wFL[1]-.3,zR-.01,zR+T,IW);
  // rooms per floor [z0,z1,name,type]; cross walls on the shared edges
- const RM=[[[WCZ[3],WZS,'體育室 (41)','gym'],[9.66,WCZ[3],'配膳室','pantry'],[zR,9.66,'國際柑仔店 (42)','shop']],
-  [[WCZ[3],WZS,'多功能教室 (49)','act'],[zR,WCZ[3],'體適能 (44)','fit'],[WCZ[6],zR,'自然準備室','prep'],[WZA,WCZ[6],'自然一 (43)','lab']],
-  [[WCZ[3],WZS,'音樂教室 (45)','music'],[zR,WCZ[3],'自然三 (47)','lab'],[WCZ[6],zR,'自然準備室','prep'],[WZA,WCZ[6],'自然二 (46)','lab']]];
- const swap=I=>({add:(a0,a1,y0,y1,c0,c1,c)=>I.add(c0,c1,y0,y1,a0,a1,c)});// furnish() works along x: lay it along z (board on the south wall)
+ const RM=[[[WCZ[3],WZS,'體育室 (41)','gym'],[zR,WCZ[3],'國際柑仔店 (42)','shop']],
+  [[WCZ[3],WZS,'自然三','lab'],[zR,WCZ[3],'自然二','lab'],[WZA,zR,'自然一','lab']],
+  [[WCZ[3],WZS,'音樂教室 (45)','music'],[zR,WCZ[3],'多功能教室 (49)','act'],[WZA,zR,'自然四','lab']]];
+ // keep wall furniture out of the doorways: free(x,z0,z1,y) = no door on that long wall overlapping z0..z1
+ const free=(x,z0,z1,y)=>!DR.some(d=>d.e===(x>(xi0+xi1)/2)&&Math.abs(d.y-y)<.5&&d.a<z1+.3&&d.b>z0-.3);
+ const swap=I=>({add:(a0,a1,y0,y1,c0,c1,c)=>I.add(xi0+xi1-c1,xi0+xi1-c0,y0,y1,a0,a1,c)});// furnish() works along x: lay it along z (board on the
+ //   south wall) with its wall cabinets on the WEST wall: 2F/3F have doors only on the courtyard (east) side
  RM.forEach((list,f)=>{const y=wFL[f],yc=f<2?wFL[f+1]-.3:ROOF-.02;
   list.forEach(([z0,z1,name,t],k)=>{if(k)wadd(xi0,xi1,y,yc,z1-.1,z1+.1,IW);
    const za=z0+((!f&&z0===zR)||z0===WZA?T:.1),zb=z1-(z1<WZS-.01?.1:T),F=Inst(K.furnM),fb=(x0,x1,y0,y1,q0,q1,c)=>F.add(x0,x1,y+y0,y+y1,q0,q1,c),xc=(xi0+xi1)/2;
    for(let z=za+1.4;z<zb-.7;z+=2.3)for(const x of[xi0+1.5,xc,xi1-1.5])Lm.add(x-.14,x+.14,yc-.06,yc,z-.6,z+.6,'#fff');
    if(t==='act'||t==='lab'||t==='prep'||t==='music')K.furnish(swap(F),swap(Inst(K.lampM)),{act:'act',lab:'art',prep:'office',music:'cls'}[t],za,zb,xi0,xi1,y,yc,xi1);
    else if(t==='gym'){// sports store: steel shelving on both long walls, ball carts, stacked mats, hurdles
-    for(const x of[xi0+.25,xi1-.25])for(let z=za+.4;z<zb-.4;z+=1.9){fb(x-.25,x+.25,0,2.0,z,z+1.8,'#8f979d');for(const h of[.05,.65,1.25,1.85])fb(x-.26,x+.26,h,h+.04,z,z+1.8,'#6e767c');
+    for(const x of[xi0+.25,xi1-.25])for(let z=za+.4;z<zb-.4;z+=1.9){if(!free(x,z,z+1.8,y))continue;fb(x-.25,x+.25,0,2.0,z,z+1.8,'#8f979d');for(const h of[.05,.65,1.25,1.85])fb(x-.26,x+.26,h,h+.04,z,z+1.8,'#6e767c');
      const bc=['#e67e22','#f1c40f','#ecf0f1','#2980b9'];for(let k2=0;k2<4;k2++)fb(x-.15,x+.15,.69+.6*(k2%3),.99+.6*(k2%3),z+.2+k2*.4,z+.5+k2*.4,bc[k2])}
     for(const [x,z] of[[xc-.9,za+2.2],[xc+.9,za+3.6]]){fb(x-.4,x+.4,.2,.9,z-.55,z+.55,'#c0392b');fb(x-.42,x+.42,.15,.2,z-.57,z+.57,'#555')}
     for(let k2=0;k2<6;k2++)fb(xc-1,xc+1,k2*.1,k2*.1+.09,zb-2.6,zb-.8,k2%2?'#2e86de':'#54a0ff');
     for(let k2=0;k2<5;k2++){const z=za+5+k2*.25;fb(xc-.6,xc+.6,.72,.76,z,z+.03,'#fff');fb(xc-.6,xc-.57,0,.76,z,z+.03,'#ddd');fb(xc+.57,xc+.6,0,.76,z,z+.03,'#ddd')}}
-   else if(t==='pantry'){// serving room: stainless counters along the north and west walls (east door kept clear), a meal cart
-    fb(xi0+.1,xi1-1.4,0,.85,za,za+.6,'#c3c7cb');fb(xi0+.1,xi1-1.4,.85,.89,za-.01,za+.62,'#dfe3e6');fb(xi0+.1,xi0+.7,0,.85,za+.6,zb-.1,'#c3c7cb');
-    fb(xi0+1.2,xi0+2.0,.15,1.0,zb-.75,zb-.1,'#b8bec3')}
    else if(t==='shop'){// 國際柑仔店 (mock shop for learning): goods shelves, a counter with a till, flags of the world on the wall
     const gc=['#e74c3c','#f39c12','#27ae60','#2980b9','#8e44ad','#f1c40f'];
-    for(const x of[xi0+.3,xi1-.3])for(let z=za+.4;z<zb-.5;z+=1.5){fb(x-.25,x+.25,0,1.8,z,z+1.4,'#c8a26e');for(let h=.35;h<1.8;h+=.45)for(let q=0;q<4;q++)fb(x-.18,x+.18,h,h+.22,z+.1+q*.33,z+.32+q*.33,gc[(q+Math.round(h*7))%6])}
+    for(const x of[xi0+.3,xi1-.3])for(let z=za+.4;z<zb-.5;z+=1.5){if(!free(x,z,z+1.4,y))continue;fb(x-.25,x+.25,0,1.8,z,z+1.4,'#c8a26e');for(let h=.35;h<1.8;h+=.45)for(let q=0;q<4;q++)fb(x-.18,x+.18,h,h+.22,z+.1+q*.33,z+.32+q*.33,gc[(q+Math.round(h*7))%6])}
     fb(xc-1.4,xc+1.4,0,.9,zb-1.6,zb-1.0,'#d9b98b');fb(xc-1.45,xc+1.45,.9,.94,zb-1.65,zb-.95,'#8a6a45');fb(xc+.6,xc+1.0,.94,1.2,zb-1.5,zb-1.1,'#333');
     for(let q=0;q<6;q++)fb(xc-1.9+q*.65,xc-1.4+q*.65,1.9,2.25,zb-.03,zb,gc[q])}
    else if(t==='fit'){// 體適能: floor mats, two treadmills, wall bars
@@ -1837,7 +1838,7 @@ function westCol(x,z,top=11.3){const c=new THREE.Mesh(new THREE.CylinderGeometry
 {const AX0=WX0,AX1=WX1,AZ0=WZN,AZ1=WZA,AXM=AX0+6,P1=AZ0+3.4,AY=3.4,AH=7.6,EH=12.4,ZN=WZC,ax=(AX0+AXM)/2,aw=AXM-AX0,ex=(AXM+AX1)/2,ew=AX1-AXM;
  // (the strip south of ZN is now the 北側走廊 and the stair, built below)
  tbox(aw,AY,ZN-P1,ax,AY/2,(P1+ZN)/2,'west');// 1F rooms south of the passage
- tbox(aw,AH-AY,ZN-AZ0,ax,(AY+AH)/2,(AZ0+ZN)/2,'west');// 2F over the passage
+ // 2F over the passage: 體適能 + 儲藏室, built hollow with the 北側走廊 below
  tbox(aw+.2,.28,ZN-AZ0+.1,ax,AY+.02,(AZ0-.1+ZN)/2);tbox(ew+.1,.25,.2,ex,AY+.02,P1-.1);// 2F slab bands
  tbox(aw+.3,.14,ZN-AZ0+.15,ax,AH-.75,(AZ0-.15+ZN)/2);tbox(ew+.2,.14,.25,ex,EH-.7,P1-.12);// drip ledges under the parapets
  tbox(.8,AY,.8,AX0+.4,AY/2,AZ0+.4,'west');
@@ -1932,6 +1933,30 @@ function westCol(x,z,top=11.3){const c=new THREE.Mesh(new THREE.CylinderGeometry
  {const t=canvasTex(256,160,(g,w,h)=>{g.fillStyle='#f2c51a';g.fillRect(0,0,w,h);g.strokeStyle='#b98f0b';g.lineWidth=6;g.strokeRect(3,3,w-6,h-6);g.fillStyle='#222';g.font=`700 34px ${FONT}`;g.textAlign='center';
    ['安全第一','上下樓梯','請小心慢慢走'].forEach((s,i)=>g.fillText(s,w/2,44+i*44))});
   const sg=new THREE.Mesh(new THREE.PlaneGeometry(.7,.44),new THREE.MeshStandardMaterial({map:t,roughness:.6}));sg.position.set(BF-.55,5.6,ZN+.02);scene.add(sg);sg.userData.noCol=true}
+ // 廚房增建 2F (north of the corridor, over the 1F passage): 體適能 (44) and a 儲藏室 beside the corridor, both with doors onto the
+ // 北側走廊; tiled shell (floor +395 like the corridor), partition, interior finishes, window glass behind the painted windows
+ {const y0=3.95,yc=7.3,zN0=WZN,PX=-48.0,F=Inst(K.furnM),G=Inst(K.glassM),Lm=Inst(K.lampM),fz=(x0,x1,y1,y2,za,zb,c)=>F.add(x0,x1,y0+y1,y0+y2,za,zb,c);
+  tbox(SX0-X0,y0-3.4,ZN-zN0,(X0+SX0)/2,(3.4+y0)/2,(zN0+ZN)/2,'west');tbox(SX0-X0,7.6-yc,ZN-zN0,(X0+SX0)/2,(yc+7.6)/2,(zN0+ZN)/2,'west');
+  tbox(.2,yc-y0,ZN-zN0,X0+.1,(y0+yc)/2,(zN0+ZN)/2,'west');tbox(SX0-X0,yc-y0,.2,(X0+SX0)/2,(y0+yc)/2,zN0+.1,'west');tbox(.2,yc-y0,ZN-zN0,SX0-.1,(y0+yc)/2,(zN0+ZN)/2,'west');
+  const dh=[[-50.2,-49.2,y0,y0+2.25],[-47.6,-46.75,y0,y0+2.25]];
+  K.cutRect(X0,SX0,y0,yc,dh,(a,b,ya,yb)=>tbox(b-a,yb-ya,.2,(a+b)/2,(ya+yb)/2,ZN-.1,'west'));
+  for(const [a,b,ya,yb] of dh){for(const z of[ZN+.01,ZN-.21])wadd(a-.06,b+.06,yb,yb+.06,z,z+.02,'#f4f2ec');wadd(a-.06,a,ya,yb,ZN-.21,ZN+.03,'#f4f2ec');wadd(b,b+.06,ya,yb,ZN-.21,ZN+.03,'#f4f2ec');
+   wadd(b+.06,b+.1,ya,yb-.02,ZN-.25,ZN-.25-(b-a),'#8b7a63')}
+  const xi0=X0+.2,xi1=SX0-.2,zi0=zN0+.2,zi1=ZN-.2;
+  wadd(xi0,xi1,y0,y0+.01,zi0,zi1,K.FLOOR);wadd(xi0,xi1,yc-.02,yc,zi0,zi1,K.CEIL);
+  wadd(xi0,xi0+.01,y0,yc,zi0,zi1,K.IWALL);wadd(xi0,xi1,y0,yc,zi0,zi0+.01,K.IWALL);wadd(xi1-.01,xi1,y0,yc,zi0,zi1,K.IWALL);
+  wadd(PX-.1,PX+.1,y0,yc,zi0,zi1,K.IWALL);
+  G.add(-51.25,PX-.1,y0+.1,y0+2.8,zi0+.005,zi0+.015,'#d6ebf5');for(const zc of[-13.65,-16.1])G.add(xi0+.005,xi0+.015,y0+1.2,y0+2.3,zc-1,zc+1,'#d6ebf5');
+  for(let x=xi0+.9;x<PX-.4;x+=1.6)Lm.add(x-.14,x+.14,yc-.06,yc,(zi0+zi1)/2-.6,(zi0+zi1)/2+.6,'#fff');Lm.add(PX+.5,PX+.9,yc-.06,yc,-15.6,-14.6,'#fff');
+  // 體適能: floor mats, two treadmills by the west wall, wall bars on the partition, a mirror
+  for(let x=xi0+1.4;x<PX-.6;x+=1.15)for(let z=zi0+.6;z<zi1-1.2;z+=1.25)fz(x-.55,x+.55,0,.05,z,z+1.2,'#2e86de');
+  for(const z of[zi0+.4,zi0+1.4]){fz(xi0+.1,xi0+1.0,0,.25,z,z+.8,'#333');fz(xi0+.1,xi0+.2,.25,1.3,z,z+.8,'#555')}
+  for(let z=zi0+.6;z<zi1-1.4;z+=.6){fz(PX-.2,PX-.12,0,2.4,z,z+.06,'#c8a26e');for(let h=.3;h<2.4;h+=.3)fz(PX-.18,PX-.14,h,h+.04,z,z+.6,'#d9b98b')}
+  fz(xi0+.01,xi0+.03,.4,2.1,zi1-2.4,zi1-.6,'#cfe3ee');
+  // 儲藏室: steel shelving with boxes
+  for(let z=zi0+.1;z<zi1-1.3;z+=1.0){fz(xi1-.5,xi1,0,2.0,z,z+.9,'#8f979d');for(const h of[.4,1.0,1.6])fz(xi1-.45,xi1-.05,h,h+.3,z+.1,z+.8,'#c8a26e')}
+  F.build().userData.building='west';G.build().userData.noCol=true;Lm.build().userData.noCol=true;
+  NSROOMS.push({b:'west',xa:X0,xb:PX,z0:zN0,z1:ZN,y:y0,name:'體適能 (44)'},{b:'west',xa:PX,xb:SX0,z0:zN0,z1:ZN,y:y0,name:'儲藏室'},{b:'west',xa:X0,xb:SX0,z0:P1,z1:ZN,y:.25,name:'儲藏室 (74)'})}
  const m1=Wm.build();m1.userData.building='west';pickables.push(m1);const m2=ST.build();m2.userData.building='west';
  [1,2,3].forEach(f=>{NSROOMS.push({b:'west',xa:X0,xb:X1,z0:ZN,z1:ZS,y:wFL[f-1],name:'北側走廊'});NSROOMS.push({b:'west',xa:SX0,xb:X1,z0:QN,z1:QS,y:wFL[f-1],name:'樓梯'})});
  foot.push([X0,P1,X1,ZS,'#efe6d2'])}
@@ -1974,8 +1999,9 @@ function photoTree(x,z,o){const g=new THREE.Group(),bk=M(o.bark||'#4a4038',{roug
  photoTree(-54.7,27.3,{r:.42,h0:4.8,limbs:[[-3.6,12.6,-4.4],[3.4,13.4,-3.0],[-.6,16.0,-.4],[-3.2,12.0,3.8],[3.0,14.2,3.4],[.4,15.0,5.2],[-.4,13.8,-5.6],[-4.6,10.6,.2]],blob:[1.1,1.6],n:9,sp:3.8,cols:rc,bark:rb});
  photoTree(-55.4,39.8,{r:.4,h0:4.4,limbs:[[-3.4,12.0,-4.0],[3.0,12.8,-3.4],[-.4,15.4,0],[-3.6,11.6,3.6],[3.2,13.4,3.2],[.2,14.0,5.0],[4.6,10.8,0]],blob:[1.1,1.55],n:9,sp:3.6,cols:rc,bark:rb})}
 regB('west',{name:'西棟・育樂樓',lx:-45.5,ly:16,lz:3,cx:-45.5,cz:3,h:12.4,view:{p:[-12,20,5],g:[-45,6,3]},
- info:'依西棟 1～3F 改善後平面圖與東西向立面圖建模：主體長 30.11 公尺、深 13.8 公尺（依平面圖面積式 (3.98+2.73)×30.11：西側走廊 3.98 m、教室 7.09 m、東側走廊 2.73 m；朝跑道的西面二、三樓為白色磁磚柱列後的 3.98 m 深開放走廊，磁磚矮牆上加藍色欄杆，三樓開口上半部為綠色百葉，一樓為圓形磁磚柱的柱廊，北端一個柱間為帶寬格柵高窗與落水管的磁磚實牆、其上二樓為深色的室內空間，次一柱間以古銅色鐵捲門與貼紅黃告示的磁磚壁柱封閉，川堂牆面有紅磚腳的綠色佈告欄；柱廊與跑道之間只有約 3 公尺的深灰色鋪面與排水溝蓋，教室牆為白牆加低矮暗紅踢腳、南段有白色雙開門與木長椅；柱廊前與跑道之間種有三棵楓樹（中間一棵為雙幹），樹冠高及屋頂；朝中庭的東面為 2.73 m 開放走廊，白色磁磚柱列（一樓為圓柱、二樓以上為方柱）、二三樓磁磚矮牆加藍色欄杆，二樓矮牆底部有一排長方形通風孔，二樓欄杆面有紅字「育樂樓」，一樓為柱廊，教室牆腳為暗紅色磚紋、部分教室為藍色鐵捲門、牆角有黃色護角；一樓北段四個柱間（13.21 m）為東西貫通的川堂；東側走廊南端有樓梯往上接幼兒園的 +120 走廊），1F 370 cm、2F 375 cm、3F 360 cm；北端增建（7.95 m）為廚房增建物，白色小口磁磚兩層樓，高度遠低於主體：西側 6 m 為兩層樓量體，一樓北側為東西向穿堂（西北角方形磁磚柱、東北角圓形磁磚柱、內側鐵捲門），二樓北面為面向雨遮的大面 2×2 鋁窗，西面二樓為兩組三格窗與西北角帶窗、一樓為格柵高窗，屋頂沿西緣有接續三樓走廊的藍色欄杆，並掛太陽能路燈；依改善後平面圖，主體北端為 2.645 m 寬的「北側走廊」，1F～3F 東西貫通，連接西側（跑道側）與東側（中庭側）走廊，一樓直接接川堂，二、三樓兩端為磁磚矮牆加藍色欄杆；走廊北側為三層樓高的白色磁磚樓梯間（電梯不建），內為兩段疊在同一梯井、都往西爬升的直跑梯（依照片）：1F→2F 由中庭側（東面一樓開口，可從中庭或北側走廊東端進入）往西上到二樓北側走廊西端，2F→3F 由二樓北側走廊東端的平台往西上到三樓北側走廊西端，兩側為牆面與不鏽鋼扶手，二樓梯口有黃色「安全第一 上下樓梯 請小心慢慢走」告示，一樓牆上有地圖看板；樓梯間北面二、三樓開窗、一樓有門與鐵捲門，上方綠色採光遮雨棚，屋頂有廚房排煙罩與不鏽鋼排風管；穿堂東口接綠色採光罩走廊，延伸至西棟東面外牆為止。室內依平面圖隔間（可用步行模式走進教室）：1F 體育室（41）、配膳室、國際柑仔店（42）與川堂；2F 多功能教室（49）、體適能（44）、自然準備室、自然一（43）；3F 音樂教室（45）、自然三（47）、自然準備室、自然二（46）；中庭側走廊每開間都有門進教室，跑道側一樓有門、二三樓為窗，教室黑板在南面牆、課桌椅面向南。',rooms:[]});
-rooms('west',[1,0,0],WX1,wFL,[[1,'體育室 (41)',15.6],[1,'國際柑仔店 (42)',5],[1,'配膳室',10.4],[1,'川堂',-4.0],[1,'北側走廊',-11.35],[1,'樓梯',-13.6],[1,'穿堂・儲藏室 (74)',-16.3],[2,'多功能教室 (49)',15.6],[2,'體適能 (44)',7],[2,'自然準備室',1.0],[2,'自然一 (43)',-5.5],[2,'北側走廊',-11.35],[2,'樓梯',-13.6],[2,'廁所・儲藏室',-16.3],[3,'音樂教室 (45)',15.6],[3,'自然三 (47)',7],[3,'自然準備室',1.0],[3,'自然二 (46)',-5.5],[3,'北側走廊',-11.35],[3,'樓梯',-13.6]]);
+ info:'依西棟 1～3F 改善後平面圖與東西向立面圖建模：主體長 30.11 公尺、深 13.8 公尺（依平面圖面積式 (3.98+2.73)×30.11：西側走廊 3.98 m、教室 7.09 m、東側走廊 2.73 m；朝跑道的西面二、三樓為白色磁磚柱列後的 3.98 m 深開放走廊，磁磚矮牆上加藍色欄杆，三樓開口上半部為綠色百葉，一樓為圓形磁磚柱的柱廊，北端一個柱間為帶寬格柵高窗與落水管的磁磚實牆、其上二樓為深色的室內空間，次一柱間以古銅色鐵捲門與貼紅黃告示的磁磚壁柱封閉，川堂牆面有紅磚腳的綠色佈告欄；柱廊與跑道之間只有約 3 公尺的深灰色鋪面與排水溝蓋，教室牆為白牆加低矮暗紅踢腳、南段有白色雙開門與木長椅；柱廊前與跑道之間種有三棵楓樹（中間一棵為雙幹），樹冠高及屋頂；朝中庭的東面為 2.73 m 開放走廊，白色磁磚柱列（一樓為圓柱、二樓以上為方柱）、二三樓磁磚矮牆加藍色欄杆，二樓矮牆底部有一排長方形通風孔，二樓欄杆面有紅字「育樂樓」，一樓為柱廊，教室牆腳為暗紅色磚紋、部分教室為藍色鐵捲門、牆角有黃色護角；一樓北段四個柱間（13.21 m）為東西貫通的川堂；東側走廊南端有樓梯往上接幼兒園的 +120 走廊），1F 370 cm、2F 375 cm、3F 360 cm；北端增建（7.95 m）為廚房增建物，白色小口磁磚兩層樓，高度遠低於主體：西側 6 m 為兩層樓量體，一樓北側為東西向穿堂（西北角方形磁磚柱、東北角圓形磁磚柱、內側鐵捲門），二樓北面為面向雨遮的大面 2×2 鋁窗，西面二樓為兩組三格窗與西北角帶窗、一樓為格柵高窗，屋頂沿西緣有接續三樓走廊的藍色欄杆，並掛太陽能路燈；依改善後平面圖，主體北端為 2.645 m 寬的「北側走廊」，1F～3F 東西貫通，連接西側（跑道側）與東側（中庭側）走廊，一樓直接接川堂，二、三樓兩端為磁磚矮牆加藍色欄杆；走廊北側為三層樓高的白色磁磚樓梯間（電梯不建），內為兩段疊在同一梯井、都往西爬升的直跑梯（依照片）：1F→2F 由中庭側（東面一樓開口，可從中庭或北側走廊東端進入）往西上到二樓北側走廊西端，2F→3F 由二樓北側走廊東端的平台往西上到三樓北側走廊西端，兩側為牆面與不鏽鋼扶手，二樓梯口有黃色「安全第一 上下樓梯 請小心慢慢走」告示，一樓牆上有地圖看板；樓梯間北面二、三樓開窗、一樓有門與鐵捲門，上方綠色採光遮雨棚，屋頂有廚房排煙罩與不鏽鋼排風管；穿堂東口接綠色採光罩走廊，延伸至西棟東面外牆為止。室內隔間（可用步行模式走進教室，由北到南）：1F 廚房增建（儲藏室）、川堂、國際柑仔店（42）、體育室（41）；2F 自然一、自然二、自然三；3F 自然四、多功能教室（49）、音樂教室（45）；廚房增建 2F 為體適能（44）與北側走廊旁的儲藏室，門都開向二樓北側走廊；中庭側走廊每開間都有門進教室，跑道側一樓有門、二三樓為窗，教室黑板在南面牆、課桌椅面向南。',rooms:[]});
+rooms('west',[1,0,0],WX1,wFL,[[1,'體育室 (41)',15.6],[1,'國際柑仔店 (42)',7],[1,'川堂',-4.0],[1,'北側走廊',-11.35],[1,'樓梯',-13.6],[2,'自然三',15.6],[2,'自然二',7],[2,'自然一',-3.5],[2,'北側走廊',-11.35],[2,'樓梯',-13.6],[3,'音樂教室 (45)',15.6],[3,'多功能教室 (49)',7],[3,'自然四',-3.5],[3,'北側走廊',-11.35],[3,'樓梯',-13.6]]);
+rooms('west',[1,0,0],-49.4,wFL,[[1,'儲藏室 (74)',-13.6]]);rooms('west',[1,0,0],-50.7,wFL,[[2,'體適能 (44)',-15.3]]);rooms('west',[1,0,0],-47.7,wFL,[[2,'儲藏室',-15.3]]);
 
 /* --- 新棟 幼兒園 --- grids 1(W)→11(E) 33.61 m (1F plan, scaled to meet 南棟); 1F +120, floors 3.6, roof slab 12.0, white-tile attic to 13.5
    rebuilt in 3D from the 1F plan, courtyard photos (north side, 前庭) and street views (south side, 建興南路42巷):
@@ -2669,7 +2695,7 @@ const stops=[
  {n:'北棟・愛悅樓',t:'北棟正面有黃色凹字形花台、三圓孔白色鰭牆、藍色圓孔牆板，中央大階梯上方是紅色「愛悅樓」圓孔牆板（圓孔內種滿植栽），兩側懸掛直式布幕，一樓前方是銀色弧形採光罩。',p:[-5,18,14],g:[-5,7,-24]},
  {n:'中庭',t:'北、東、南、西四棟校舍圍出的中庭，是下課時間最熱鬧的地方。',p:[25,55,55],g:[0,0,0]},
  {n:'南棟・興學樓',t:'南棟長 57 公尺，北側走廊朝中庭：綠色與天藍色三圓孔牆板、每層不同顏色的菱形磁磚，東段樓梯間掛紅字「興學樓」，前面是彩色馬賽克階梯；藍色牆板旁的土丘上有大欖仁樹與恐龍雕塑。西端緊鄰幼兒園新棟。',p:[10,18,-2],g:[10,6,25]},
- {n:'西棟',t:'西棟一樓有體育器材室、配膳室與川堂，二、三樓為自然、音樂等專科教室，每層都已隔間可走進教室；北端北側走廊 1F～3F 貫通東西兩側走廊，旁邊的直跑梯可由中庭一路走上三樓；北端兩層磁磚廚房增建一樓有穿堂，與北棟電梯塔之間覆蓋銀色雨遮，再往北是蒙德里安色塊的廁所大樓。',p:[-12,18,4],g:[-45,6,3]},
+ {n:'西棟',t:'西棟一樓由北到南為川堂、國際柑仔店、體育室，二樓自然一～三，三樓自然四、多功能教室與音樂教室，北端廚房增建二樓為體適能，每層都已隔間可走進教室；北端北側走廊 1F～3F 貫通東西兩側走廊，旁邊的直跑梯可由中庭一路走上三樓；北端兩層磁磚廚房增建一樓有穿堂，與北棟電梯塔之間覆蓋銀色雨遮，再往北是蒙德里安色塊的廁所大樓。',p:[-12,18,4],g:[-45,6,3]},
  {n:'新棟・幼兒園',t:'復興非營利幼兒園，幼幼班教室與共用走廊連接南棟；小朋友常在門前玩遊戲。',p:[-28,18,62],g:[-36,5,28]},
  {n:'運動場',t:'PU 跑道環繞草坪足球場，同學們正在慢跑，儀表板即時統計圈數。',p:[-40,45,85],g:[-78,0,15]},
  {n:'司令台與球場',t:'司令台位於運動場西側，旁邊是籃球場與排球場，電子計分板顯示比賽比分。',p:[-88,24,45],g:[-115,2,8]},
