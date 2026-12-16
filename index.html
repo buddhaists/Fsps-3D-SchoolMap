@@ -1382,7 +1382,8 @@ eTile.wrapS=eTile.wrapT=THREE.RepeatWrapping;eTile.repeat.set(EL/2,1);
  {const f1=box(CL,.3,GW,pave,cx,.15,(AZ0+AZ1)/2,false,true);walkFloors.push(f1);const f2=box(GW,.3,AZ0-BZ0,pave,(BX0+BX1)/2,.15,(BZ0+AZ0)/2,false,true);walkFloors.push(f2);
   const sm=M('#cfcbc2'),n=7,ri=1.25/n;walkFloors.push(reg(box(GW,1.55,ZL-BZ0,sm,(BX0+BX1)/2,.775,(BZ0+ZL)/2)));
   for(let i=1;i<=n;i++){const za=ZL+(n-i)*.3,t=.3+i*ri;walkFloors.push(reg(box(GW-.3,t,.3,sm,(BX0+BX1)/2,t/2,za+.15)))}
-  const blk=M('#2a2d31',{metalness:.5});for(const x of[BX0+.12,BX1-.12]){box(.05,.05,ZL-BZ0+2.1,blk,x,2.45,(BZ0+ZL+2.1)/2);for(let z=BZ0+.3;z<ZL+2.1;z+=1.0)box(.05,.9,.05,blk,x,(z>ZL?.3+(n-(z-ZL)/.3)*ri:1.55)+.45,z)}}
+  const blk=M('#2a2d31',{metalness:.5});// east side: rail along landing + steps; west side: along the steps only (the landing's west side is the 北棟 1F doorway)
+  for(const [x,z0] of[[BX1-.12,BZ0+.3],[BX0+.12,ZL+.15]]){box(.05,.05,ZL+2.1-z0+.3,blk,x,2.45,(z0-.3+ZL+2.1)/2);for(let z=z0;z<ZL+2.1;z+=1.0)box(.05,.9,.05,blk,x,(z>ZL?.3+(n-(z-ZL)/.3)*ri:1.55)+.45,z)}}
  const gF={cz0:BZ0,cz1:AZ0};
  // open court between the galleries: paved
  // 北棟 east gable wall left behind by the old solid connector
