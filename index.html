@@ -601,7 +601,8 @@ block({x0:NX0,x1:NX0+6,z0:NZ0,z1:TWS,h:12.45,s:towerSo,n:towerC,w:towerE,e:tower
 // its south face is the corridor's back wall seen through the square openings: pale tile wall, a window and a door on every floor
 const linkS=facade(4.5,12.35,P=>{P.rect(0,0,4.5,1.55,'#d6d0c4');nFL.forEach(y=>{P.win(.45,y+1.0,2.1,1.45,{c:3,r:2});P.rect(3.0,y,1.0,2.2,'#cbbd9f');P.frame(3.0,y,1.0,2.2,'#f4f2ec',2)})},'#e9e7e1');
 const linkN=facade(4.5,12.35,P=>{P.rect(0,0,4.5,1.55,'#d6d0c4');P.dark(1.2,1.55,2.6,2.9);[5.15,8.75].forEach(y=>{P.rect(2.6,y,1.0,2.2,'#cbbd9f');P.frame(2.6,y,1.0,2.2,'#f4f2ec',2);P.win(.5,y+1.0,1.6,1.2,{c:2,r:2})})},'#efe2b8');
-block({x0:NX0+6,x1:NMX,z0:-30.5,z1:-21.3,h:12.35,s:linkS,n:linkN,id:'north'});
+// north of it (grid 2–3, from the rear corridor to the elevator shaft's north face) is an open yard on every floor (1F–3F plans, photo from the yard)
+block({x0:NX0+6,x1:NMX,z0:-24.5,z1:-21.3,h:12.35,s:linkS,n:linkN,id:'north'});
 // east connector (axes 18–end) to East building
 const conS=facade(9.8,13.4,P=>{nFL.forEach(y=>{P.xpanel(.2,y+.25,5.7,3.1,'#cfdbe2');P.xpanel(6.1,y+.25,3.5,3.1,'#cfdbe2')});P.rect(0,0,9.8,1.55,'#c9c7c0');P.rect(0,12.35,9.8,1.05,'#e3e8ea')},'#dfe6ea');
 // (replaced by the open 3-storey white-tile corridors built with the East building's north end)
@@ -704,6 +705,26 @@ var NWALK=[];
  {const x1=NX0,x0=NX0-2.5,zc=ZB-CD/2,w=2.1,n=9;for(let k=0;k<n;k++){const d=2.5*(n-k)/n;box(d,1.55/n,w,stp,x1-d/2,1.55/n*(k+.5),zc,false,true)}
   const s=new THREE.Mesh(new THREE.BoxGeometry(Math.hypot(2.5,1.55),.1,w),invis);s.position.set((x0+x1)/2,.72,zc);s.rotation.z=Math.atan2(1.55,2.5);scene.add(s);NWALK.push(s);
   for(const zz of[zc-w/2+.05,zc+w/2-.05]){const r=new THREE.Mesh(new THREE.BoxGeometry(Math.hypot(2.5,1.55),.05,.05),M('#2e7a4a',{metalness:.4}));r.position.set((x0+x1)/2,1.7,zz);r.rotation.z=Math.atan2(1.55,2.5);scene.add(r)}}
+
+ // grid 2–3, 1F (1F plan 「下」 + photo from the yard): from the west end of the rear corridor a straight stair goes DOWN SOUTH into the open yard
+ //  between the WC block and the classroom block, hugging the classroom block's west wall; cream cheek wall with green pipe rails on its west side.
+ //  The rest of the corridor's south edge over the yard: cream plinth face + green rails at 1F, cream parapet band + green rails at 2F/3F.
+ {const gp=M('#6f9a78',{metalness:.4,roughness:.5}),creamW=M('#f0e3bd',{roughness:.95}),xs1=NMX-.1,xs0=xs1-1.65,xc=(xs0+xs1)/2,R=2.6,n=9,xa=NX0+6;
+  for(let k=0;k<n;k++){const d=R*(n-k)/n;box(xs1-xs0,1.55/n,d,stp,xc,1.55/n*(k+.5),ZB+d/2,false,true)}
+  {const r=new THREE.Mesh(new THREE.BoxGeometry(xs1-xs0,.1,Math.hypot(R,1.55)),invis);r.position.set(xc,.72,ZB+R/2);r.rotation.x=Math.atan2(1.55,R);scene.add(r);NWALK.push(r)}
+  {const sh=new THREE.Shape();sh.moveTo(0,0);sh.lineTo(R+.15,0);sh.lineTo(R+.15,.5);sh.lineTo(0,2.1);sh.lineTo(0,0);// local x = metres south of the corridor edge
+   const cw=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:.22,bevelEnabled:false}),creamW);cw.rotation.y=-Math.PI/2;cw.position.set(xs0,0,ZB);cw.castShadow=cw.receiveShadow=true;scene.add(cw);reg(cw)}
+  pipe(gp,xs0-.11,2.1,ZB,xs0-.11,.5,ZB+R+.15,[.3,.6]);
+  box(xs0-.22-xa,1.55,.03,creamW,(xa+xs0-.22)/2,.775,ZB+.015,false,true);// cream plinth face toward the yard
+  pipe(gp,xa+.05,1.55,ZB+.06,xs0-.22,1.55,ZB+.06,[.45,.9]);
+  for(const y of[5.15,8.75]){reg(box(NMX-xa,.75,.2,creamW,(xa+NMX)/2,y-.05,ZB+.1));pipe(gp,xa+.05,y+.32,ZB+.1,NMX-.05,y+.32,ZB+.1,[.25,.5,.75])}}
+ // 1F corridor side of the first flight (photos looking east along the 1F rear corridor): a tall white-tile wall that rises with the flight from a
+ //  cream end post at the corridor floor up toward the 2F beam, then drops back to the corridor parapet with a small square opening at the drop
+ {const t=tileC.clone();t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(.62,.62);t.needsUpdate=true;const tm=new THREE.MeshStandardMaterial({map:t,roughness:.75});
+  const sh=new THREE.Shape();sh.moveTo(WS0,1.55);sh.lineTo(WS0,2.65);sh.lineTo(WM0,4.45);sh.lineTo(WM0+1.0,2.6);sh.lineTo(WM0+1.0,1.55);sh.lineTo(WS0,1.55);
+  const ho=new THREE.Path();ho.moveTo(WM0+.12,2.1);ho.lineTo(WM0+.12,2.55);ho.lineTo(WM0+.52,2.55);ho.lineTo(WM0+.52,2.1);ho.lineTo(WM0+.12,2.1);sh.holes.push(ho);
+  const tw=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:.22,bevelEnabled:false}),[tm,cream]);tw.position.z=ZB-CD;tw.castShadow=tw.receiveShadow=true;scene.add(tw);reg(tw);
+  box(.24,1.12,.26,cream,WS0+.1,1.55+.56,ZB-CD+.11)}
  // grid 18 (east end): from the end of the rear corridor a stair goes DOWN SOUTH to the at-grade passage beside the East building (1F plan)
  // photo (from the east): the rear-corridor end opens onto a landing on a cream solid base; the flight runs SOUTH along the end wall
  // with black steel railings on its open (east) side; a matching flight at the FRONT corridor end runs NORTH (1F plan: both marked 下)
@@ -765,7 +786,7 @@ var NWALK=[];
 }
 regB('north',{name:'北棟・愛悅樓',lx:-5,ly:17,lz:-24.5,face:'s',cx:-5,cz:-24.5,h:13.4,
  view:{p:[-5,20,12],g:[-5,7,-24]},
- info:'依北棟正向、背向、側向立面圖與 1～3F 平面圖建模：地上 3 層（1F 地坪 +155、每層 360 cm），軸線 1–19 全長約 89.8 公尺、深約 13 公尺、高約 13.4 公尺。中央 11–12 軸為貫通前後走廊的開放樓梯間：中間是雙向（剪刀式）樓梯，兩側各留走道；東、西兩道直跑梯並排、方向相反，每層都是「梯段＋中段全寬休息平台＋梯段」：東道由前走廊側往北上到上一層後走廊側，西道由後走廊側往南上到上一層前走廊側，所以前走廊與後走廊都能直接上樓與下樓（前側：東道上、西道下；後側：西道上、東道下），兩道梯段交錯成 X 形；兩道之間為磨石子實心斜牆配木扶手，外側與樓梯孔四周為白色雙橫管欄杆，一樓兩道梯段下方是捲門儲藏空間（前側在西道下、後側在東道下），漫遊模式可從一樓走到三樓。正面朝中庭，依正向立面圖（加布幕）與實景照片立體建模：2.5 m 開放式前走廊退縮在白色馬賽克磁磚柱列後方，每個花台開間三層都有黃色凹字形花台（凹口裝三道灰色橫向護欄），走廊欄杆為白色雙橫管；4–5、7–8、15–16 軸為三個圓孔的白色鰭牆（4–5 軸圓孔內緣漆綠、7–8 軸漆紅），5–6 軸為藍色圓孔牆板，6–7 軸為素面白牆；9–10、13–14 軸掛「適性樂學・關懷有愛・多元永續」與「屏東市復興國民小學 Welcome to FSPS」直式布幕；11–12 軸中央大階梯上方為紅色「愛悅樓」圓孔牆板（圓孔內種植栽）。一樓高於地面 155 cm。中央大階梯以西只有貼近地面的銀色弧形採光雨遮，外緣為水泥矮牆與灰色三橫桿欄杆，並有西側小階梯與地下室天窗小屋頂；中央大階梯以東為下沉的地下室前庭（地坪約 GL−1.6 m，灰綠色小磁磚牆與白色百葉門），一樓花台下方懸挑圓弧捲邊的銀色遮雨棚並以不鏽鋼柱支撐，雨棚外側為由前庭地坪升至地面的水泥斜坡，坡頂為白色磁磚矮牆與不鏽鋼欄杆；前庭兩端各有一座南北向直跑樓梯，由南側地面的磁磚平台往北下到地下室（西端緊鄰中央大階梯，東端靠手印磁磚牆），兩側為灰磚側牆與不鏽鋼扶手，每座樓梯上方各有一座雨棚：頂面銀色、底面白色透明板與鋼架，南端平台上方為圓弧收頭，向北斜降接到長雨棚外緣；西端為廁所大樓：淺灰色分割牆板，西面西南角漆紅、藍、黃蒙德里安色塊，南面為高窗帶，西側立面為帶 V 形缺口的圓拱山牆、紅褐色拱頂並立有氣象桿，後走廊由中間門洞向西下階梯；西面為白色牆板與細黑分割線，門洞左右二、三樓各有白框菱形格柵窗，散布小圓孔，西北角種有苦楝。廁所大樓南側、緊貼北棟西端（前走廊端）的是白色小口磁磚電梯塔：頂端小窗、鏽色電梯門朝西，北側為較低的實心磁磚量體（平面圖此處沒有樓梯）；電梯塔東側（2–3 軸）為電梯前的開放走廊，與前走廊柱列齊平：白色小口磁磚外牆，南面每層一個大方形開口與一道窄縫，旁有白色落水管，西面每層亦開方口，內有磁磚樓板與日光燈；高出屋頂的電梯塔南面掛有廣播喇叭與監視器；一樓前方為綠色透明雨棚，四角鋼柱支撐，連到西棟北側增建；電梯門前到西棟北側廚房增建之間覆蓋圓弧捲邊的銀色雨遮，前緣與廚房西北角柱對齊，設不鏽鋼柱與欄杆，雨遮下放置課桌椅，後方小院有鐵櫃。電梯塔與廚房前方至跑道邊為柏油鋪面與排水溝蓋。東端連接廊通往東棟。',
+ info:'依北棟正向、背向、側向立面圖與 1～3F 平面圖建模：地上 3 層（1F 地坪 +155、每層 360 cm），軸線 1–19 全長約 89.8 公尺、深約 13 公尺、高約 13.4 公尺。中央 11–12 軸為貫通前後走廊的開放樓梯間：中間是雙向（剪刀式）樓梯，兩側各留走道；東、西兩道直跑梯並排、方向相反，每層都是「梯段＋中段全寬休息平台＋梯段」：東道由前走廊側往北上到上一層後走廊側，西道由後走廊側往南上到上一層前走廊側，所以前走廊與後走廊都能直接上樓與下樓（前側：東道上、西道下；後側：西道上、東道下），兩道梯段交錯成 X 形；兩道之間為磨石子實心斜牆配木扶手，外側與樓梯孔四周為白色雙橫管欄杆，一樓兩道梯段下方是捲門儲藏空間（前側在西道下、後側在東道下），漫遊模式可從一樓走到三樓。正面朝中庭，依正向立面圖（加布幕）與實景照片立體建模：2.5 m 開放式前走廊退縮在白色馬賽克磁磚柱列後方，每個花台開間三層都有黃色凹字形花台（凹口裝三道灰色橫向護欄），走廊欄杆為白色雙橫管；4–5、7–8、15–16 軸為三個圓孔的白色鰭牆（4–5 軸圓孔內緣漆綠、7–8 軸漆紅），5–6 軸為藍色圓孔牆板，6–7 軸為素面白牆；9–10、13–14 軸掛「適性樂學・關懷有愛・多元永續」與「屏東市復興國民小學 Welcome to FSPS」直式布幕；11–12 軸中央大階梯上方為紅色「愛悅樓」圓孔牆板（圓孔內種植栽）。一樓高於地面 155 cm。中央大階梯以西只有貼近地面的銀色弧形採光雨遮，外緣為水泥矮牆與灰色三橫桿欄杆，並有西側小階梯與地下室天窗小屋頂；中央大階梯以東為下沉的地下室前庭（地坪約 GL−1.6 m，灰綠色小磁磚牆與白色百葉門），一樓花台下方懸挑圓弧捲邊的銀色遮雨棚並以不鏽鋼柱支撐，雨棚外側為由前庭地坪升至地面的水泥斜坡，坡頂為白色磁磚矮牆與不鏽鋼欄杆；前庭兩端各有一座南北向直跑樓梯，由南側地面的磁磚平台往北下到地下室（西端緊鄰中央大階梯，東端靠手印磁磚牆），兩側為灰磚側牆與不鏽鋼扶手，每座樓梯上方各有一座雨棚：頂面銀色、底面白色透明板與鋼架，南端平台上方為圓弧收頭，向北斜降接到長雨棚外緣；西端為廁所大樓：淺灰色分割牆板，西面西南角漆紅、藍、黃蒙德里安色塊，南面為高窗帶，西側立面為帶 V 形缺口的圓拱山牆、紅褐色拱頂並立有氣象桿，後走廊由中間門洞向西下階梯；後走廊西端（2–3 軸）一樓有兩條通往地面的樓梯：往北側為緊貼樓梯量體外側、向東下到道路的直跑梯（綠色欄杆，頂端平台面對漆綠的廁所大樓東牆）；往南側為由後走廊南緣向南下到廁所大樓與教室之間露天小院的直跑梯，緊貼教室西牆，西側為乳白色斜頂側牆配綠色管欄杆，小院上方各層後走廊南緣為乳白色矮牆與綠色欄杆；一樓第一段上行梯段靠走廊側為白色小口磁磚斜牆，頂端開一個小方孔；西面為白色牆板與細黑分割線，門洞左右二、三樓各有白框菱形格柵窗，散布小圓孔，西北角種有苦楝。廁所大樓南側、緊貼北棟西端（前走廊端）的是白色小口磁磚電梯塔：頂端小窗、鏽色電梯門朝西，北側為較低的實心磁磚量體（平面圖此處沒有樓梯）；電梯塔東側（2–3 軸）為電梯前的開放走廊，與前走廊柱列齊平：白色小口磁磚外牆，南面每層一個大方形開口與一道窄縫，旁有白色落水管，西面每層亦開方口，內有磁磚樓板與日光燈；高出屋頂的電梯塔南面掛有廣播喇叭與監視器；一樓前方為綠色透明雨棚，四角鋼柱支撐，連到西棟北側增建；電梯門前到西棟北側廚房增建之間覆蓋圓弧捲邊的銀色雨遮，前緣與廚房西北角柱對齊，設不鏽鋼柱與欄杆，雨遮下放置課桌椅，後方小院有鐵櫃。電梯塔與廚房前方至跑道邊為柏油鋪面與排水溝蓋。東端連接廊通往東棟。',
  rooms:[]});
 const nSlots=[NMX+4.5,NMX+13.5,NMX+22.5,NMX+31.5,NMX+42.5+.25,NMX+51.5+.5,NMX+60.5+.5];
 const nRooms=[['103 (57)','102 (56)','101 (55)','204 (53)','203 (52)','202 (51)','201 (50)'],['英語一 (65)','英語二 (63)','社會二 (62)','404 (61)','403 (60)','402 (59)','401 (58)'],['美術 (64)','輔導 (71)','社會一 (70)','504 (69)','503 (68)','502 (67)','501 (66)']];
