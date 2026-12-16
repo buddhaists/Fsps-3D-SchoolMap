@@ -253,9 +253,8 @@ const grass=canvasTex(256,256,(g,w,h)=>{g.fillStyle='#5f9a45';g.fillRect(0,0,w,h
 grass.wrapS=grass.wrapT=THREE.RepeatWrapping;grass.repeat.set(70,70);
 // sunken basement yard in front of 北棟 east of the central stair (photos): the ground planes get a hole there
 // NSH: the whole north side (北棟 with its elevator tower and toilet building, the road, 車棚 and north fence) sits this far further north
-//   so the 西棟 kitchen annex fits at its 改善前 plan size and 北棟 stands where the plans put it (17.4 m north of the 西棟 main block,
-//   i.e. 6.15 m clear of the annex)
-const NSH=-9.5;
+//   so the 西棟 kitchen annex fits at its 改善前 plan size (11.25 m + 3.85 m shed; the plans put 北棟 well clear of it)
+const NSH=-6.2;
 const SK={x0:1.6,x1:24.0,z0:-18+NSH,z1:-11.4+NSH,y:-1.6};
 function holedPlane(x0,x1,z0,z1,y,mat){const s=new THREE.Shape([new THREE.Vector2(x0,-z1),new THREE.Vector2(x1,-z1),new THREE.Vector2(x1,-z0),new THREE.Vector2(x0,-z0)]);
  s.holes.push(new THREE.Path([new THREE.Vector2(SK.x0,-SK.z1),new THREE.Vector2(SK.x0,-SK.z0),new THREE.Vector2(SK.x1,-SK.z0),new THREE.Vector2(SK.x1,-SK.z1)]));
@@ -887,9 +886,6 @@ rooms('north',[-1,0,0],NX0-.1,nFL,[[1,'廁所',TWS-1.2],[2,'廁所',TWS-1.2],[3,
 
 /* --- 東棟 --- drawn procedurally from the photos & mural design: open east corridors with painted parapet bands (solid geometry, no photo texture), protruding entrance tower, red-tile roof edge + solar */
 const EX0=37.8,EX1=50.45,EXB=47.45,EZS=31,EL=60.37,EHM=14.1,eFL=[.3,4.5,8.1,11.7];
-// 3-storey L-shaped link to 北棟: leaves the rear corridor at m 50.4–53.0 (鄰棟走廊, grids 15–16 on the 東棟 plans), runs west to the
-// 北棟 east gable (x ELX0), then north to ELZB at the 北棟 front corridor
-const EGM0=50.4,EGM1=53.0,ELX0=NMX+69.5,ELZB=NZW-.3;
 const ERB=EX0+2.15;// rear (west) corridor 2 m + wall → room block x ERB..EXB (7.5 m)
 // column grid from the drawings (m from the south end, grid 1 = 0): grids 2,5,12,15,17 = 4.00, 13.00, 39.92, 48.92, 55.42
 const ECOL=[[3.65,4.35],[12.65,13.35],[39.57,40.27],[48.57,49.27],[55.07,55.77]],ET0=21.04,ET1=31.98,ETP=1.76,ESTN0=52.35,EPAS=[21.92,30.84],ERM0=12;
@@ -1097,12 +1093,12 @@ function muralBox(m0,m1,y0,y1,xa,xb,sideM=eSide){const za=EZS-m1,zb=EZS-m0,geo=n
 const ETOP=[4.2,7.8,11.6];// underside of the slab above each storey
 const EXI0=ERB+.2,EXI1=EXB-.2;// inside faces of the rear / front room walls
 const ESTX=EXI1-1.2,ELX=EXI0+1.3;// stair: arrival strip east of ESTX, half landing west of ELX
-const ECORE=[[.2,3.45],[51.6,55.25]];// south & north stair cores (m)
+const ECORE=[[.2,3.45],[51.5,54.5]];// south & north stair cores (m)
 // rooms per floor [m0, m1, name, type]
 const EROOMS=[
- [[0,3.65,'南側樓梯・儲藏室 (101–103)','stair'],[3.65,21.92,'總務處・學務處 (104 辦公室)','office'],[21.92,30.84,'中走廊・穿堂 (105)','passage'],[30.84,39.7,'校長室 (106)','principal'],[39.7,42.7,'役男室 (107)','small'],[42.7,51.42,'健康中心 (108–109)','health'],[51.42,55.42,'北側樓梯・通道・儲藏室 (101–103)','stair'],[55.42,EL,'廁所 (110)','wc']],
- [[0,3.65,'南側樓梯 (201–202)','stair'],[3.65,21.92,'圖書室 (203)','library'],[21.92,30.84,'圖書室(1) (204)','library'],[30.84,40,'資源班 (205)','resource'],[40,45.3,'輔導室 (206)','counsel'],[45.3,48.92,'207 室','small'],[48.92,51.42,'走廊 (208)','corr'],[51.42,55.42,'北側樓梯 (201–202)','stair'],[55.42,EL,'廁所 (209)','wc']],
- [[0,3.65,'南側樓梯 (301–302)','stair'],[3.65,11.8,'視聽教室 (303)','av'],[11.8,13.7,'303 室','store'],[13.7,15.5,'303 室','store'],[15.5,21.92,'視聽教室 (304)','av'],[21.92,24.75,'鋁隔間 (305)','store'],[24.75,40,'電腦教室 (306)','computer'],[40,48.92,'實驗教室 (307)','lab'],[48.92,51.42,'走廊 (308)','corr'],[51.42,55.42,'北側樓梯 (301–302)','stair'],[55.42,EL,'廁所 (309)','wc']]];
+ [[0,3.65,'南側樓梯・儲藏室 (101–103)','stair'],[3.65,21.92,'總務處・學務處 (104 辦公室)','office'],[21.92,30.84,'中走廊・穿堂 (105)','passage'],[30.84,39.7,'校長室 (106)','principal'],[39.7,42.7,'役男室 (107)','small'],[42.7,51.4,'健康中心 (108–109)','health'],[51.4,54.6,'北側樓梯 (101–103)','stair'],[54.6,EL,'廁所 (110)','wc']],
+ [[0,3.65,'南側樓梯 (201–202)','stair'],[3.65,16.9,'圖書室 (203)','library'],[16.9,30.7,'圖書室 (204)','library'],[30.7,40,'資源班 (205)','resource'],[40,46,'輔導室 (206)','counsel'],[46,49.2,'207 室','small'],[49.2,51.4,'走廊 (208)','corr'],[51.4,54.6,'北側樓梯 (201–202)','stair'],[54.6,EL,'廁所 (209)','wc']],
+ [[0,3.65,'南側樓梯 (301–302)','stair'],[3.65,14,'視聽教室 (303)','av'],[14,15.8,'303 儲藏室','store'],[15.8,22.2,'視聽教室 (304)','av'],[22.2,24.7,'鋁隔間 (305)','store'],[24.7,40,'電腦教室 (306)','computer'],[40,49.2,'實驗教室 (307)','lab'],[49.2,51.4,'走廊 (308)','corr'],[51.4,54.6,'北側樓梯 (301–302)','stair'],[54.6,EL,'廁所 (309)','wc']]];
 // instanced unit-box batches (one draw call each)
 function Inst(mat,opt={}){const L=[];return{L,add(x0,x1,y0,y1,z0,z1,c){if(x1-x0<.005||y1-y0<.005||z1-z0<.005)return;L.push([x0,x1,y0,y1,z0,z1,c])},
  build(){const im=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),mat,L.length);const q=new THREE.Object3D(),col=new THREE.Color();
@@ -1280,15 +1276,13 @@ foot.push([ERB,EZS-EL,EXB,EZS,'#f2b134'],[EX0,EZS-EL,ERB,EZS,'#e9dcc0'],[EXB,EZS
 const eTile=canvasTex(256,64,(g,w,h)=>{g.fillStyle='#d9d4c8';g.fillRect(0,0,w,h);g.strokeStyle='#b9b2a3';g.lineWidth=2;for(let y=0;y<=h;y+=16){g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke();for(let x=(y/16%2)*32;x<w;x+=64){g.beginPath();g.moveTo(x,y);g.lineTo(x,y+16);g.stroke()}}});
 eTile.wrapS=eTile.wrapT=THREE.RepeatWrapping;eTile.repeat.set(EL/2,1);
 {const tm=new THREE.MeshStandardMaterial({map:eTile,roughness:.9});const RB=EX0+.25,m0=ERM0;
- for(const [y0,y1,a,c] of[[4.2,5.6,m0,EGM0],[4.2,5.6,EGM1,EL],[7.8,9.2,m0,EGM0],[7.8,9.2,EGM1,EL],[11.4,12.8,m0,EL]]){const b=box(RB-EX0,y1-y0,c-a,tm,(EX0+RB)/2,(y0+y1)/2,EZS-(a+c)/2);b.userData.building='east';pickables.push(b);occluders.push(b)}
- for(const m of[m0,16,22,31,40,47,EGM0,EGM1,EL-.3])box(.35,12.8,.35,M('#e4e1da'),EX0+.2,6.4,EZS-m-.0);
+ for(const [y0,y1,a,c] of[[4.2,5.6,m0,49-NSH],[4.2,5.6,52.6-NSH,EL],[7.8,9.2,m0,49-NSH],[7.8,9.2,52.6-NSH,EL],[11.4,12.8,m0,EL]]){const b=box(RB-EX0,y1-y0,c-a,tm,(EX0+RB)/2,(y0+y1)/2,EZS-(a+c)/2);b.userData.building='east';pickables.push(b);occluders.push(b)}
+ for(const m of[m0,16,22,31,40,49,49-NSH,EL-.3])box(.35,12.8,.35,M('#e4e1da'),EX0+.2,6.4,EZS-m-.0);
  // 1F planter strip outside the rear corridor (gaps at the passage and the north stair)
  const pm=M('#b9b2a3'),pl=M('#5d9a43');
- for(const [a,b] of[[m0,EPAS[0]],[EPAS[1],EGM0],[55.6,EL-.3]]){const L=b-a;box(.7,.7,L,pm,EX0-.35,.35,EZS-(a+b)/2);box(.6,.12,L-.1,pl,EX0-.35,.74,EZS-(a+b)/2,false,true)}
+ for(const [a,b] of[[m0,EPAS[0]],[EPAS[1],51.2],[54.8,49.2-NSH]]){const L=b-a;box(.7,.7,L,pm,EX0-.35,.35,EZS-(a+b)/2);box(.6,.12,L-.1,pl,EX0-.35,.74,EZS-(a+b)/2,false,true)}
  // central steps from the passage down to the courtyard (磨石子 treads)
  const sm=M('#cfcbc2');for(let i=0;i<3;i++){const d=1.6-i*.5;box(d,.12,EPAS[1]-EPAS[0],sm,EX0-d/2,.06+i*.12,EZS-(EPAS[0]+EPAS[1])/2)}
- // north 磨石子 steps beside the link (grids 16–17, plan 1F)
- box(1.2,.12,2.2,sm,EX0-.6,.06,EZS-54.35);box(.6,.24,2.2,sm,EX0-.3,.12,EZS-54.35);
  // accessible ramp (行動不便坡道) along the rear, rising toward the passage
  const rl=EPAS[0]-.3-ERM0,ang=Math.atan(.3/rl),rp=new THREE.Mesh(new THREE.BoxGeometry(1.3,.1,rl),M('#bdb8ad'));rp.position.set(EX0-1.35,.18,EZS-(ERM0+EPAS[0]-.3)/2);rp.rotation.x=ang;rp.receiveShadow=true;scene.add(rp);
  const rm=M('#3b3f44',{metalness:.5});for(let m=ERM0;m<=EPAS[0]-.3;m+=1.5)box(.05,.9,.05,rm,EX0-2.0,.45+.3*(m-ERM0)/rl,EZS-m);
@@ -1297,10 +1291,10 @@ eTile.wrapS=eTile.wrapT=THREE.RepeatWrapping;eTile.repeat.set(EL/2,1);
 {const RW=(EX1-EX0)/2+.6,RH=1.6,cx=(EX0+EX1)/2;const sh=new THREE.Shape();sh.moveTo(-RW,0);sh.lineTo(RW,0);sh.lineTo(0,RH);sh.lineTo(-RW,0);const g=new THREE.ExtrudeGeometry(sh,{depth:EL+4.4,bevelEnabled:false});const r=new THREE.Mesh(g,M('#8a4a36',{roughness:.7}));r.position.set(cx,12.7,EZS-EL-4.0);r.castShadow=r.receiveShadow=true;scene.add(r);occluders.push(r);
  for(const s of[-1,1])box(.5,.45,EL+4.4,M('#9c3b28'),cx+s*(RW-.2),12.9,EZS-EL/2-1.8,true,false);
  const pg=new THREE.BoxGeometry(1.0,.06,1.7),pm=M('#1c2f5e',{metalness:.5,roughness:.3});const nj=Math.floor((EL-2)/1.8);const im=new THREE.InstancedMesh(pg,pm,2*4*nj);const q=new THREE.Object3D();let k=0;const sl=Math.atan(RH/RW);
- for(const s of[-1,1])for(let u=0;u<4;u++)for(let j=0;j<nj;j++){const dx=1.0+u*1.25;const m=1.4+j*1.8;if(m<3.9||(m>51&&m<55.8))continue;q.position.set(cx+s*dx,12.7+RH*(1-dx/RW)+.12,EZS-EL+m);q.rotation.set(0,0,-s*sl);q.updateMatrix();im.setMatrixAt(k++,q.matrix)}
+ for(const s of[-1,1])for(let u=0;u<4;u++)for(let j=0;j<nj;j++){const dx=1.0+u*1.25;const m=1.4+j*1.8;if(m<3.9||(m>51&&m<55.2))continue;q.position.set(cx+s*dx,12.7+RH*(1-dx/RW)+.12,EZS-EL+m);q.rotation.set(0,0,-s*sl);q.updateMatrix();im.setMatrixAt(k++,q.matrix)}
  im.count=k;im.castShadow=true;scene.add(im);
  const shm=M('#e9e6df'),wm=M('#5d7f95',{roughness:.3});
- for(const [a,b] of[[.3,3.6],[51.5,55.35]]){const zc=EZS-(a+b)/2;box(EXB-ERB-1.2,2.9,b-a,shm,(ERB+EXB)/2,12.7+1.45,zc);box(EXB-ERB-.8,.2,b-a+.4,M('#bdb8ad'),(ERB+EXB)/2,15.7,zc,true,false);
+ for(const [a,b] of[[.3,3.6],[51.4,54.7]]){const zc=EZS-(a+b)/2;box(EXB-ERB-1.2,2.9,b-a,shm,(ERB+EXB)/2,12.7+1.45,zc);box(EXB-ERB-.8,.2,b-a+.4,M('#bdb8ad'),(ERB+EXB)/2,15.7,zc,true,false);
   for(const s of[-1,1])box(.06,.5,1.6,wm,(ERB+EXB)/2+s*(EXB-ERB-1.2)/2+s*.03,14.9,zc)}}
 // ---- north end: 3-storey sheet-metal addition (北側加蓋鐵皮屋) + 1F/2F/3F long corridor to 北棟 (drawn, no photos)
 {const ZN=EZS-EL,AD=3.6,AX0=ERB+.05,AX1=EXB-.5,AH=12.7,S=32;
@@ -1349,54 +1343,36 @@ eTile.wrapS=eTile.wrapT=THREE.RepeatWrapping;eTile.repeat.set(EL/2,1);
  wt.wrapS=THREE.RepeatWrapping;wt.repeat.set(CL/4,1);const wtm=new THREE.MeshStandardMaterial({map:wt,roughness:.8});
  const colT=canvasTex(32,128,(g,w,h)=>{g.fillStyle='#f1efe9';g.fillRect(0,0,w,h);g.strokeStyle='#d2cdc4';for(let y=0;y<=h;y+=8){g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke()}g.beginPath();g.moveTo(w/2,0);g.lineTo(w/2,h);g.stroke()});colT.wrapS=colT.wrapT=THREE.RepeatWrapping;colT.repeat.set(1,6);
  const colM=new THREE.MeshStandardMaterial({map:colT,roughness:.8}),slabM=M('#d8d4cb'),ceil=M('#efede8'),rail=M('#8a9097',{metalness:.7,roughness:.35}),pave=M('#c9c4ba');
- // L-shaped link (東棟 1F–3F plans: 鄰棟走廊 leaves the rear corridor at grids 15–16, m 50.4–53.0, and heads west; 北棟 sits further north
- // per the 西棟 plans, so the link turns north along the 北棟 east gable and lands at its front-corridor doorway)
- // leg A runs east–west (x BX0..CX1, z AZ0..AZ1), leg B north–south (x BX0..BX1, z BZ0..AZ0); 2F/3F: landing at 北棟 floor level + ramp
- const GW=EGM1-EGM0,AZ0=EZS-EGM1,AZ1=EZS-EGM0,BX0=CX0,BX1=CX0+GW,BZ0=ELZB,ZL=NZ1-.1,RL=2.6,dh=.675;
- const reg=o=>{o.userData.building='east';pickables.push(o);occluders.push(o);return o};
- // parapet / rail along x (fixed z) or along z (fixed x), from a to b, bottom y, height h
- const par=(dir,f,a,b,y,h=1.0)=>{const L=b-a,c=(a+b)/2;if(L<.05)return;
-  if(dir==='x'){reg(box(L,h,.2,wtm,c,y+h/2,f));box(L,.05,.06,rail,c,y+h+.25,f);for(let x=a+.5;x<b;x+=1.2)box(.04,.25,.04,rail,x,y+h+.12,f)}
-  else{reg(box(.2,h,L,wtm,f,y+h/2,c));box(.06,.05,L,rail,f,y+h+.25,c);for(let z=a+.5;z<b;z+=1.2)box(.04,.25,.04,rail,f,y+h+.12,z)}};
- const ZR=ZL+RL;// south end of the ramp
- for(const [y0,y1] of[[4.2,4.5],[7.8,8.1]]){
-  const s1=reg(box(CL,y1-y0,GW,slabM,cx,(y0+y1)/2,(AZ0+AZ1)/2));walkFloors.push(s1);
-  const s2=reg(box(GW,y1-y0,AZ0-ZR,slabM,(BX0+BX1)/2,(y0+y1)/2,(ZR+AZ0)/2));walkFloors.push(s2);
-  const ld=reg(box(GW,.3,ZL-BZ0,slabM,(BX0+BX1)/2,y1+dh-.15,(BZ0+ZL)/2));walkFloors.push(ld);
-  const a=Math.atan2(dh,RL),r=box(GW-.4,.2,Math.hypot(RL,dh),slabM,(BX0+BX1)/2,y1+dh/2-.1/Math.cos(a),ZL+RL/2);r.rotation.x=a;walkFloors.push(r);
-  box(GW-.4,y1+dh-.3-y0,.2,slabM,(BX0+BX1)/2,(y0+y1+dh-.3)/2,ZL-.1);// riser under the landing edge
-  box(CL,.02,GW-.1,ceil,cx,y0-.02,(AZ0+AZ1)/2,false,true);box(GW-.1,.02,AZ0-BZ0,ceil,(BX0+BX1)/2,y0-.02,(BZ0+AZ0)/2,false,true);
-  par('x',AZ1-.1,BX0,CX1,y1);par('x',AZ0+.1,BX1,CX1,y1);par('z',BX0+.1,AZ0,AZ1,y1);
-  par('z',BX1-.1,ZR,AZ0,y1);par('z',BX1-.1,BZ0,ZR,y1,1.0+dh);par('z',BX0+.1,ZR,AZ0,y1);par('z',BX0+.1,NZ1,ZR,y1,1.0+dh);par('x',BZ0+.1,BX0,BX1,y1,1.0+dh)}
- // roof slabs and roof parapets
- reg(box(CL,.3,GW+.4,slabM,cx,11.75,(AZ0+AZ1)/2));reg(box(GW+.4,.3,AZ0-BZ0+.2,slabM,(BX0+BX1)/2,11.75,(BZ0+AZ0)/2));
- box(CL,.02,GW-.1,ceil,cx,11.58,(AZ0+AZ1)/2,false,true);box(GW-.1,.02,AZ0-BZ0,ceil,(BX0+BX1)/2,11.58,(BZ0+AZ0)/2,false,true);
- for(const [d,f,a,b] of[['x',AZ1+.1,BX0-.2,CX1],['x',AZ0-.1,BX1+.2,CX1],['z',BX0-.1,NZ1,AZ1],['z',BX1+.1,BZ0-.1,AZ0],['x',BZ0-.1,BX0,BX1+.2]])par(d,f,a,b,11.9,.9);
- // columns: both sides of each leg
- const col=(x,z)=>reg(box(.5,11.6,.5,colM,x,5.8,z));
- {const n=Math.max(1,Math.round((CX1-BX1)/3.3));for(let i=0;i<=n;i++){const x=BX1+.25+i*(CX1-BX1-.55)/n;col(x,AZ0+.25);col(x,AZ1-.25)}}
- col(BX0+.25,AZ1-.25);
- {const n=Math.max(1,Math.round((AZ0-NZ1)/3.3));for(let i=0;i<=n;i++){const z=NZ1+.25+i*(AZ0-NZ1-.5)/n;col(BX0+.25,z);col(BX1-.25,z)}}
- col(BX1-.25,BZ0+.25);
- // 1F: paved walk on both legs; at the 北棟 end a landing at +1.55 (1F front corridor) with steps down to the walk
- {const f1=box(CL,.3,GW,pave,cx,.15,(AZ0+AZ1)/2,false,true);walkFloors.push(f1);const f2=box(GW,.3,AZ0-BZ0,pave,(BX0+BX1)/2,.15,(BZ0+AZ0)/2,false,true);walkFloors.push(f2);
-  const sm=M('#cfcbc2'),n=7,ri=1.25/n;walkFloors.push(reg(box(GW,1.55,ZL-BZ0,sm,(BX0+BX1)/2,.775,(BZ0+ZL)/2)));
-  for(let i=1;i<=n;i++){const za=ZL+(n-i)*.3,t=.3+i*ri;walkFloors.push(reg(box(GW-.3,t,.3,sm,(BX0+BX1)/2,t/2,za+.15)))}
-  const blk=M('#2a2d31',{metalness:.5});// east side: rail along landing + steps; west side: along the steps only (the landing's west side is the 北棟 1F doorway)
-  for(const [x,z0] of[[BX1-.12,BZ0+.3],[BX0+.12,ZL+.15]]){box(.05,.05,ZL+2.1-z0+.3,blk,x,2.45,(z0-.3+ZL+2.1)/2);for(let z=z0;z<ZL+2.1;z+=1.0)box(.05,.9,.05,blk,x,(z>ZL?.3+(n-(z-ZL)/.3)*ri:1.55)+.45,z)}}
- const gF={cz0:BZ0,cz1:AZ0};
+ function gallery(CM0,CM1,roof){const cz0=EZS-CM1,cz1=EZS-CM0,cz=(cz0+cz1)/2,CW=cz1-cz0;
+  for(const [y0,y1] of[[4.2,4.5],[7.8,8.1]]){const s=box(CL,y1-y0,CW,slabM,cx,(y0+y1)/2,cz);walkFloors.push(s);occluders.push(s);s.userData.building='east';pickables.push(s);
+    for(const zz of[cz0+.1,cz1-.1]){const p=box(CL,1.0,.2,wtm,cx,y1+.5,zz);occluders.push(p);box(CL,.05,.06,rail,cx,y1+1.25,zz);for(let x=CX0+.5;x<CX1;x+=1.2)box(.04,.25,.04,rail,x,y1+1.12,zz)}
+    box(CL,.02,CW-.1,ceil,cx,y0-.02,cz,false,true);
+    // short ramp at the 北棟 end: the 北棟 front-corridor slabs sit 0.675 m higher (5.175 / 8.775) than these floors; invisible guards
+    // above the parapets along it so walk mode can't step over them
+    {const RL=2.6,dh=.675,a=Math.atan2(dh,RL),r=box(Math.hypot(RL,dh),.2,CW-.4,slabM,CX0+RL/2,y1+dh/2-.1/Math.cos(a),cz);r.rotation.z=-a;walkFloors.push(r);
+     for(const zz of[cz0+.1,cz1-.1]){const g=new THREE.Mesh(new THREE.BoxGeometry(RL,1.0,.2),new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));g.position.set(CX0+RL/2,y1+1.5,zz);scene.add(g)}}}
+  const rf=box(CL,.3,CW+.4,slabM,cx,11.75,cz);occluders.push(rf);box(CL,.02,CW-.1,ceil,cx,11.58,cz,false,true);
+  if(roof)for(const zz of[cz0-.1,cz1+.1])box(CL,1.0,.15,wtm,cx,12.4,zz);
+  const nc=Math.max(1,Math.round(CL/3.3));for(let i=0;i<=nc;i++){const x=CX0+.3+i*(CL-.6)/nc;for(const zz of[cz0+.25,cz1-.25]){const c=box(.5,11.6,.5,colM,x,5.8,zz);occluders.push(c)}}
+  const f1=box(CL,.3,CW,pave,cx,.15,cz,false,true);walkFloors.push(f1);
+  return{cz0,cz1}}
+ const gF=gallery(49.0-NSH,52.6-NSH,true);// follows 北棟's front corridor (shifted north by NSH)
+ // 1F: steps from the front gallery down to the courtyard + black steel railing (as in the photo)
+ const sm=M('#cfcbc2'),blk=M('#2a2d31',{metalness:.5});
+ box(CL-2,.15,.5,sm,cx-1,.075,gF.cz1+.25,false,true);
+ for(let x=CX0+.6;x<CX1-2.2;x+=1.4)box(.05,1.0,.05,blk,x,.8,gF.cz1-.05);box(CL-2.6,.05,.05,blk,cx-1.3,1.3,gF.cz1-.05);
  // open court between the galleries: paved
  // 北棟 east gable wall left behind by the old solid connector
  // with an open doorway on each 北棟 floor (1F +1.55 over the corridor-end stair landing, 2F +5.175, 3F +8.775) where the front corridor
  // runs on into the gallery; white door frames, no leaves, so walk mode can pass between the buildings
- {const gm=M('#e3ded2'),dfm=M('#f4f2ec'),gz0=NZ0-.5,gz1=NZ1-.5,da=Math.max(gF.cz0,NZW)+.05,db=Math.min(gF.cz1,gz1)-.05,dz=(da+db)/2,hw=Math.min(.85,(db-da)/2),d0=dz-hw,d1=dz+hw,gx=CX0-.15;// doorway where the gallery meets the front corridor
+ {const gm=M('#e3ded2'),dfm=M('#f4f2ec'),gz0=NZ0-.5,gz1=NZ1-.5,dz=(gF.cz0+gF.cz1)/2,d0=dz-.85,d1=dz+.85,gx=CX0-.15;
   const gw=(z0,z1,y0,y1)=>{const b=box(.3,y1-y0,z1-z0,gm,gx,(y0+y1)/2,(z0+z1)/2);occluders.push(b);return b};
   gw(gz0,d0,0,13.4);gw(d1,gz1,0,13.4);
   const DY=[1.55,5.175,8.775],DH=2.3;let y=0;for(const fy of DY){gw(d0,d1,y,fy);y=fy+DH}gw(d0,d1,y,13.4);
-  for(const fy of DY){box(.34,.08,d1-d0+.16,dfm,gx,fy+DH+.04,dz,false);for(const zz of[d0-.04,d1+.04])box(.34,DH,.08,dfm,gx,fy+DH/2,zz,false)}}
+  for(const fy of DY){box(.34,.08,1.86,dfm,gx,fy+DH+.04,dz,false);for(const zz of[d0-.04,d1+.04])box(.34,DH,.08,dfm,gx,fy+DH/2,zz,false)}}
 }
 regB('east',{name:'東棟（行政大樓）',lx:44,ly:19,lz:-8,cx:44,cz:0,h:13.1,view:{p:[100,20,1],g:[46,7,1]},
- info:'依施工圖（1F～頂樓平面、東西向立面）與實景照片修正：3 層，長 60.37 公尺、深 12.65 公尺（前走廊 3 m＋教室 7.5 m＋後走廊 2 m），樓高 4.2／3.6／3.6 m，女兒牆 2.5 m。東側開放式前走廊的欄杆與樑帶滿版彩繪（程式向量繪製：鱷魚、長頸鹿、恐龍與彩虹光芒），C1 增柱位於第 2、5、12、15、17 軸；第 8～9 軸為入口塔（C2 柱突出 1.3 m、高出屋頂），一樓為 8.92 m 寬的中走廊（穿堂）。西側為 2 m 後走廊（二丁掛欄杆、花台），後方設行動不便坡道與磨石子台階；兩端各有樓梯間（可在步行模式走上 2F、3F），屋頂有樓梯出口（R01/R02）與太陽光電。北端加蓋三層鐵皮屋（灰色浪板、紅粉橫帶、藍框帶狀窗、紅瓦雨遮、鐵網門），依 1～3F 平面圖，「鄰棟走廊」由後走廊第 15–16 軸（距南端約 50.4–53.0 m）向西伸出，到北棟東端山牆前轉 90 度向北，接上北棟前走廊端口，形成 L 形的 1F～3F 白磁磚連接走廊（紅線女兒牆＋不鏽鋼扶手；2F、3F 在北棟端以短坡道接上較高的北棟樓板，1F 以階梯上到北棟 +1.55），步行模式可走過去；連接走廊北側為上到後走廊的磨石子台階。室內依平面圖：2F 圖書室 203（2–8 軸）與圖書室(1) 204（8–9 軸）以波浪隔牆分開；3F 視聽教室 303、兩間 303 小室與 304；北端第 16–17 軸為 4 m 樓梯間，廁所在 17–19 軸。',rooms:[]});
+ info:'依施工圖（1F～頂樓平面、東西向立面）與實景照片修正：3 層，長 60.37 公尺、深 12.65 公尺（前走廊 3 m＋教室 7.5 m＋後走廊 2 m），樓高 4.2／3.6／3.6 m，女兒牆 2.5 m。東側開放式前走廊的欄杆與樑帶滿版彩繪（程式向量繪製：鱷魚、長頸鹿、恐龍與彩虹光芒），C1 增柱位於第 2、5、12、15、17 軸；第 8～9 軸為入口塔（C2 柱突出 1.3 m、高出屋頂），一樓為 8.92 m 寬的中走廊（穿堂）。西側為 2 m 後走廊（二丁掛欄杆、花台），後方設行動不便坡道與磨石子台階；兩端各有樓梯間（可在步行模式走上 2F、3F），屋頂有樓梯出口（R01/R02）與太陽光電。北端加蓋三層鐵皮屋（灰色浪板、紅粉橫帶、藍框帶狀窗、紅瓦雨遮、鐵網門），並以北棟前走廊延伸的 1F～3F 白磁磚長走廊（紅線女兒牆＋不鏽鋼扶手）與北棟銜接（北棟後走廊不相連），步行模式可走過去。',rooms:[]});
 rooms('east',[-1,0,0],EX0,eFL,[[1,'總務處・學務處 (104)',EZS-12.7],[1,'中走廊・穿堂 (105)',EZS-26.4],[1,'校長室 (106)',EZS-35.3],[1,'役男室 (107)',EZS-41.4],[1,'健康中心 (109)',EZS-47],[1,'樓梯',EZS-53],[1,'廁所 (110)',EZS-57.5],
  [2,'圖書室 (203)',EZS-10.5],[2,'圖書室 (204)',EZS-23.8],[2,'資源班 (205)',EZS-35.3],[2,'輔導室 (206)',EZS-43],[2,'廁所 (209)',EZS-58],
  [3,'視聽教室 (303)',EZS-9],[3,'視聽教室 (304)',EZS-19],[3,'電腦教室 (306)',EZS-32.3],[3,'實驗教室 (307)',EZS-44.6],[3,'廁所 (309)',EZS-58]]);
@@ -2116,7 +2092,7 @@ function photoTree(x,z,o){const g=new THREE.Group(),bk=M(o.bark||'#4a4038',{roug
  photoTree(-54.7,27.3,{r:.42,h0:4.8,limbs:[[-3.6,12.6,-4.4],[3.4,13.4,-3.0],[-.6,16.0,-.4],[-3.2,12.0,3.8],[3.0,14.2,3.4],[.4,15.0,5.2],[-.4,13.8,-5.6],[-4.6,10.6,.2]],blob:[1.1,1.6],n:9,sp:3.8,cols:rc,bark:rb});
  photoTree(-55.4,39.8,{r:.4,h0:4.4,limbs:[[-3.4,12.0,-4.0],[3.0,12.8,-3.4],[-.4,15.4,0],[-3.6,11.6,3.6],[3.2,13.4,3.2],[.2,14.0,5.0],[4.6,10.8,0]],blob:[1.1,1.55],n:9,sp:3.6,cols:rc,bark:rb})}
 regB('west',{name:'西棟・育樂樓',lx:-45.5,ly:16,lz:3,cx:-45.5,cz:3,h:12.4,view:{p:[-12,20,5],g:[-45,6,3]},
- info:'依西棟 1～3F 改善前平面圖與東西向立面圖建模：主體長 30.11 公尺、深 13.8 公尺（依平面圖面積式 (3.98+2.73)×30.11：西側走廊 3.98 m、教室 7.09 m、東側走廊 2.73 m；朝跑道的西面二、三樓為白色磁磚柱列後的 3.98 m 深開放走廊，磁磚矮牆上加藍色欄杆，三樓開口上半部為綠色百葉，一樓為圓形磁磚柱的柱廊，北端一個柱間為帶寬格柵高窗與落水管的磁磚實牆，往北接廚房增建一樓的磁磚實牆與一排格柵高窗，其餘柱間為通往川堂的開放柱廊（二樓為開放走廊），川堂牆面有紅磚腳的綠色佈告欄；柱廊與跑道之間只有約 3 公尺的深灰色鋪面與排水溝蓋，教室牆為白牆加低矮暗紅踢腳、南段有白色雙開門與木長椅；柱廊前與跑道之間種有三棵楓樹（中間一棵為雙幹），樹冠高及屋頂；朝中庭的東面為 2.73 m 開放走廊，白色磁磚柱列（一樓為圓柱、二樓以上為方柱）、二三樓磁磚矮牆加藍色欄杆，二樓矮牆底部有一排長方形通風孔，二樓欄杆面有紅字「育樂樓」，一樓為柱廊，教室牆腳為暗紅色磚紋、部分教室為藍色鐵捲門、牆角有黃色護角；一樓北段四個柱間（13.21 m）為東西貫通的川堂；東側走廊南端有樓梯往上接幼兒園的 +120 走廊），1F 370 cm、2F 375 cm、3F 360 cm；北端增建依西棟 1～3F「改善前」平面圖建模，為加強磚造的廚房增建物，白色小口磁磚兩層樓（屋面 +745，高度遠低於主體）：一樓長 11.25 公尺、深 15.93 公尺（朝中庭的東面比主體東側柱列外凸約 2.1 公尺），跑道側北端另有 3.85×3.9 公尺的棚架穿堂（西北角方形磁磚柱、東北角圓形磁磚柱、內側鐵捲門通廚房），其上為二樓儲藏室，所以跑道側的二樓量體長 15.18 公尺；一樓緊貼主體北面為樓梯，樓梯北側沿中庭半部為辦公室、儲藏室、鍋爐室三小間，其餘為大廚房（炒灶排油煙罩、蒸櫃、洗槽、工作台），樓梯中庭端為一樓樓梯口；二樓樓梯北側為體適能走廊，再往北是跑道側的儲藏室與平面圖上的教室（體適能，44），門都開向體適能走廊，樓梯口上方為封閉儲藏室；三樓為屋頂，後走廊北端 4.23×3.98 公尺以磁磚牆圍起；西面一樓為一排格柵高窗、二樓為三格窗，二樓儲藏室北面為面向銀色雨遮的大面 2×2 鋁窗，屋頂四周為素面磁磚女兒牆，並掛太陽能路燈；北端樓梯緊貼主體北面（依平面圖、照片與師長說明）：1F→2F 為兩側牆面夾住的直跑梯，由中庭側樓梯口由東向西爬升，上到二樓後往前左轉是二樓後走廊（跑道側），右轉是沿樓梯北側的「體適能走廊」，往東走經二樓東端平台即到二樓前走廊（中庭側）；2F→3F 疊在同一梯井，由二樓東端平台（前走廊旁）往西上到三樓後走廊端；兩側為牆面與不鏽鋼扶手，二樓前走廊梯口有黃色「安全第一 上下樓梯 請小心慢慢走」告示，一樓川堂側牆上有地圖看板；樓梯間三樓高出增建屋頂，東面為深色開口加鐵欄杆；朝中庭的東面為不開窗的磁磚實牆，一樓鍋爐室有小格柵窗、排風扇、鏽水痕，落水管旁爬滿藤蔓；增建北面二樓為一排四扇高窄窗、東北角有不鏽鋼排風管，一樓有門與鐵捲門，門外到北棟電梯前走廊之間覆蓋綠色採光遮雨棚，屋頂有廚房排煙罩。依平面圖，北棟位於西棟主體北方約 17.4 公尺、增建北側約 6 公尺外（模型中北棟整體已依此北移）。室內隔間（可用步行模式走進教室，由北到南）：1F 廚房增建（廚房、辦公室、儲藏室、鍋爐室）、川堂、國際柑仔店（42）、體育室（41）；2F 自然一、自然二、自然三；3F 自然四、多功能教室（49）、音樂教室（45）；廚房增建 2F 為體適能（44）與儲藏室，門都開向二樓體適能走廊，3F 為屋頂；中庭側走廊每開間都有門進教室，跑道側一樓有門、二三樓為窗，教室黑板在南面牆、課桌椅面向南。',rooms:[]});
+ info:'依西棟 1～3F 改善前平面圖與東西向立面圖建模：主體長 30.11 公尺、深 13.8 公尺（依平面圖面積式 (3.98+2.73)×30.11：西側走廊 3.98 m、教室 7.09 m、東側走廊 2.73 m；朝跑道的西面二、三樓為白色磁磚柱列後的 3.98 m 深開放走廊，磁磚矮牆上加藍色欄杆，三樓開口上半部為綠色百葉，一樓為圓形磁磚柱的柱廊，北端一個柱間為帶寬格柵高窗與落水管的磁磚實牆，往北接廚房增建一樓的磁磚實牆與一排格柵高窗，其餘柱間為通往川堂的開放柱廊（二樓為開放走廊），川堂牆面有紅磚腳的綠色佈告欄；柱廊與跑道之間只有約 3 公尺的深灰色鋪面與排水溝蓋，教室牆為白牆加低矮暗紅踢腳、南段有白色雙開門與木長椅；柱廊前與跑道之間種有三棵楓樹（中間一棵為雙幹），樹冠高及屋頂；朝中庭的東面為 2.73 m 開放走廊，白色磁磚柱列（一樓為圓柱、二樓以上為方柱）、二三樓磁磚矮牆加藍色欄杆，二樓矮牆底部有一排長方形通風孔，二樓欄杆面有紅字「育樂樓」，一樓為柱廊，教室牆腳為暗紅色磚紋、部分教室為藍色鐵捲門、牆角有黃色護角；一樓北段四個柱間（13.21 m）為東西貫通的川堂；東側走廊南端有樓梯往上接幼兒園的 +120 走廊），1F 370 cm、2F 375 cm、3F 360 cm；北端增建依西棟 1～3F「改善前」平面圖建模，為加強磚造的廚房增建物，白色小口磁磚兩層樓（屋面 +745，高度遠低於主體）：一樓長 11.25 公尺、深 15.93 公尺（朝中庭的東面比主體東側柱列外凸約 2.1 公尺），跑道側北端另有 3.85×3.9 公尺的棚架穿堂（西北角方形磁磚柱、東北角圓形磁磚柱、內側鐵捲門通廚房），其上為二樓儲藏室，所以跑道側的二樓量體長 15.18 公尺；一樓緊貼主體北面為樓梯，樓梯北側沿中庭半部為辦公室、儲藏室、鍋爐室三小間，其餘為大廚房（炒灶排油煙罩、蒸櫃、洗槽、工作台），樓梯中庭端為一樓樓梯口；二樓樓梯北側為體適能走廊，再往北是跑道側的儲藏室與平面圖上的教室（體適能，44），門都開向體適能走廊，樓梯口上方為封閉儲藏室；三樓為屋頂，後走廊北端 4.23×3.98 公尺以磁磚牆圍起；西面一樓為一排格柵高窗、二樓為三格窗，二樓儲藏室北面為面向銀色雨遮的大面 2×2 鋁窗，屋頂四周為素面磁磚女兒牆，並掛太陽能路燈；北端樓梯緊貼主體北面（依平面圖、照片與師長說明）：1F→2F 為兩側牆面夾住的直跑梯，由中庭側樓梯口由東向西爬升，上到二樓後往前左轉是二樓後走廊（跑道側），右轉是沿樓梯北側的「體適能走廊」，往東走經二樓東端平台即到二樓前走廊（中庭側）；2F→3F 疊在同一梯井，由二樓東端平台（前走廊旁）往西上到三樓後走廊端；兩側為牆面與不鏽鋼扶手，二樓前走廊梯口有黃色「安全第一 上下樓梯 請小心慢慢走」告示，一樓川堂側牆上有地圖看板；樓梯間三樓高出增建屋頂，東面為深色開口加鐵欄杆；朝中庭的東面為不開窗的磁磚實牆，一樓鍋爐室有小格柵窗、排風扇、鏽水痕，落水管旁爬滿藤蔓；增建北面二樓為一排四扇高窄窗、東北角有不鏽鋼排風管，一樓有門與鐵捲門，門外到北棟電梯前走廊之間覆蓋綠色採光遮雨棚，屋頂有廚房排煙罩。依平面圖，北棟位於增建北側約 6 公尺外（模型中北棟整體已依此北移）。室內隔間（可用步行模式走進教室，由北到南）：1F 廚房增建（廚房、辦公室、儲藏室、鍋爐室）、川堂、國際柑仔店（42）、體育室（41）；2F 自然一、自然二、自然三；3F 自然四、多功能教室（49）、音樂教室（45）；廚房增建 2F 為體適能（44）與儲藏室，門都開向二樓體適能走廊，3F 為屋頂；中庭側走廊每開間都有門進教室，跑道側一樓有門、二三樓為窗，教室黑板在南面牆、課桌椅面向南。',rooms:[]});
 rooms('west',[1,0,0],WX1,wFL,[[1,'體育室 (41)',15.6],[1,'國際柑仔店 (42)',7],[1,'川堂',-4.0],[1,'樓梯',-11.1],[2,'自然三',15.6],[2,'自然二',7],[2,'自然一',-3.5],[2,'樓梯',-11.1],[2,'體適能走廊',-13.25],[3,'音樂教室 (45)',15.6],[3,'多功能教室 (49)',7],[3,'自然四',-3.5],[3,'樓梯',-11.1]]);
 rooms('west',[1,0,0],-49.4,wFL,[[1,'儲藏室 (74)',-13.3]]);rooms('west',[1,0,0],-50.7,wFL,[[2,'體適能 (44)',-16.2]]);rooms('west',[1,0,0],-47.7,wFL,[[2,'儲藏室',-16.2]]);
 
@@ -2916,7 +2892,7 @@ function wBlocked(p,dx,dz,near){const L=Math.hypot(dx,dz);if(L<1e-6)return false
  const cast=(off,hy)=>{_wo.set(p.x+ox*off,p.y+hy,p.z+oz*off);wRay.set(_wo,_wd);for(const h of wRay.intersectObjects(cand,false))if(Math.abs(hitNy(h))<.65)return true;return false};
  for(const hy of WHY)if(cast(0,hy))return true;
  for(const off of[-WRAD*.85,WRAD*.85])for(let hy=WSTEP+.05;hy<1.86;hy+=.12)if(cast(off,hy))return true;return false}
-function eastLoc(p){const m=EZS-p.z;if(p.z<NZ0+.3&&p.z>NZ0-6&&p.x>NX0+6&&p.x<NMX+69.5){const fl=p.y<1.2?'地面':p.y<4.9?'1F':p.y<8.5?'2F':'3F';return (p.x<NMX+4.6&&p.z<NZ0-2.4)?`北棟西側戶外樓梯（${fl}）`:`北棟後走廊 ${fl}`}if(p.x>=ELX0-.2&&((p.x<EX0&&m>=EGM0&&m<=EGM1)||(p.x<=ELX0+EGM1-EGM0&&p.z>=ELZB&&p.z<=EZS-EGM1)))return`東棟↔北棟 L 形連接走廊 ${p.y<4.2?'1':p.y<7.8?'2':'3'}F`;if(m<-.5||m>EL+.5||p.x<EX0-.8||p.x>EX1+1.5)return'校園戶外（走回東棟或按「離開」）';const fi=p.y<4.0?0:p.y<7.6?1:2;let z;
+function eastLoc(p){const m=EZS-p.z;if(p.z<NZ0+.3&&p.z>NZ0-6&&p.x>NX0+6&&p.x<NMX+69.5){const fl=p.y<1.2?'地面':p.y<4.9?'1F':p.y<8.5?'2F':'3F';return (p.x<NMX+4.6&&p.z<NZ0-2.4)?`北棟西側戶外樓梯（${fl}）`:`北棟後走廊 ${fl}`}if(p.x>=NMX+69.5-.2&&p.x<EX0&&(m>=49-NSH&&m<=52.6-NSH))return`東棟↔北棟 銜接長走廊 ${p.y<4?'1':p.y<7.6?'2':'3'}F（北棟前走廊）`;if(m<-.5||m>EL+.5||p.x<EX0-.8||p.x>EX1+1.5)return'校園戶外（走回東棟或按「離開」）';const fi=p.y<4.0?0:p.y<7.6?1:2;let z;
  if(p.x>EXB)z='前走廊（東側・彩繪欄杆）';else if(p.x<ERB)z='後走廊（西側・中庭）';else{const r=EROOMS[fi].find(r=>m>=r[0]&&m<r[1]);z=r?r[2]:'';if(r&&r[3]==='stair'&&p.y>eFL[fi]+.25)z+='・樓梯中'}return`東棟 ${fi+1}F・${z}`}
 // location text anywhere on campus: 東棟 / 北棟後走廊 keep their detailed names, elsewhere the building under your feet + floor
 const _up=new THREE.Vector3(0,1,0);
