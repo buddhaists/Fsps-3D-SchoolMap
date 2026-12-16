@@ -282,7 +282,16 @@ plane(7,110,asphalt,10,105,0.03);plane(7,110,asphalt,62,105,0.03);
 label('復興路',109,2,-70,'lbl area');label('建興南路 42 巷',40,2,43,'lbl area');label('建興南路',-95,2,92,'lbl area');label('建興南路 50 巷',-150,2,-20,'lbl area');label('興安街',10,2,80,'lbl area');label('復興路 376 巷',62,2,85,'lbl area');
 // campus surfaces
 holedPlane(-38.6,37.8,-18,19,.04,paving);// courtyard
-for(const [x,z,w,d] of[[-24,-11,12,5],[-6,-11,10,5],[14,-8.5,12,4],[8,9,12,6]])plane(w,d,M('#5c9a44',{map:grass}),x,z,0.05);
+for(const [x,z,w,d] of[[-22.2,-11,8.4,5],[-13.5,-11,5,5],[14,-8.5,12,4],[8,9,12,6]])plane(w,d,M('#5c9a44',{map:grass}),x,z,0.05);
+// interlocking pavers in front of the 北棟 steps (photos): grey / white bands in nested squares with red squares, a concrete curb along the lawn
+{const pv=canvasTex(256,256,(g,w,h)=>{g.fillStyle='#77767a';g.fillRect(0,0,w,h);
+  const band=(a,b)=>{g.fillStyle='#d9d6ce';g.fillRect(a,a,b-a,14);g.fillRect(a,b-14,b-a,14);g.fillRect(a,a,14,b-a);g.fillRect(b-14,a,14,b-a)};band(8,248);band(52,204);
+  g.fillStyle='#b77266';for(const [x,y] of[[92,92],[20,112],[212,112],[112,20],[112,212]])g.fillRect(x,y,x===92?72:24,x===92?72:24);
+  g.strokeStyle='rgba(40,40,40,.35)';g.lineWidth=1;for(let y=0;y<h;y+=8){g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke();for(let x=(y/8%2)*8;x<w;x+=16){g.beginPath();g.moveTo(x,y);g.lineTo(x,y+8);g.stroke()}}});
+ pv.wrapS=pv.wrapT=THREE.RepeatWrapping;
+ const pp=(x0,x1,z0,z1)=>{const t=pv.clone();t.needsUpdate=true;t.repeat.set((x1-x0)/4.2,(z1-z0)/4.2);plane(x1-x0,z1-z0,M('#ffffff',{map:t,roughness:.95}),(x0+x1)/2,(z0+z1)/2,.052)};
+ pp(-31.8,-26.9,-13.7,-8.5);pp(-11,1.5,-13.1,-8.5);
+ box(.18,.15,5.2,M('#a6a39c'),-26.8,.07,-11.1,false,true)}
 const brick=canvasTex(256,256,(g,w,h)=>{g.fillStyle='#b9b3a8';g.fillRect(0,0,w,h);for(let y=0;y<h;y+=16)for(let x=(y/16%2)*16;x<w;x+=32){g.fillStyle=`hsl(${30+Math.random()*10},${8+Math.random()*8}%,${64+Math.random()*10}%)`;g.fillRect(x+1,y+1,30,14)}g.fillStyle='#b4574a';for(let y=0;y<h;y+=128)g.fillRect(0,y+56,w,14);g.fillRect(120,0,16,h)});
 brick.wrapS=brick.wrapT=THREE.RepeatWrapping;brick.repeat.set(4,15);
 plane(16,60,M('#ffffff',{map:brick}),58.5,1,0.045);// east plaza in front of 東棟
@@ -370,8 +379,8 @@ const northFront=facade(69.5,13.4,P=>{
  P.rect(0,0,69.5,1.55,'#d6d0c4');P.rect(0,12.05,69.5,1.35,'#ece4d2');
  nFL.forEach(y=>P.hl(y,'#ddd3be',.12));
  let x=0;NB.forEach((bw,i)=>{const t=NT[i],cx=x+bw/2;
-  if(t==='st'){P.xpanel(x+.6,8.9,bw-1.2,3.0,'#d3dde3');P.xpanel(x+.6,5.3,bw-1.2,3.4,'#d3dde3');
-   P.dark(cx-2.4,1.55,4.8,3.1);P.stairs(cx-.7,1.55,1.5,3.1);P.louver(cx-2.2,1.55,1.3,2.7);P.rect(cx+1.05,1.55,1.1,2.6,'#3b3f44')}
+  if(t==='st'){[5.15,8.75].forEach(y=>{P.win(x+.4,y+.95,2.5,1.75,{c:4,r:2});P.win(x+3.6,y+.95,2.5,1.75,{c:4,r:2});P.rect(x+3.0,y,.5,2.4,'#e3ddd0')});// open stair-hall corridor behind the red panel
+   P.dark(x+.3,1.55,1.4,2.9);P.louver(x+1.8,1.55,1.6,2.9);P.dark(x+3.5,1.55,1.6,2.9);P.stairs(x+3.6,1.55,1.4,2.9);P.dark(x+5.2,1.55,1.0,2.6)}
   else nFL.forEach((y,f)=>{P.win(x+.55,y+.95,bw-2.15,1.85,{c:5,r:2});P.rect(x+bw-1.35,y,.95,2.25,'#cbbd9f');P.frame(x+bw-1.35,y,.95,2.25,'#f4f2ec',2);P.win(x+bw-1.25,y+2.35,.75,.5,{c:2,r:1,lit:false})});
   x+=bw})});
 const northBack=facade(69.5,13.4,P=>{
@@ -397,14 +406,15 @@ const yellowM=M('#f2c811',{roughness:.7});
  // columns at every grid line
  ax.forEach((x,i)=>{const xx=i===0?x+.3:i===ax.length-1?x-.3:x;reg(box(.6,12.1,2.75,TF(.4,7.5),xx,6.05,ZC+.125))});
  // corridor edge: low tiled curb + steel rail on each floor
- for(const y of nFL){box(L,.28,.14,TF(L/1.6,.2),cx,y+.14,NZ1-.12,false);box(L,.05,.05,steel,cx,y+1.0,NZ1-.12,false);box(L,.04,.04,steel,cx,y+.6,NZ1-.12,false);
-  for(let x=NMX+.75;x<XE;x+=1.5)box(.04,.72,.04,steel,x,y+.64,NZ1-.12,false)}
+ const wRail=M('#eeeeea',{metalness:.2,roughness:.4});// photos: white 2-bar pipe railings between the columns
+ for(const y of nFL){box(L,.28,.14,TF(L/1.6,.2),cx,y+.14,NZ1-.12,false);box(L,.06,.06,wRail,cx,y+1.0,NZ1-.12,false);box(L,.06,.06,wRail,cx,y+.65,NZ1-.12,false);
+  for(let x=NMX+.75;x<XE;x+=1.5)box(.04,.72,.04,wRail,x,y+.64,NZ1-.12,false)}
  // panel builder: flat plate (local x across the bay, y up) with optional round holes and a U-notch along the top edge
  const plate=(w,h,mat,x,y0,z,o={})=>{const s=new THREE.Shape(),hw=w/2,nw=o.notch?o.notch[0]/2:0,nd=o.notch?o.notch[1]:0;
   s.moveTo(-hw,0);s.lineTo(hw,0);s.lineTo(hw,h);if(o.notch){s.lineTo(nw,h);s.lineTo(nw,h-nd);s.lineTo(-nw,h-nd);s.lineTo(-nw,h)}s.lineTo(-hw,h);s.lineTo(-hw,0);
   for(const [hy,r] of(o.holes||[])){const p=new THREE.Path();p.absarc(0,hy,r,0,Math.PI*2,true);s.holes.push(p)}
-  const m=new THREE.Mesh(new THREE.ExtrudeGeometry(s,{depth:o.d||.3,bevelEnabled:false,curveSegments:40}),mat);m.position.set(x,y0,z-(o.d||.3)/2);m.castShadow=m.receiveShadow=true;scene.add(m);return reg(m)};
- const sill=(x,y,z,w)=>{box(w,.05,.06,steel,x,y,z+.22,false);box(w,.05,.06,steel,x,y+.18,z+.22,false);for(const dx of[-w/2+.1,0,w/2-.1])box(.04,.25,.04,steel,x+dx,y+.1,z+.22,false)};
+  const bv=o.bevel||0,m=new THREE.Mesh(new THREE.ExtrudeGeometry(s,{depth:(o.d||.3)-2*bv,bevelEnabled:bv>0,bevelThickness:bv,bevelSize:bv,bevelSegments:3,curveSegments:40}),mat);m.position.set(x,y0,z-(o.d||.3)/2+bv);m.castShadow=m.receiveShadow=true;scene.add(m);return reg(m)};
+ const sill=(x,y,z,w,mt=steel)=>{box(w,.05,.06,mt,x,y,z+.22,false);box(w,.05,.06,mt,x,y+.18,z+.22,false);for(const dx of[-w/2+.1,0,w/2-.1])box(.04,.25,.04,mt,x+dx,y+.1,z+.22,false)};
  const plants=(x,y,z,n=4,sp=1.6)=>{const lm=M('#4e8a35',{roughness:.9}),lm2=M('#6aa344',{roughness:.9});for(let k=0;k<n;k++){const b=new THREE.Mesh(new THREE.IcosahedronGeometry(.28+Math.random()*.18,0),k%2?lm:lm2);b.position.set(x-sp/2+sp*k/(n-1||1),y+.25+Math.random()*.25,z+(Math.random()-.5)*.3);b.castShadow=true;scene.add(b)}};
  const banTex=(kind)=>canvasTex(360,980,(g,w,h)=>{g.fillStyle='#fbfbf9';g.fillRect(0,0,w,h);
   const C=['#8f9bb3','#b9c4d6','#e7a6b4','#76c7c0','#c3b6dd','#f0c9a8','#5f7fa8','#d7dde6'];
@@ -418,16 +428,23 @@ const yellowM=M('#f2c811',{roughness:.7});
   if(kind===0){vt('適性樂學',w*.78,230,46);en('Learning',w*.66,215,26);vt('關懷有愛',w*.5,400,46);en('Caring',w*.38,385,26);vt('多元永續',w*.22,570,46);en('Diversity',w*.1,555,26)}
   else{vt('屏東市復興國民小學',w*.6,190,52);en('Welcome to FSPS',w*.4,190,34);g.font=`400 15px ${FONT}`;g.fillText('創立 1947',w*.8,720);g.fillText('更名 1968',w*.8,742)}
   g.strokeStyle='#d6d6d2';g.lineWidth=3;g.strokeRect(1.5,1.5,w-3,h-3)});
- const redM=M('#d4174a',{roughness:.6}),blueM=M('#1f5fc4',{roughness:.6});
+ const redM=M('#d4174a',{roughness:.6}),blueM=M('#1f5fc4',{roughness:.6}),gBar=M('#6b6f73',{metalness:.5,roughness:.4});
+ // painted reveals inside the round holes of the white fin panels: green on the first (grids 4–5), red on the second (7–8), as in the photos
+ const ringC={1:'#2f9a4a',4:'#d8282f'};
  NB.forEach((bw,i)=>{const t=NT[i],x0=ax[i],xc=x0+bw/2,wi=bw-.6;
-  if(t==='y')nFL.forEach(y=>{const w=bw*.68;plate(w,.95,yellowM,xc,y-.22,NZ1+.18,{d:.55,notch:[w*.38,.3]});for(const dx of[-w*.17,0,w*.17])box(.05,.05,.6,M('#6b6f73',{metalness:.5}),xc+dx,y+.76,NZ1+.1,false)});
-  if(t==='r'){plate(wi-.1,10.8,white,xc,1.25,NZ1+.05,{holes:nFL.map(y=>[y+1.95-1.25,.85])});nFL.forEach(y=>sill(xc,y+1.15,NZ1+.05,1.7))}
+  if(t==='y')nFL.forEach(y=>{const w=bw*.68,nw=w*.38;plate(w,.95,yellowM,xc,y-.22,NZ1+.18,{d:.55,notch:[nw,.3],bevel:.06});
+   for(const k of[0,1,2]){const yy=y+.5+k*.12;box(nw+.3,.045,.045,gBar,xc,yy,NZ1+.5,false);for(const sx of[-1,1])box(.045,.045,.35,gBar,xc+sx*(nw/2+.15),yy,NZ1+.33,false)}});
+  if(t==='r'){plate(wi-.1,10.8,white,xc,1.25,NZ1+.05,{holes:nFL.map(y=>[y+1.95-1.25,.85])});nFL.forEach(y=>sill(xc,y+1.15,NZ1+.05,1.7));
+   if(ringC[i])nFL.forEach(y=>{const r=new THREE.Mesh(new THREE.CylinderGeometry(.845,.845,.29,40,1,true),M(ringC[i],{roughness:.7,side:THREE.BackSide}));r.rotation.x=Math.PI/2;r.position.set(xc,y+1.95,NZ1+.05);scene.add(r)})}
   if(t==='w'){plate(wi-.1,10.8,white,xc,1.25,NZ1+.05);box(wi-.12,.9,.32,M('#c9ced2'),xc,1.7,NZ1+.05,false)}
-  if(t==='b'){const w=bw*.74;plate(w,5.0,blueM,xc,4.75,NZ1+.32,{holes:[[2.45,.85]],notch:[w*.38,.22]});sill(xc,4.75+1.65,NZ1+.32,1.6);plants(xc,4.75+4.8,NZ1+.32,4,1.8)}
+  if(t==='b'){const w=bw*.74;plate(w,5.0,blueM,xc,4.75,NZ1+.32,{holes:[[2.45,.85]],notch:[w*.38,.22]});sill(xc,4.75+1.65,NZ1+.32,1.6,blueM);sill(xc,4.75+4.85,NZ1+.32,1.5,blueM);plants(xc,4.75+4.8,NZ1+.32,4,1.8);
+   // solar lamp on a bracket at the lower right corner + floodlight under the panel (photo)
+   box(.5,.03,.35,M('#1d3557',{metalness:.4,roughness:.3}),xc+.75,4.75+1.3,NZ1+.75,false).rotation.x=-.5;box(.04,.6,.04,gBar,xc+.75,4.75+.9,NZ1+.62,false);box(.22,.12,.12,M('#2b2f33'),xc+.75,4.75+.55,NZ1+.65,false);
+   box(.35,.12,.25,M('#ddd'),xc,4.6,NZ1+.25,false)}
   if(t.startsWith('ban')){plate(wi-.1,10.8,white,xc,1.25,NZ1+.05);
    const bm=new THREE.Mesh(new THREE.PlaneGeometry(wi-.5,9.7),new THREE.MeshStandardMaterial({map:banTex(t==='ban1'?0:1),roughness:.85}));bm.position.set(xc,2.25+4.85,NZ1+.22);scene.add(bm)}
   if(t==='st'){const w=4.3,y0=4.75,h=5.25,hy=2.25,r=1.15;plate(w,h,redM,xc,y0,NZ1+.35,{holes:[[hy,r]],notch:[1.5,.2]});
-   sill(xc,y0+hy-r+.25,NZ1+.35,2.0);plants(xc,y0+hy-r+.05,NZ1+.1,5,1.6);plants(xc,y0+h-.2,NZ1+.35,4,2.4);
+   sill(xc,y0+hy-r+.25,NZ1+.35,2.0,redM);sill(xc,y0+h-.05,NZ1+.35,1.6,redM);plants(xc,y0+hy-r+.05,NZ1+.1,5,1.6);plants(xc,y0+h-.2,NZ1+.35,4,2.4);
    const tt=canvasTex(512,128,(g,w2,h2)=>{g.font=`900 96px ${FONT}`;g.textAlign='center';g.textBaseline='middle';g.lineWidth=8;g.strokeStyle='rgba(70,10,20,.55)';g.strokeText('愛 悅 樓',w2/2,h2/2+4);g.fillStyle='#fff';g.fillText('愛 悅 樓',w2/2,h2/2+4)});
    const tm=new THREE.Mesh(new THREE.PlaneGeometry(3.4,.85),new THREE.MeshBasicMaterial({map:tt,transparent:true}));tm.position.set(xc,y0+h-.85,NZ1+.51);scene.add(tm);
    const lamp=box(.35,.12,.25,M('#ddd'),xc-.2,y0-.2,NZ1+.2,false)}
@@ -517,7 +534,8 @@ const yellowM=M('#f2c811',{roughness:.7});
  // steps helper: from ground up to +1.55 running toward -z (into the building), cheek walls + steel rails
  const steps=(x0,x1,zFront,run,n,wallM)=>{const w=x1-x0,xc=(x0+x1)/2,stM=M('#bdb8ae'),tr=run/n,landD=zFront-run-NZ1;
   reg(box(w,1.55,landD,stM,xc,.775,NZ1+landD/2));
-  for(let k=0;k<n;k++){const h=1.55*(k+1)/(n+1),d=run-k*tr;box(w,h,d,stM,xc,h/2,zFront-d/2,false,true);box(w-.02,.02,.04,M('#8d877b'),xc,h+.01,zFront-d+.02,false)}
+  for(let k=0;k<n;k++){const h=1.55*(k+1)/(n+1),d=run-k*tr,zb=zFront-run;// each step runs from the landing out to its nosing: rises from south (grade) to north (landing)
+   box(w,h,d,stM,xc,h/2,zb+d/2,false,true);box(w-.02,.02,.04,M('#8d877b'),xc,h+.01,zb+d-.02,false)}
   const sh=new THREE.Shape();sh.moveTo(0,0);sh.lineTo(zFront-NZ1,0);sh.lineTo(zFront-NZ1,.45);sh.lineTo(landD,1.55+.45);sh.lineTo(0,1.55+.45);sh.lineTo(0,0);
   for(const xs of[x0-.22,x1]){const m=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:.22,bevelEnabled:false}),wallM);m.rotation.y=-Math.PI/2;m.position.set(xs+.22,0,NZ1);m.castShadow=m.receiveShadow=true;scene.add(m);reg(m);
    const xr=xs+.11,a=new THREE.Vector3(xr,.45+.9,zFront-.1),b=new THREE.Vector3(xr,1.55+.45+.9,NZ1+landD),L2=a.distanceTo(b);
@@ -737,7 +755,7 @@ var NWALK=[];
 }
 regB('north',{name:'北棟・愛悅樓',lx:-5,ly:17,lz:-24.5,face:'s',cx:-5,cz:-24.5,h:13.4,
  view:{p:[-5,20,12],g:[-5,7,-24]},
- info:'依北棟正向、背向、側向立面圖與 1～3F 平面圖建模：地上 3 層（1F 地坪 +155、每層 360 cm），軸線 1–19 全長約 89.8 公尺、深約 13 公尺、高約 13.4 公尺。正面朝中庭，依正向立面圖（加布幕）與實景照片立體建模：2.5 m 開放式前走廊退縮在白色馬賽克磁磚柱列後方，每個花台開間三層都有黃色凹字形花台；4–5、7–8、15–16 軸為三個圓孔的白色鰭牆，5–6 軸為藍色圓孔牆板，6–7 軸為素面白牆；9–10、13–14 軸掛「適性樂學・關懷有愛・多元永續」與「屏東市復興國民小學 Welcome to FSPS」直式布幕；11–12 軸中央大階梯上方為紅色「愛悅樓」圓孔牆板（圓孔內種植栽）。一樓高於地面 155 cm。中央大階梯以西只有貼近地面的銀色弧形採光雨遮，外緣為水泥矮牆與灰色三橫桿欄杆，並有西側小階梯與地下室天窗小屋頂；中央大階梯以東為下沉的地下室前庭（地坪約 GL−1.6 m，灰綠色小磁磚牆與白色百葉門），一樓花台下方懸挑圓弧捲邊的銀色遮雨棚並以不鏽鋼柱支撐，雨棚外側為由前庭地坪升至地面的水泥斜坡，坡頂為白色磁磚矮牆與不鏽鋼欄杆；前庭兩端各有一座南北向直跑樓梯，由南側地面的磁磚平台往北下到地下室（西端緊鄰中央大階梯，東端靠手印磁磚牆），兩側為灰磚側牆與不鏽鋼扶手，每座樓梯上方各有一座雨棚：頂面銀色、底面白色透明板與鋼架，南端平台上方為圓弧收頭，向北斜降接到長雨棚外緣；西端為廁所大樓：淺灰色分割牆板，西面西南角漆紅、藍、黃蒙德里安色塊，南面為高窗帶，西側立面為帶 V 形缺口的圓拱山牆、紅褐色拱頂並立有氣象桿，後走廊由中間門洞向西下階梯；西面為白色牆板與細黑分割線，門洞左右二、三樓各有白框菱形格柵窗，散布小圓孔，西北角種有苦楝。廁所大樓南側、緊貼北棟西端（前走廊端）的是白色小口磁磚電梯塔：頂端小窗、鏽色電梯門朝西，北側為開放式樓梯間；電梯塔東側（2–3 軸）為電梯前的開放走廊，與前走廊柱列齊平：白色小口磁磚外牆，南面每層一個大方形開口與一道窄縫，旁有白色落水管，西面每層亦開方口，內有磁磚樓板與日光燈；高出屋頂的電梯塔南面掛有廣播喇叭與監視器；一樓前方為綠色透明雨棚，四角鋼柱支撐，連到西棟北側增建；電梯門前到西棟北側廚房增建之間覆蓋圓弧捲邊的銀色雨遮，前緣與廚房西北角柱對齊，設不鏽鋼柱與欄杆，雨遮下放置課桌椅，後方小院有鐵櫃。電梯塔與廚房前方至跑道邊為柏油鋪面與排水溝蓋。東端連接廊通往東棟。',
+ info:'依北棟正向、背向、側向立面圖與 1～3F 平面圖建模：地上 3 層（1F 地坪 +155、每層 360 cm），軸線 1–19 全長約 89.8 公尺、深約 13 公尺、高約 13.4 公尺。正面朝中庭，依正向立面圖（加布幕）與實景照片立體建模：2.5 m 開放式前走廊退縮在白色馬賽克磁磚柱列後方，每個花台開間三層都有黃色凹字形花台（凹口裝三道灰色橫向護欄），走廊欄杆為白色雙橫管；4–5、7–8、15–16 軸為三個圓孔的白色鰭牆（4–5 軸圓孔內緣漆綠、7–8 軸漆紅），5–6 軸為藍色圓孔牆板，6–7 軸為素面白牆；9–10、13–14 軸掛「適性樂學・關懷有愛・多元永續」與「屏東市復興國民小學 Welcome to FSPS」直式布幕；11–12 軸中央大階梯上方為紅色「愛悅樓」圓孔牆板（圓孔內種植栽）。一樓高於地面 155 cm。中央大階梯以西只有貼近地面的銀色弧形採光雨遮，外緣為水泥矮牆與灰色三橫桿欄杆，並有西側小階梯與地下室天窗小屋頂；中央大階梯以東為下沉的地下室前庭（地坪約 GL−1.6 m，灰綠色小磁磚牆與白色百葉門），一樓花台下方懸挑圓弧捲邊的銀色遮雨棚並以不鏽鋼柱支撐，雨棚外側為由前庭地坪升至地面的水泥斜坡，坡頂為白色磁磚矮牆與不鏽鋼欄杆；前庭兩端各有一座南北向直跑樓梯，由南側地面的磁磚平台往北下到地下室（西端緊鄰中央大階梯，東端靠手印磁磚牆），兩側為灰磚側牆與不鏽鋼扶手，每座樓梯上方各有一座雨棚：頂面銀色、底面白色透明板與鋼架，南端平台上方為圓弧收頭，向北斜降接到長雨棚外緣；西端為廁所大樓：淺灰色分割牆板，西面西南角漆紅、藍、黃蒙德里安色塊，南面為高窗帶，西側立面為帶 V 形缺口的圓拱山牆、紅褐色拱頂並立有氣象桿，後走廊由中間門洞向西下階梯；西面為白色牆板與細黑分割線，門洞左右二、三樓各有白框菱形格柵窗，散布小圓孔，西北角種有苦楝。廁所大樓南側、緊貼北棟西端（前走廊端）的是白色小口磁磚電梯塔：頂端小窗、鏽色電梯門朝西，北側為開放式樓梯間；電梯塔東側（2–3 軸）為電梯前的開放走廊，與前走廊柱列齊平：白色小口磁磚外牆，南面每層一個大方形開口與一道窄縫，旁有白色落水管，西面每層亦開方口，內有磁磚樓板與日光燈；高出屋頂的電梯塔南面掛有廣播喇叭與監視器；一樓前方為綠色透明雨棚，四角鋼柱支撐，連到西棟北側增建；電梯門前到西棟北側廚房增建之間覆蓋圓弧捲邊的銀色雨遮，前緣與廚房西北角柱對齊，設不鏽鋼柱與欄杆，雨遮下放置課桌椅，後方小院有鐵櫃。電梯塔與廚房前方至跑道邊為柏油鋪面與排水溝蓋。東端連接廊通往東棟。',
  rooms:[]});
 const nSlots=[NMX+4.5,NMX+13.5,NMX+22.5,NMX+31.5,NMX+42.5+.25,NMX+51.5+.5,NMX+60.5+.5];
 const nRooms=[['103 (57)','102 (56)','101 (55)','204 (53)','203 (52)','202 (51)','201 (50)'],['英語一 (65)','英語二 (63)','社會二 (62)','404 (61)','403 (60)','402 (59)','401 (58)'],['美術 (64)','輔導 (71)','社會一 (70)','504 (69)','503 (68)','502 (67)','501 (66)']];
