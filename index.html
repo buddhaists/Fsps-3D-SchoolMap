@@ -404,11 +404,15 @@ const yellowM=M('#f2c811',{roughness:.7});
  for(const y of[5.15,8.75]){reg(box(L,.45,2.75,TF(L/1.6,.45),cx,y-.2,ZC+.125));box(L-.2,.02,2.4,soff,cx,y-.43,ZC,false,true)}
  reg(box(L,1.35,2.75,TF(L/1.6,1.35),cx,12.725,ZC+.125));box(L-.2,.02,2.4,soff,cx,12.04,ZC,false,true);
  // columns at every grid line
- ax.forEach((x,i)=>{const xx=i===0?x+.3:i===ax.length-1?x-.3:x;reg(box(.6,12.1,2.75,TF(.4,7.5),xx,6.05,ZC+.125))});
+ // tiled piers at the outer edge of the corridor (1 m deep), the 2.5 m corridor runs on behind them
+ ax.forEach((x,i)=>{const xx=i===0?x+.3:i===ax.length-1?x-.3:x;reg(box(.6,12.1,1.0,TF(.4,7.5),xx,6.05,NZ1-.25))});
  // corridor edge: low tiled curb + steel rail on each floor
  const wRail=M('#eeeeea',{metalness:.2,roughness:.4});// photos: white 2-bar pipe railings between the columns
- for(const y of nFL){box(L,.28,.14,TF(L/1.6,.2),cx,y+.14,NZ1-.12,false);box(L,.06,.06,wRail,cx,y+1.0,NZ1-.12,false);box(L,.06,.06,wRail,cx,y+.65,NZ1-.12,false);
-  for(let x=NMX+.75;x<XE;x+=1.5)box(.04,.72,.04,wRail,x,y+.64,NZ1-.12,false)}
+ // 1F: open where the central entrance stair (grid 11–12) and the west steps (grid 5–6) arrive
+ const gaps1F=[[ax[8]+.5,ax[9]-.5],[ax[3]-2.35,ax[3]-.35]].sort((a,b)=>a[0]-b[0]);
+ for(const y of nFL){const segs=[];let s0=NMX;if(y<2)for(const [g0,g1] of gaps1F){segs.push([s0,g0]);s0=g1}segs.push([s0,XE]);
+  for(const [a,b] of segs){const l=b-a,m=(a+b)/2;box(l,.28,.14,TF(l/1.6,.2),m,y+.14,NZ1-.12,false);box(l,.06,.06,wRail,m,y+1.0,NZ1-.12,false);box(l,.06,.06,wRail,m,y+.65,NZ1-.12,false);
+   for(let x=a+.05;x<b;x+=1.5)box(.04,.72,.04,wRail,x,y+.64,NZ1-.12,false);box(.04,.72,.04,wRail,b-.05,y+.64,NZ1-.12,false)}}
  // panel builder: flat plate (local x across the bay, y up) with optional round holes and a U-notch along the top edge
  const plate=(w,h,mat,x,y0,z,o={})=>{const s=new THREE.Shape(),hw=w/2,nw=o.notch?o.notch[0]/2:0,nd=o.notch?o.notch[1]:0;
   s.moveTo(-hw,0);s.lineTo(hw,0);s.lineTo(hw,h);if(o.notch){s.lineTo(nw,h);s.lineTo(nw,h-nd);s.lineTo(-nw,h-nd);s.lineTo(-nw,h)}s.lineTo(-hw,h);s.lineTo(-hw,0);
@@ -746,7 +750,7 @@ var NWALK=[];
  // light-well end beyond the ramp foot: low concrete curb + blue rail, wrapping round to the building at the NE corner pier
  {const xa=rx0,xb=XE-.3,zc=ZB-CD-CW2-.1;box(xb-xa,.45,.2,conc,(xa+xb)/2,.22,zc,true,true);pipe(blu,xa,.45,zc,xb,.45,zc,[.45,.9]);pipe(blu,xb,.45,zc,xb,.45,ZB-CD,[.45,.9])}
  // 北棟 east end wall (cream stucco) with the SDGs poster board, red cabinet and a door, facing the East building
- const ew=XE+.01;box(.06,12.9,12.6,M('#efe6c8',{roughness:.95}),ew+.03,6.45,(NZ0+NZ1)/2,false);
+ const ew=XE+.01;box(.06,12.9,NZW-NZ0,M('#efe6c8',{roughness:.95}),ew+.03,6.45,(NZ0+NZW)/2,false);// classroom block only: the front corridor runs on into the connector to 東棟
  const sd=canvasTex(384,192,(g,w,h)=>{g.fillStyle='#ffffff';g.fillRect(0,0,w,h);const C=['#e5243b','#dda63a','#4c9f38','#c5192d','#ff3a21','#26bde2','#fcc30b','#a21942','#fd6925','#dd1367','#fd9d24','#bf8b2e','#3f7e44','#0a97d9','#56c02b','#00689d','#19486a','#f2f2f2'];
    for(let i=0;i<18;i++){const c=i%6,r=Math.floor(i/6);g.fillStyle=C[i];g.fillRect(8+c*62,8+r*60,58,56);g.fillStyle='#fff';g.font='bold 22px sans-serif';g.fillText(i<17?String(i+1):'SDGs',14+c*62,36+r*60)}});
  const sb=new THREE.Mesh(new THREE.PlaneGeometry(2.8,1.4),new THREE.MeshStandardMaterial({map:sd,roughness:.7}));sb.rotation.y=Math.PI/2;sb.position.set(ew+.08,1.9,-25.6);scene.add(sb);
@@ -1264,7 +1268,11 @@ eTile.wrapS=eTile.wrapT=THREE.RepeatWrapping;eTile.repeat.set(EL/2,1);
  function gallery(CM0,CM1,roof){const cz0=EZS-CM1,cz1=EZS-CM0,cz=(cz0+cz1)/2,CW=cz1-cz0;
   for(const [y0,y1] of[[4.2,4.5],[7.8,8.1]]){const s=box(CL,y1-y0,CW,slabM,cx,(y0+y1)/2,cz);walkFloors.push(s);occluders.push(s);s.userData.building='east';pickables.push(s);
     for(const zz of[cz0+.1,cz1-.1]){const p=box(CL,1.0,.2,wtm,cx,y1+.5,zz);occluders.push(p);box(CL,.05,.06,rail,cx,y1+1.25,zz);for(let x=CX0+.5;x<CX1;x+=1.2)box(.04,.25,.04,rail,x,y1+1.12,zz)}
-    box(CL,.02,CW-.1,ceil,cx,y0-.02,cz,false,true)}
+    box(CL,.02,CW-.1,ceil,cx,y0-.02,cz,false,true);
+    // short ramp at the 北棟 end: the 北棟 front-corridor slabs sit 0.675 m higher (5.175 / 8.775) than these floors; invisible guards
+    // above the parapets along it so walk mode can't step over them
+    {const RL=2.6,dh=.675,a=Math.atan2(dh,RL),r=box(Math.hypot(RL,dh),.2,CW-.4,slabM,CX0+RL/2,y1+dh/2-.1/Math.cos(a),cz);r.rotation.z=-a;walkFloors.push(r);
+     for(const zz of[cz0+.1,cz1-.1]){const g=new THREE.Mesh(new THREE.BoxGeometry(RL,1.0,.2),new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));g.position.set(CX0+RL/2,y1+1.5,zz);scene.add(g)}}}
   const rf=box(CL,.3,CW+.4,slabM,cx,11.75,cz);occluders.push(rf);box(CL,.02,CW-.1,ceil,cx,11.58,cz,false,true);
   if(roof)for(const zz of[cz0-.1,cz1+.1])box(CL,1.0,.15,wtm,cx,12.4,zz);
   const nc=Math.max(1,Math.round(CL/3.3));for(let i=0;i<=nc;i++){const x=CX0+.3+i*(CL-.6)/nc;for(const zz of[cz0+.25,cz1-.25]){const c=box(.5,11.6,.5,colM,x,5.8,zz);occluders.push(c)}}
@@ -1277,9 +1285,13 @@ eTile.wrapS=eTile.wrapT=THREE.RepeatWrapping;eTile.repeat.set(EL/2,1);
  for(let x=CX0+.6;x<CX1-2.2;x+=1.4)box(.05,1.0,.05,blk,x,.8,gF.cz1-.05);box(CL-2.6,.05,.05,blk,cx-1.3,1.3,gF.cz1-.05);
  // open court between the galleries: paved
  // 北棟 east gable wall left behind by the old solid connector
- box(.3,13.4,13,M('#e3ded2'),CX0-.15,6.7,(NZ0+NZ1)/2);
- // doors from each gallery level into 北棟 (dark double door + white frame)
- const dm=M('#5a4636'),dfm=M('#f4f2ec');for(const g of[gF])for(const y of[.3,4.5,8.1]){const z=(g.cz0+g.cz1)/2;box(.06,2.35,1.9,dfm,CX0+.03,y+1.17,z,false);box(.08,2.2,1.7,dm,CX0+.04,y+1.1,z,false);box(.1,2.2,.04,dfm,CX0+.05,y+1.1,z,false)}
+ // with an open doorway on each 北棟 floor (1F +1.55 over the corridor-end stair landing, 2F +5.175, 3F +8.775) where the front corridor
+ // runs on into the gallery; white door frames, no leaves, so walk mode can pass between the buildings
+ {const gm=M('#e3ded2'),dfm=M('#f4f2ec'),gz0=NZ0-.5,gz1=NZ1-.5,dz=(gF.cz0+gF.cz1)/2,d0=dz-.85,d1=dz+.85,gx=CX0-.15;
+  const gw=(z0,z1,y0,y1)=>{const b=box(.3,y1-y0,z1-z0,gm,gx,(y0+y1)/2,(z0+z1)/2);occluders.push(b);return b};
+  gw(gz0,d0,0,13.4);gw(d1,gz1,0,13.4);
+  const DY=[1.55,5.175,8.775],DH=2.3;let y=0;for(const fy of DY){gw(d0,d1,y,fy);y=fy+DH}gw(d0,d1,y,13.4);
+  for(const fy of DY){box(.34,.08,1.86,dfm,gx,fy+DH+.04,dz,false);for(const zz of[d0-.04,d1+.04])box(.34,DH,.08,dfm,gx,fy+DH/2,zz,false)}}
 }
 regB('east',{name:'東棟（行政大樓）',lx:44,ly:19,lz:-8,cx:44,cz:0,h:13.1,view:{p:[100,20,1],g:[46,7,1]},
  info:'依施工圖（1F～頂樓平面、東西向立面）與實景照片修正：3 層，長 60.37 公尺、深 12.65 公尺（前走廊 3 m＋教室 7.5 m＋後走廊 2 m），樓高 4.2／3.6／3.6 m，女兒牆 2.5 m。東側開放式前走廊的欄杆與樑帶滿版彩繪（程式向量繪製：鱷魚、長頸鹿、恐龍與彩虹光芒），C1 增柱位於第 2、5、12、15、17 軸；第 8～9 軸為入口塔（C2 柱突出 1.3 m、高出屋頂），一樓為 8.92 m 寬的中走廊（穿堂）。西側為 2 m 後走廊（二丁掛欄杆、花台），後方設行動不便坡道與磨石子台階；兩端各有樓梯間（可在步行模式走上 2F、3F），屋頂有樓梯出口（R01/R02）與太陽光電。北端加蓋三層鐵皮屋（灰色浪板、紅粉橫帶、藍框帶狀窗、紅瓦雨遮、鐵網門），並以北棟前走廊延伸的 1F～3F 白磁磚長走廊（紅線女兒牆＋不鏽鋼扶手）與北棟銜接（北棟後走廊不相連），步行模式可走過去。',rooms:[]});
@@ -1322,7 +1334,7 @@ block({x0:SX0,x1:SXW,z0:SZ1-.2,z1:SZ1,h:13.35,s:facade(4,13.35,P=>{P.rect(0,0,4,
   tw(SX0,SX0+.2,0,13.35,z0,z1);cbS(SX0,SXW,13.0,13.35,z0,z1,M('#c9c6bf'));cbS(SX0,SXW,0,1.45,z0,z1,M('#d6d2c9',{roughness:.9}));
   cbS(SX0,SXW,1.2,1.45,z0-.3,z0,stM);
   const flight=(xa,xb,ya,za,zb)=>{const n=11,dz=(zb-za)/n;for(let k=0;k<n;k++){const t=ya+1.8*(k+1)/n;cbS(xa,xb,t-.17,t,Math.min(za+dz*k,za+dz*(k+1)),Math.max(za+dz*k,za+dz*(k+1)),stM,false)}
-   const L=Math.hypot(zb-za,1.8),m=box(xb-xa,.18,L,sof,(xa+xb)/2,ya+.9-.28,(za+zb)/2,false,false);m.rotation.x=Math.atan2(1.8,zb-za)*(zb>za?-1:1);
+   const L=Math.hypot(zb-za,1.8),m=box(xb-xa,.18,L,sof,(xa+xb)/2,ya+.9-.28,(za+zb)/2,false,false);m.rotation.x=Math.atan2(1.8,Math.abs(zb-za))*(zb>za?-1:1);
    box(.05,.05,L,rail,xa<xm?xb-.05:xa+.05,ya+1.8,(za+zb)/2,false,false).rotation.x=m.rotation.x};
   for(const y of[1.45,5.05]){flight(xm+.05,SXW-.05,y,zN,zS);cbS(SX0+.2,SXW,y+1.6,y+1.8,zS,z1,stM);flight(SX0+.2,xm-.05,y+1.8,zS,zN);cbS(SX0+.2,SXW,y+3.4,y+3.6,z0,zN,stM)}
   cbS(xm-.05,xm+.05,1.45,8.65,zN,zS,M('#e9e7e1'),false)}
@@ -1786,7 +1798,9 @@ const KWX=-49.2;
    bar([xa,ya+.9,z0+.05],[xb,yb+.9,z0+.05],.03);bar([xa,ya+.9,z1-.05],[xb,yb+.9,z1-.05],.03)};
   for(let f=0;f<2;f++){const y=kFL[f],ym=y+1.8,yt=y+3.6;
    fx(XW,y,XE,ym,ZK0,ZK1);cb(XE,XL1,ym-.25,ym,ZF0,ZK1,stM,true);fx(XE,ym,XW,yt,ZF0,ZF1);
-   cb(XL0,XW,yt-.4,yt,ZF0,ZK1,conc,true);cb(XL0,XL1,yt-.4,yt,ZK1,KZN,conc,true)}}
+   cb(XL0,XW,yt-.4,yt,ZF0,ZK1,conc,true);cb(XL0,XL1,yt-.4,yt,ZK1,KZN,conc,true);
+   // the mid landing's open east side between the parapet bands: invisible guard so walk mode can't step off into the air
+   const g=new THREE.Mesh(new THREE.BoxGeometry(.1,1.1,ZK1-ZF0),new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));g.position.set(TX1-.1,ym+.55,(ZF0+ZK1)/2);scene.add(g)}}
  // entrance steps in front of the tower: white-tile cheek walls, white railings
  {const sx0=-37.7,sx1=-34.85,z0=15.0,z1=17.7,n=7,tr=(z1-z0)/n,stM=M('#d8d4cb');
   for(let k=0;k<n;k++){const h=1.2*(k+1)/(n+1),d=z1-(z0+k*tr);box(sx1-sx0,h,d,stM,(sx0+sx1)/2,h/2,z1-d/2,false,true);box(sx1-sx0,.02,.04,M('#8d877b'),(sx0+sx1)/2,h+.01,z1-d+.02,false)}
@@ -1884,7 +1898,7 @@ box(.18,.4,.18,trunkM,-25,.2,16.4,false)}
     g.fillStyle='#2b2b2b';g.fillRect(96,20,80,70);g.fillStyle='#bdb9b1';for(let k=0;k<14;k++){const y=h-12-k*13,x0=66+k*.8;g.fillRect(x0,y,w-32-x0+16,6)}
     g.fillStyle='#e6e3dc';g.fillRect(20,140,50,116);g.fillStyle='#b9d34a';for(let k=0;k<5;k++)g.fillRect(24+(k%2)*20,150+k*20,18,18);
     g.strokeStyle='#8e9499';g.lineWidth=3;g.beginPath();g.moveTo(70,h-10);g.lineTo(120,90);g.moveTo(w-24,h-10);g.lineTo(w-24,90);g.stroke()});
-   const pm=new THREE.Mesh(new THREE.PlaneGeometry(XS1-XS0-.9,4.55-yl),new THREE.MeshStandardMaterial({map:t,roughness:.9}));pm.rotation.y=Math.PI;pm.position.set((XS0+XS1)/2,(yl+4.55)/2,ZF-.02);scene.add(pm)}
+   const pm=new THREE.Mesh(new THREE.PlaneGeometry(XS1-XS0-.9,4.55-yl),new THREE.MeshStandardMaterial({map:t,roughness:.9}));pm.rotation.y=Math.PI;pm.position.set((XS0+XS1)/2,(yl+4.55)/2,ZF-.02);pm.userData.noCol=true;scene.add(pm)}// painted view of the stair hall: walk through it
   // landing + steps
   const stM=M('#bdbab3',{roughness:.95});regS(cb(sx0,sx1,0,yl,zl,ZF-.02,stM));
   for(let k=0;k<8;k++){const h=yl*(k+1)/9,z0=zb+k*(zl-zb)/8;const m=box(sx1-sx0,h,zl-z0,stM,(sx0+sx1)/2,h/2,(z0+zl)/2,false,true);box(sx1-sx0,.02,.03,M('#8d8a83'),(sx0+sx1)/2,h+.01,z0+.015,false,false)}
@@ -2290,18 +2304,49 @@ function drawRadar(){rg.fillStyle='#0d2418';rg.fillRect(0,0,rc.width,rc.height);
  const cp=toR(camera.position.x,camera.position.z),tp=toR(controls.target.x,controls.target.z);const ang=Math.atan2(tp[1]-cp[1],tp[0]-cp[0]);
  rg.fillStyle='rgba(242,183,5,.25)';rg.beginPath();rg.moveTo(tp[0],tp[1]);rg.arc(tp[0],tp[1],60,ang-.45,ang+.45);rg.fill();rg.fillStyle='#ff3b30';rg.beginPath();rg.arc(tp[0],tp[1],6,0,7);rg.fill()}
 
-/* ---------- first-person walk mode (東棟室內) ---------- */
+/* ---------- first-person walk mode: keyboard / joystick walking on every floor, stair and ramp of the campus ---------- */
 let walking=false;const W={pos:new THREE.Vector3(),yaw:0,pitch:0,vy:0,keys:{},joy:[0,0],look:null};
 const wRay=new THREE.Raycaster(),wDown=new THREE.Vector3(0,-1,0),_wo=new THREE.Vector3(),_wd=new THREE.Vector3();
 const camLight=new THREE.PointLight('#fff2dc',0,18,1.5);scene.add(camLight);
-const walkCols=occluders;
-function wFloor(p){_wo.set(p.x,p.y+.9,p.z);wRay.set(_wo,wDown);wRay.far=40;const h=wRay.intersectObjects(walkFloors,false)[0];return h?Math.max(h.point.y,0):0}
-function wBlocked(p,dx,dz){const L=Math.hypot(dx,dz);if(L<1e-6)return false;_wd.set(dx/L,0,dz/L);for(const hy of[.45,1.25]){_wo.set(p.x,p.y+hy,p.z);wRay.set(_wo,_wd);wRay.far=L+.3;if(wRay.intersectObjects(walkCols,false).length)return true}return false}
+// ---- collision world for walk mode: every static mesh in the scene (all floors, slabs, stair steps, ramps, walls, railings, invisible
+//      blockers) is mirrored by a double-sided proxy sharing its geometry, bucketed in a 4 m grid so each frame only tests nearby objects.
+//      Floors = upward-facing surfaces under the feet (step-up limit WSTEP); walls = steep faces hit by a fan of horizontal rays at knee/chest height.
+const WSTEP=.6,WRAD=.28,COL={cells:new Map(),big:[],ready:false,S:4,stamp:0};
+const colMat=new THREE.MeshBasicMaterial({side:THREE.DoubleSide}),_cn=new THREE.Vector3(),_cm=new THREE.Matrix4(),_cb=new THREE.Box3(),_tb=new THREE.Box3();
+function buildCollision(){if(COL.ready)return;COL.ready=true;
+ const dyn=new Set(),mark=o=>{if(o)o.traverse(m=>dyn.add(m))};// moving things never collide
+ people.forEach(p=>mark(p.g));cars.forEach(c=>mark(c.g));birds.forEach(b=>mark(b.g));gateDoors.forEach(d=>mark(d.m));flags.forEach(f=>mark(f.m));[ball,vball,anemo,sHand,mHand,hHand,camLight].forEach(mark);
+ scene.updateMatrixWorld(true);
+ scene.traverse(o=>{if(!o.isMesh||o.userData.noCol||dyn.has(o)||!o.geometry||!o.geometry.attributes.position)return;for(let a=o;a;a=a.parent)if(!a.visible)return;
+  const g=o.geometry;if(!g.boundingBox)g.computeBoundingBox();if(!g.boundingSphere)g.computeBoundingSphere();
+  let px;if(o.isInstancedMesh){px=new THREE.InstancedMesh(g,colMat,o.count);px.instanceMatrix=o.instanceMatrix;_cb.makeEmpty();
+    for(let i=0;i<o.count;i++){o.getMatrixAt(i,_cm);_tb.copy(g.boundingBox).applyMatrix4(_cm.premultiply(o.matrixWorld));_cb.union(_tb)}}
+  else{px=new THREE.Mesh(g,colMat);_cb.copy(g.boundingBox).applyMatrix4(o.matrixWorld)}
+  px.matrixAutoUpdate=false;px.matrixWorld.copy(o.matrixWorld);if(o.isInstancedMesh)px.computeBoundingSphere();const wbb=_cb.clone();
+  const bb=g.boundingBox,thin=Math.min(bb.max.x-bb.min.x,bb.max.y-bb.min.y,bb.max.z-bb.min.z)<.01;px.userData={thin,inst:o.isInstancedMesh,bb:wbb};
+  const sx=_cb.max.x-_cb.min.x,sz=_cb.max.z-_cb.min.z;if(sx>150||sz>150||_cb.isEmpty())return;// the endless lawn / sky-sized planes: ground y=0 is the fallback
+  if(sx>40||sz>40){COL.big.push(px);return}
+  const S=COL.S;for(let i=Math.floor(_cb.min.x/S);i<=Math.floor(_cb.max.x/S);i++)for(let j=Math.floor(_cb.min.z/S);j<=Math.floor(_cb.max.z/S);j++){const k=i+','+j;let c=COL.cells.get(k);if(!c)COL.cells.set(k,c=[]);c.push(px)}})}
+function colNear(x,z,r){const S=COL.S,out=[...COL.big],st=++COL.stamp;
+ for(let i=Math.floor((x-r)/S);i<=Math.floor((x+r)/S);i++)for(let j=Math.floor((z-r)/S);j<=Math.floor((z+r)/S);j++){const c=COL.cells.get(i+','+j);if(c)for(const o of c)if(o.userData.st!==st){o.userData.st=st;out.push(o)}}return out}
+function hitNy(h){_cn.copy(h.face.normal);if(h.object.userData.inst){h.object.getMatrixAt(h.instanceId,_cm);_cn.transformDirection(_cm)}return _cn.transformDirection(h.object.matrixWorld).y}
+// highest walkable surface under p, no higher than a step above the feet (open ground falls back to y=0; the sunken basement yard is a real floor)
+function wFloor(p,near){_wo.set(p.x,p.y+WSTEP,p.z);wRay.set(_wo,wDown);wRay.far=80;
+ for(const h of wRay.intersectObjects(near||colNear(p.x,p.z,.5),false)){const ny=hitNy(h);if(ny>.2||(h.object.userData.thin&&ny<-.2))return h.point.y}return 0}
+// a fan of horizontal rays (body width, knee + chest height) toward the move; ramps and floors don't count as walls
+//    only objects whose box meets the swept body are ray-tested; a dense column of rays (every 4 cm) catches thin railing bars
+const _sw=new THREE.Box3(),WHY=[];for(let h=WSTEP+.05;h<1.86;h+=.04)WHY.push(h);
+function wBlocked(p,dx,dz,near){const L=Math.hypot(dx,dz);if(L<1e-6)return false;_wd.set(dx/L,0,dz/L);const ox=-_wd.z,oz=_wd.x,R=WRAD+.05;
+ _sw.min.set(Math.min(p.x,p.x+dx)-R,p.y+WSTEP,Math.min(p.z,p.z+dz)-R);_sw.max.set(Math.max(p.x,p.x+dx)+R,p.y+1.86,Math.max(p.z,p.z+dz)+R);
+ const cand=near.filter(o=>o.userData.bb.intersectsBox(_sw));if(!cand.length)return false;wRay.far=L+WRAD;
+ const cast=(off,hy)=>{_wo.set(p.x+ox*off,p.y+hy,p.z+oz*off);wRay.set(_wo,_wd);for(const h of wRay.intersectObjects(cand,false))if(Math.abs(hitNy(h))<.65)return true;return false};
+ for(const hy of WHY)if(cast(0,hy))return true;
+ for(const off of[-WRAD*.85,WRAD*.85])for(let hy=WSTEP+.05;hy<1.86;hy+=.12)if(cast(off,hy))return true;return false}
 function eastLoc(p){const m=EZS-p.z;if(p.z<NZ0+.3&&p.z>NZ0-6&&p.x>NX0+6&&p.x<NMX+69.5){const fl=p.y<1.2?'地面':p.y<4.9?'1F':p.y<8.5?'2F':'3F';return (p.x<NMX+4.6&&p.z<NZ0-2.4)?`北棟西側戶外樓梯（${fl}）`:`北棟後走廊 ${fl}`}if(p.x>=NMX+69.5-.2&&p.x<EX0&&(m>=49&&m<=52.6))return`東棟↔北棟 銜接長走廊 ${p.y<4?'1':p.y<7.6?'2':'3'}F（北棟前走廊）`;if(m<-.5||m>EL+.5||p.x<EX0-.8||p.x>EX1+1.5)return'校園戶外（走回東棟或按「離開」）';const fi=p.y<4.0?0:p.y<7.6?1:2;let z;
  if(p.x>EXB)z='前走廊（東側・彩繪欄杆）';else if(p.x<ERB)z='後走廊（西側・中庭）';else{const r=EROOMS[fi].find(r=>m>=r[0]&&m<r[1]);z=r?r[2]:'';if(r&&r[3]==='stair'&&p.y>eFL[fi]+.25)z+='・樓梯中'}return`東棟 ${fi+1}F・${z}`}
 const WSTART=[[EXB+1.5,26.4,Math.PI/2],[EXB+1.5,26.4,Math.PI/2],[EXB+1.5,26.4,Math.PI/2]];
 function walkTo(f,x,m,yaw){W.pos.set(x,eFL[f],EZS-m);W.yaw=yaw;W.pitch=0;W.vy=0;$('wLoc').textContent=eastLoc(W.pos);document.querySelectorAll('#walkHud [data-f]').forEach(b=>b.classList.toggle('on',+b.dataset.f===f))}
-function enterWalk(f=0){camera.near=.1;camera.updateProjectionMatrix();if(typeof stopTour==='function')stopTour();fly=null;walking=true;controls.enabled=false;camera.rotation.order='YXZ';
+function enterWalk(f=0){buildCollision();camera.near=.1;camera.updateProjectionMatrix();if(typeof stopTour==='function')stopTour();fly=null;walking=true;controls.enabled=false;camera.rotation.order='YXZ';
  document.body.classList.add('walking');document.body.classList.remove('far');$('info').classList.remove('show');camLight.intensity=4;
  const s=WSTART[f];walkTo(f,s[0],s[1],s[2]);blip(660)}
 function exitWalk(noFly){camera.near=1;camera.updateProjectionMatrix();if(!walking)return;walking=false;controls.enabled=true;camera.rotation.order='XYZ';document.body.classList.remove('walking');camLight.intensity=0;W.keys={};W.joy=[0,0];
@@ -2309,8 +2354,11 @@ function exitWalk(noFly){camera.near=1;camera.updateProjectionMatrix();if(!walki
 function updateWalk(dt){const k=W.keys,turn=(k.ArrowLeft?1:0)-(k.ArrowRight?1:0);W.yaw+=turn*1.9*dt;
  let fw=(k.KeyW||k.ArrowUp?1:0)-(k.KeyS||k.ArrowDown?1:0)+W.joy[1],st=(k.KeyD?1:0)-(k.KeyA?1:0)+W.joy[0];const L=Math.hypot(fw,st);if(L>1){fw/=L;st/=L}
  const sp=(k.ShiftLeft||k.ShiftRight?6:3.2)*dt,sy=Math.sin(W.yaw),cy=Math.cos(W.yaw);const dx=(-sy*fw+cy*st)*sp,dz=(-cy*fw-sy*st)*sp;
- if(dx&&!wBlocked(W.pos,dx,0))W.pos.x+=dx;if(dz&&!wBlocked(W.pos,0,dz))W.pos.z+=dz;
- const fy=wFloor(W.pos);if(fy>=W.pos.y-.55&&fy<=W.pos.y+.55){W.pos.y+=(fy-W.pos.y)*Math.min(1,dt*18);W.vy=0}else if(fy<W.pos.y){W.vy-=9.8*dt;W.pos.y=Math.max(fy,W.pos.y+W.vy*dt);if(W.pos.y===fy)W.vy=0}else W.pos.y=fy;
+ const near=colNear(W.pos.x,W.pos.z,1.2);
+ // move each axis separately (slide along walls); never step onto a spot whose floor is more than a step above the feet
+ const tryMove=(mx,mz)=>{if(wBlocked(W.pos,mx,mz,near))return;_wo.set(W.pos.x+mx,W.pos.y,W.pos.z+mz);const fy=wFloor(_wo,near);if(fy>W.pos.y+WSTEP-.02)return;W.pos.x+=mx;W.pos.z+=mz};
+ if(dx)tryMove(dx,0);if(dz)tryMove(0,dz);
+ const fy=wFloor(W.pos,near);if(fy>=W.pos.y-WSTEP){W.pos.y=fy>W.pos.y?fy:W.pos.y+(fy-W.pos.y)*Math.min(1,dt*14);W.vy=0}else{W.vy-=9.8*dt;W.pos.y=Math.max(fy,W.pos.y+W.vy*dt);if(W.pos.y===fy)W.vy=0}
  camera.position.set(W.pos.x,W.pos.y+1.55,W.pos.z);camera.rotation.set(W.pitch,W.yaw,0,'YXZ');camLight.position.copy(camera.position);
  controls.target.set(W.pos.x-sy,W.pos.y+1.55,W.pos.z-cy);
  if(frame%8===0){const t=eastLoc(W.pos);if($('wLoc').textContent!==t)$('wLoc').textContent=t;const fi=W.pos.y<4?0:W.pos.y<7.6?1:2;document.querySelectorAll('#walkHud [data-f]').forEach(b=>b.classList.toggle('on',+b.dataset.f===fi))}}
@@ -2329,7 +2377,7 @@ $('wExit').onclick=()=>exitWalk();
 $('wNorth').onclick=()=>{W.pos.set(NMX+15,1.55,NZ0-1.1);W.yaw=-Math.PI/2+Math.PI;W.pitch=0;W.vy=0;W.yaw=Math.PI/2;$('wLoc').textContent=eastLoc(W.pos);document.querySelectorAll('#walkHud [data-f]').forEach(b=>b.classList.remove('on'))};
 document.querySelectorAll('#walkHud [data-f]').forEach(b=>b.onclick=()=>{const f=+b.dataset.f,s=WSTART[f];walkTo(f,s[0],s[1],s[2]);blip(520+f*120)});
 window.__walk=(f,x,m,yaw,pitch=0)=>{enterWalk(f);walkTo(f,x,m,yaw);W.pitch=pitch};window.__walkState=()=>({x:W.pos.x,y:W.pos.y,m:EZS-W.pos.z,loc:$('wLoc').textContent});
-window.__key=(code,on)=>{W.keys[code]=on};window.__pos=(x,y,m,yaw)=>{W.pos.set(x,y,EZS-m);if(yaw!==undefined)W.yaw=yaw};
+window.__key=(code,on)=>{W.keys[code]=on};window.__simWalk=(n,dt=1/30)=>{for(let i=0;i<n;i++)updateWalk(dt);return window.__walkState()};window.__pos=(x,y,m,yaw)=>{W.pos.set(x,y,EZS-m);if(yaw!==undefined)W.yaw=yaw};
 
 /* ---------- animation ---------- */
 const occRay=new THREE.Raycaster();const clock=new THREE.Clock();let T=0,ballHoop=0,bbClock=0,vbT=0,frame=0;
