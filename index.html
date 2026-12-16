@@ -620,8 +620,9 @@ var NWALK=[];
  for(const y of[5.15,8.75,12.35]){const sl=reg(box(LC,.3,CD,slab,cxc,y-.15,ZB-CD/2));if(y<12)NWALK.push(sl);box(LC,.02,CD-.05,soff,cxc,y-.31,ZB-CD/2,false,true)}
  // parapets (white tile) on every level incl. roof, with a thin cap
  // west stair (1F/2F/3F plans): straight flights stacked one above the other, all rising EAST along the north edge of the rear corridor,
- // from grid 2 + 1.7 m to grid 2 + 8.4 m; at each floor you walk back west to start the next flight. 1F also has an outer lane going DOWN east to the road.
- const WS0=NX0+7.2,WS1=NX0+13.8,WL=1.7,WZ=1.75,WM0=NX0+9.8,WM1=NX0+11.2;// photos: each storey = two short steep flights (one per bay, grid 2–3 and 3–4) with a tiled half-landing box at grid 3
+ // from grid 2 + 1.6 m to grid 2 + 7.8 m; at each floor you walk back west to start the next flight (1F: from the rear corridor turn right (north) onto the
+// 1.6 m landing in front of the green WC wall, then right again (east) up the flight). 1F also has an outer lane going DOWN east to the road.
+ const WS0=NX0+7.6,WS1=NX0+13.8,WL=1.7,WZ=1.75,WM0=NX0+9.8,WM1=NX0+11.2;// photos: each storey = two short steep flights (one per bay, grid 2–3 and 3–4) with a tiled half-landing box at grid 3
  const SG0=XW+36,SG1=XW+42.5;// central bay grid 11–12: 1F parapet open to the steps + ramp landing
  const PG={1.55:[[NX0+6,WS0],[SG0+.25,SG1-.25]],5.15:[[NX0+6,WS0],[WS1,WS1+WL]],8.75:[[NX0+6,WS0],[WS1,WS1+WL]],12.35:[[NX0+6,WS0],[WS1,WS1+WL]]};// openings onto the stair landings
  for(const y of[1.55,5.15,8.75,12.35]){const gp=PG[y],segs=[];{let s=NX0+6;for(const [g0,g1] of (gp||[])){segs.push([s,g0]);s=g1}segs.push([s,XE])}
@@ -665,17 +666,18 @@ var NWALK=[];
    {const sh=new THREE.Shape();sh.moveTo(x0,y0-.5);sh.lineTo(x1,y1-.5);sh.lineTo(x1,y1-.05);sh.lineTo(x0,y0-.05);sh.lineTo(x0,y0-.5);const u=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:w,bevelEnabled:false}),soffM);u.position.z=z-w/2;u.castShadow=u.receiveShadow=true;scene.add(u)}
    const s=new THREE.Mesh(new THREE.BoxGeometry(len,.1,w),invis);s.position.set(cx,cy-.05,z);s.rotation.z=a;scene.add(s);NWALK.push(s);
    return{len,a,cx,cy,x0,x1,y0,y1}};
- const bal=(f,z)=>{// side wall of a flight: one continuous parallelogram, vertical ends flush with the landing boxes (same 1.55 m band as the boxes)
+ const bal=(f,z,inM=gIn)=>{// side wall of a flight: one continuous parallelogram, vertical ends flush with the landing boxes (same 1.55 m band as the boxes)
    const sh=new THREE.Shape(),lo=-.475,hi=1.075;sh.moveTo(f.x0,f.y0+lo);sh.lineTo(f.x1,f.y1+lo);sh.lineTo(f.x1,f.y1+hi);sh.lineTo(f.x0,f.y0+hi);sh.lineTo(f.x0,f.y0+lo);
    const t=tileC.clone();t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(.8,.8);t.rotation=f.a;t.needsUpdate=true;const tm=new THREE.MeshStandardMaterial({map:t,roughness:.75});
    const zo=ZB-CD-WZ;const sk=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:.03,bevelEnabled:false}),tm);sk.position.z=zo-.24;sk.castShadow=sk.receiveShadow=true;scene.add(sk);reg(sk);
-   const co=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:.21,bevelEnabled:false}),[gIn,soffM]);co.position.z=zo-.21;co.castShadow=co.receiveShadow=true;scene.add(co);reg(co)};
+   const co=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:.21,bevelEnabled:false}),[inM,soffM]);co.position.z=zo-.21;co.castShadow=co.receiveShadow=true;scene.add(co);reg(co)};
  // solid parapet box: white tile on one outer face (index into [+x,-x,+y,-y,+z,-z]), green-painted inside + cap, cream soffit
  const pbox=(w,h,d,x,y,z,face)=>{const mats=[gIn,gIn,gIn,soffM,gIn,gIn];mats[face]=TM(Math.max(w,d)/1.6,h/1.6);const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mats);m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;scene.add(m);return reg(m)};
  // 1F→2F, 2F→3F, 3F→roof, all rising east in the same lane; solid white-tile balustrade on the outer side (the parallel diagonals of the rear elevation)
  const land=(x0,x1,z0,z1,y)=>{const l=reg(box(x1-x0,.3,z1-z0,slab,(x0+x1)/2,y-.15,(z0+z1)/2));NWALK.push(l);return l};
  for(const y0 of[1.55,5.15,8.75]){const ym=y0+1.8;
-   bal(flight(y0,ym,zS,SW,WS0,WM0),ZB-CD-WZ+.07);bal(flight(ym,y0+3.6,zS,SW,WM1,WS1),ZB-CD-WZ+.07);
+   const inM=y0<2?soffM:gIn;// 1F: the inner face of the outer side wall is cream (photo looking east along the 1F corridor)
+   bal(flight(y0,ym,zS,SW,WS0,WM0),ZB-CD-WZ+.07,inM);bal(flight(ym,y0+3.6,zS,SW,WM1,WS1),ZB-CD-WZ+.07,inM);
    land(WM0,WM1,ZB-CD-WZ,ZB-CD,ym);// tiled half-landing box: solid tile parapet on the outside and toward the corridor
    reg(box(WM1-WM0,1.05,.14,TM(1,.6),(WM0+WM1)/2,ym+.52,ZB-CD-WZ+.07));box(WM1-WM0,.9,WZ,soffM,(WM0+WM1)/2,ym-.75,ZB-CD-WZ/2,true,false)}
  // 1F outer lane: 下 from the west landing, east down to the road (grade) — rear elevation shows its railing under the flights
