@@ -145,14 +145,14 @@ body.walking #joy{display:block}body.walking #radar,body.walking #dash,body.walk
 <div id="radar" class="glass"><span>方位雷達 N▲</span><canvas id="radarC" width="400" height="300"></canvas></div>
 <div id="tour" class="glass"></div>
 <aside id="info" class="glass"><button class="x" id="infoX" aria-label="關閉">×</button><div id="infoBody"></div></aside>
-<div id="walkHud" class="glass"><b id="wLoc">東棟 1F</b><div class="wf"><button data-f="0">1F</button><button data-f="1">2F</button><button data-f="2">3F</button><button id="wNorth">北棟後樓梯</button><button id="wExit">離開</button></div><small class="kb">W A S D／方向鍵移動・拖曳畫面轉視角・Shift 加速・Esc 離開</small><small class="tc">左下搖桿移動・在畫面上滑動轉視角</small></div>
+<div id="walkHud" class="glass"><b id="wLoc">東棟 1F</b><div class="wf"><button data-f="0">東棟1F</button><button data-f="1">東棟2F</button><button data-f="2">東棟3F</button><button id="wNorth">北棟後樓梯</button><button id="wExit">離開</button></div><small class="kb">W A S D／方向鍵移動（走到樓梯就能上下樓）・拖曳畫面轉視角・Shift 加速・Esc 離開</small><small class="tc">左下搖桿移動・在畫面上滑動轉視角</small></div>
 <div id="joy" aria-label="移動搖桿"><div id="joyK"></div></div>
 <div id="hint">拖曳旋轉・滾輪或雙指縮放・點選建築與人物</div>
 
 <nav id="bar" class="glass">
   <button class="main" id="bHome">回到全景</button>
   <button id="bTour">導覽路線</button>
-  <button id="bWalk" class="walkb">走進東棟</button>
+  <button id="bWalk" class="walkb" title="或在地圖上直接按 W A S D／方向鍵">步行模式</button>
   <button id="bRooms" class="on">教室標籤</button>
   <div id="tod"><button data-t="0">晨</button><button data-t="1" class="on">晝</button><button data-t="2">夕</button><button data-t="3">夜</button></div>
   <form id="search"><input id="q" placeholder="找教室 501" aria-label="搜尋教室"><button type="submit">搜尋</button></form>
@@ -2369,7 +2369,7 @@ function buildCollision(){if(COL.ready)return;COL.ready=true;
     for(let i=0;i<o.count;i++){o.getMatrixAt(i,_cm);_tb.copy(g.boundingBox).applyMatrix4(_cm.premultiply(o.matrixWorld));_cb.union(_tb)}}
   else{px=new THREE.Mesh(g,colMat);_cb.copy(g.boundingBox).applyMatrix4(o.matrixWorld)}
   px.matrixAutoUpdate=false;px.matrixWorld.copy(o.matrixWorld);if(o.isInstancedMesh)px.computeBoundingSphere();const wbb=_cb.clone();
-  const bb=g.boundingBox,thin=Math.min(bb.max.x-bb.min.x,bb.max.y-bb.min.y,bb.max.z-bb.min.z)<.01;px.userData={thin,inst:o.isInstancedMesh,bb:wbb};
+  const bb=g.boundingBox,thin=Math.min(bb.max.x-bb.min.x,bb.max.y-bb.min.y,bb.max.z-bb.min.z)<.01;px.userData={thin,inst:o.isInstancedMesh,bb:wbb,b:o.userData.building};
   const sx=_cb.max.x-_cb.min.x,sz=_cb.max.z-_cb.min.z;if(sx>150||sz>150||_cb.isEmpty())return;// the endless lawn / sky-sized planes: ground y=0 is the fallback
   if(sx>40||sz>40){COL.big.push(px);return}
   const S=COL.S;for(let i=Math.floor(_cb.min.x/S);i<=Math.floor(_cb.max.x/S);i++)for(let j=Math.floor(_cb.min.z/S);j<=Math.floor(_cb.max.z/S);j++){const k=i+','+j;let c=COL.cells.get(k);if(!c)COL.cells.set(k,c=[]);c.push(px)}})}
@@ -2390,13 +2390,29 @@ function wBlocked(p,dx,dz,near){const L=Math.hypot(dx,dz);if(L<1e-6)return false
  for(const off of[-WRAD*.85,WRAD*.85])for(let hy=WSTEP+.05;hy<1.86;hy+=.12)if(cast(off,hy))return true;return false}
 function eastLoc(p){const m=EZS-p.z;if(p.z<NZ0+.3&&p.z>NZ0-6&&p.x>NX0+6&&p.x<NMX+69.5){const fl=p.y<1.2?'地面':p.y<4.9?'1F':p.y<8.5?'2F':'3F';return (p.x<NMX+4.6&&p.z<NZ0-2.4)?`北棟西側戶外樓梯（${fl}）`:`北棟後走廊 ${fl}`}if(p.x>=NMX+69.5-.2&&p.x<EX0&&(m>=49&&m<=52.6))return`東棟↔北棟 銜接長走廊 ${p.y<4?'1':p.y<7.6?'2':'3'}F（北棟前走廊）`;if(m<-.5||m>EL+.5||p.x<EX0-.8||p.x>EX1+1.5)return'校園戶外（走回東棟或按「離開」）';const fi=p.y<4.0?0:p.y<7.6?1:2;let z;
  if(p.x>EXB)z='前走廊（東側・彩繪欄杆）';else if(p.x<ERB)z='後走廊（西側・中庭）';else{const r=EROOMS[fi].find(r=>m>=r[0]&&m<r[1]);z=r?r[2]:'';if(r&&r[3]==='stair'&&p.y>eFL[fi]+.25)z+='・樓梯中'}return`東棟 ${fi+1}F・${z}`}
+// location text anywhere on campus: 東棟 / 北棟後走廊 keep their detailed names, elsewhere the building under your feet + floor
+const _up=new THREE.Vector3(0,1,0);
+function walkLoc(p){const e=eastLoc(p);if(!e.startsWith('校園戶外'))return e;
+ _wo.set(p.x,p.y+.3,p.z);wRay.set(_wo,wDown);wRay.far=3;let b=null;for(const h of wRay.intersectObjects(colNear(p.x,p.z,.5),false)){if(h.object.userData.b){b=h.object.userData.b;break}}
+ const fl=p.y<-.8?'地下室前庭':p.y<1.2?'地面':p.y<4.6?'1F':p.y<8.2?'2F':p.y<11.8?'3F':'屋頂';
+ if(b&&buildings[b])return`${buildings[b].name} ${fl}`;return p.y<1.2?`校園戶外・${fl}`:`樓梯／走廊 ${fl}`}
+// nearest open spot on the ground (not inside a building, nothing overhead within 2.2 m), searching outward from x,z
+function freeSpot(x,z){const ok=(px,pz)=>{_wo.set(px,0,pz);const near=colNear(px,pz,.6),fy=wFloor(_wo,near);if(fy>.6)return null;
+  _wo.set(px,fy+.3,pz);wRay.set(_wo,_up);wRay.far=60;const hs=wRay.intersectObjects(near,false);if(hs.length&&(hs[0].distance<2.2||hitNy(hs[0])>0))return null;// low roof, or inside a solid (first face seen from behind)
+  for(let a=0;a<4;a++){_wd.set(Math.cos(a*Math.PI/2),0,Math.sin(a*Math.PI/2));_wo.set(px,fy+1,pz);wRay.set(_wo,_wd);wRay.far=WRAD+.1;if(wRay.intersectObjects(near,false).length)return null}return fy};
+ for(let r=0;r<40;r+=.7){const n=r?Math.ceil(2*Math.PI*r/.7):1;for(let i=0;i<n;i++){const a=i/n*2*Math.PI,px=x+r*Math.cos(a),pz=z+r*Math.sin(a),fy=ok(px,pz);if(fy!==null)return[px,fy,pz]}}return[x,0,z]}
 const WSTART=[[EXB+1.5,26.4,Math.PI/2],[EXB+1.5,26.4,Math.PI/2],[EXB+1.5,26.4,Math.PI/2]];
-function walkTo(f,x,m,yaw){W.pos.set(x,eFL[f],EZS-m);W.yaw=yaw;W.pitch=0;W.vy=0;$('wLoc').textContent=eastLoc(W.pos);document.querySelectorAll('#walkHud [data-f]').forEach(b=>b.classList.toggle('on',+b.dataset.f===f))}
+function walkTo(f,x,m,yaw){W.pos.set(x,eFL[f],EZS-m);W.yaw=yaw;W.pitch=0;W.vy=0;$('wLoc').textContent=walkLoc(W.pos);document.querySelectorAll('#walkHud [data-f]').forEach(b=>b.classList.toggle('on',+b.dataset.f===f))}
+function startWalk(){buildCollision();camera.near=.1;camera.updateProjectionMatrix();if(typeof stopTour==='function')stopTour();fly=null;walking=true;controls.enabled=false;camera.rotation.order='YXZ';
+ document.body.classList.add('walking');document.body.classList.remove('far');$('info').classList.remove('show');camLight.intensity=4}
+// walk from the ground at the centre of the current map view, facing the way the camera looks
+function enterWalkAt(){const t=controls.target,dx=t.x-camera.position.x,dz=t.z-camera.position.z;startWalk();const [x,y,z]=freeSpot(t.x,t.z);
+ W.pos.set(x,y,z);W.yaw=Math.atan2(-dx,-dz);W.pitch=0;W.vy=0;$('wLoc').textContent=walkLoc(W.pos);document.querySelectorAll('#walkHud [data-f]').forEach(b=>b.classList.remove('on'));blip(660)}
 function enterWalk(f=0){buildCollision();camera.near=.1;camera.updateProjectionMatrix();if(typeof stopTour==='function')stopTour();fly=null;walking=true;controls.enabled=false;camera.rotation.order='YXZ';
  document.body.classList.add('walking');document.body.classList.remove('far');$('info').classList.remove('show');camLight.intensity=4;
  const s=WSTART[f];walkTo(f,s[0],s[1],s[2]);blip(660)}
 function exitWalk(noFly){camera.near=1;camera.updateProjectionMatrix();if(!walking)return;walking=false;controls.enabled=true;camera.rotation.order='XYZ';document.body.classList.remove('walking');camLight.intensity=0;W.keys={};W.joy=[0,0];
- if(!noFly){const b=buildings.east;controls.target.set(W.pos.x,W.pos.y+1.5,W.pos.z);flyTo(new THREE.Vector3(...b.view.p),new THREE.Vector3(...b.view.g))}}
+ if(!noFly){const sy=Math.sin(W.yaw),cy=Math.cos(W.yaw),g=new THREE.Vector3(W.pos.x,W.pos.y+1.5,W.pos.z);controls.target.copy(g);flyTo(new THREE.Vector3(W.pos.x+sy*22,W.pos.y+18,W.pos.z+cy*22),g)}}// pull back above where you stood
 function updateWalk(dt){const k=W.keys,turn=(k.ArrowLeft?1:0)-(k.ArrowRight?1:0);W.yaw+=turn*1.9*dt;
  let fw=(k.KeyW||k.ArrowUp?1:0)-(k.KeyS||k.ArrowDown?1:0)+W.joy[1],st=(k.KeyD?1:0)-(k.KeyA?1:0)+W.joy[0];const L=Math.hypot(fw,st);if(L>1){fw/=L;st/=L}
  const sp=(k.ShiftLeft||k.ShiftRight?6:3.2)*dt,sy=Math.sin(W.yaw),cy=Math.cos(W.yaw);const dx=(-sy*fw+cy*st)*sp,dz=(-cy*fw-sy*st)*sp;
@@ -2407,8 +2423,11 @@ function updateWalk(dt){const k=W.keys,turn=(k.ArrowLeft?1:0)-(k.ArrowRight?1:0)
  const fy=wFloor(W.pos,near);if(fy>=W.pos.y-WSTEP){W.pos.y=fy>W.pos.y?fy:W.pos.y+(fy-W.pos.y)*Math.min(1,dt*14);W.vy=0}else{W.vy-=9.8*dt;W.pos.y=Math.max(fy,W.pos.y+W.vy*dt);if(W.pos.y===fy)W.vy=0}
  camera.position.set(W.pos.x,W.pos.y+1.55,W.pos.z);camera.rotation.set(W.pitch,W.yaw,0,'YXZ');camLight.position.copy(camera.position);
  controls.target.set(W.pos.x-sy,W.pos.y+1.55,W.pos.z-cy);
- if(frame%8===0){const t=eastLoc(W.pos);if($('wLoc').textContent!==t)$('wLoc').textContent=t;const fi=W.pos.y<4?0:W.pos.y<7.6?1:2;document.querySelectorAll('#walkHud [data-f]').forEach(b=>b.classList.toggle('on',+b.dataset.f===fi))}}
-addEventListener('keydown',e=>{if(!walking||e.target.tagName==='INPUT')return;if(e.code==='Escape'){exitWalk();return}W.keys[e.code]=true;if(e.code.startsWith('Arrow')||e.code==='Space')e.preventDefault()});
+ if(frame%8===0){const t=walkLoc(W.pos);if($('wLoc').textContent!==t)$('wLoc').textContent=t;const fi=W.pos.y<4?0:W.pos.y<7.6?1:2,inE=t.startsWith('東棟 ');document.querySelectorAll('#walkHud [data-f]').forEach(b=>b.classList.toggle('on',inE&&+b.dataset.f===fi))}}
+const WKEYS=new Set(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight']);
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA')return;
+ if(!walking){if(WKEYS.has(e.code)&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.repeat&&!fly){enterWalkAt();W.keys[e.code]=true;e.preventDefault()}return}// map view: a movement key starts walking on the ground here
+ if(e.code==='Escape'){exitWalk();return}W.keys[e.code]=true;if(e.code.startsWith('Arrow')||e.code==='Space')e.preventDefault()});
 addEventListener('keyup',e=>{W.keys[e.code]=false});addEventListener('blur',()=>{W.keys={}});
 renderer.domElement.addEventListener('pointerdown',e=>{if(walking)W.look={id:e.pointerId,x:e.clientX,y:e.clientY}});
 addEventListener('pointermove',e=>{if(!walking||!W.look||W.look.id!==e.pointerId)return;W.yaw-=(e.clientX-W.look.x)*.0045;W.pitch=Math.max(-1.25,Math.min(1.25,W.pitch-(e.clientY-W.look.y)*.0045));W.look.x=e.clientX;W.look.y=e.clientY});
@@ -2418,12 +2437,12 @@ addEventListener('pointerup',e=>{if(W.look&&W.look.id===e.pointerId)W.look=null}
  jo.addEventListener('pointerdown',e=>{jid=e.pointerId;jo.setPointerCapture(jid);mv(e);e.stopPropagation()});
  jo.addEventListener('pointermove',e=>{if(e.pointerId===jid)mv(e)});
  const up=e=>{if(e.pointerId!==jid)return;jid=null;kn.style.transform='';W.joy=[0,0]};jo.addEventListener('pointerup',up);jo.addEventListener('pointercancel',up)}
-$('bWalk').onclick=()=>walking?exitWalk():enterWalk(0);
+$('bWalk').onclick=()=>walking?exitWalk():enterWalkAt();
 $('wExit').onclick=()=>exitWalk();
-$('wNorth').onclick=()=>{W.pos.set(NMX+15,1.55,NZ0-1.1);W.yaw=-Math.PI/2+Math.PI;W.pitch=0;W.vy=0;W.yaw=Math.PI/2;$('wLoc').textContent=eastLoc(W.pos);document.querySelectorAll('#walkHud [data-f]').forEach(b=>b.classList.remove('on'))};
+$('wNorth').onclick=()=>{W.pos.set(NMX+15,1.55,NZ0-1.1);W.yaw=-Math.PI/2+Math.PI;W.pitch=0;W.vy=0;W.yaw=Math.PI/2;$('wLoc').textContent=walkLoc(W.pos);document.querySelectorAll('#walkHud [data-f]').forEach(b=>b.classList.remove('on'))};
 document.querySelectorAll('#walkHud [data-f]').forEach(b=>b.onclick=()=>{const f=+b.dataset.f,s=WSTART[f];walkTo(f,s[0],s[1],s[2]);blip(520+f*120)});
 window.__walk=(f,x,m,yaw,pitch=0)=>{enterWalk(f);walkTo(f,x,m,yaw);W.pitch=pitch};window.__walkState=()=>({x:W.pos.x,y:W.pos.y,m:EZS-W.pos.z,loc:$('wLoc').textContent});
-window.__key=(code,on)=>{W.keys[code]=on};window.__simWalk=(n,dt=1/30)=>{for(let i=0;i<n;i++)updateWalk(dt);return window.__walkState()};window.__pos=(x,y,m,yaw)=>{W.pos.set(x,y,EZS-m);if(yaw!==undefined)W.yaw=yaw};
+window.__key=(code,on)=>{W.keys[code]=on};window.__loc=()=>walkLoc(W.pos);window.__simWalk=(n,dt=1/30)=>{for(let i=0;i<n;i++)updateWalk(dt);return window.__walkState()};window.__pos=(x,y,m,yaw)=>{W.pos.set(x,y,EZS-m);if(yaw!==undefined)W.yaw=yaw};
 
 /* ---------- animation ---------- */
 const occRay=new THREE.Raycaster();const clock=new THREE.Clock();let T=0,ballHoop=0,bbClock=0,vbT=0,frame=0;
