@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>屏東縣復興國小 3D 校園地圖</title>
-<meta name="claude:search" content="屏東縣復興國小的互動 3D 校園地圖，依建築平面圖與立面圖，以 Three.js 建立北棟愛悅樓、東棟、南棟興學樓、西棟與幼兒園新棟、運動場、籃球場、排球場、司令台與車棚。可拖曳旋轉、縮放、點選建築查看各樓層教室，點選人物互動，並有即時儀表板、導覽路線、晨昏切換與 Tone.js 音效。類似數位孿生校園或互動式導覽地圖。">
+<meta name="claude:search" content="屏東縣復興國小的互動 3D 校園地圖，依建築平面圖與立面圖，以 Three.js 建立北棟愛悅樓、東棟、南棟興學樓、西棟與幼兒園新棟、運動場、籃球場、排球場、司令台與車棚，並依樹木調查資料清冊逐棵種植 127 棵校園樹木（可點選查看樹種、原生別與安全風險）。可拖曳旋轉、縮放、點選建築查看各樓層教室，點選人物互動，並有即時儀表板、導覽路線、晨昏切換與 Tone.js 音效。類似數位孿生校園或互動式導覽地圖。">
 <meta name="theme-color" content="#14532d">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
@@ -67,6 +67,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-of
 .bubble{font-size:13px;color:#10231a;background:#fff;padding:5px 10px;border-radius:12px;white-space:nowrap;box-shadow:0 3px 8px rgba(0,0,0,.35);position:relative;font-weight:500}
 .bubble:after{content:"";position:absolute;left:50%;bottom:-6px;margin-left:-6px;border:6px solid transparent;border-top-color:#fff;border-bottom:0}
 .hide-rooms .room{display:none}
+.lbl.tree{font-size:11.5px;font-weight:700;background:rgba(255,214,10,.92);color:#2a2000;padding:2px 7px;border-color:rgba(0,0,0,.25)}
+.chip{display:inline-block;font-size:11px;font-weight:700;color:#10231a;padding:1px 7px;border-radius:9px;margin-right:4px}
 #load{position:fixed;inset:0;background:radial-gradient(circle at 50% 40%,#1f7a45,#0b1a12);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:20;transition:opacity .6s;text-align:center;padding:20px}
 #load h2{font-size:30px;margin:0 0 8px;font-weight:900}
 #load p{color:#bfe8cf;margin:0}
@@ -114,6 +116,7 @@ body.walking #joy{display:block}body.walking #radar,body.walking #dash,body.walk
     <div><b>5</b>棟校舍</div>
     <div><b>21</b>個班級</div>
     <div><b>9</b>幼兒園班</div>
+    <div><b id="sTrees">127</b>棵樹木</div>
     <div><b id="sPeople">0</b>在場人物</div>
   </div>
 </header>
@@ -154,6 +157,7 @@ body.walking #joy{display:block}body.walking #radar,body.walking #dash,body.walk
   <button id="bTour">導覽路線</button>
   <button id="bWalk" class="walkb" title="或在地圖上直接按 W A S D／方向鍵">步行模式</button>
   <button id="bRooms" class="on">教室標籤</button>
+  <button id="bPlants">校園植物</button>
   <div id="tod"><button data-t="0">晨</button><button data-t="1" class="on">晝</button><button data-t="2">夕</button><button data-t="3">夜</button></div>
   <form id="search"><input id="q" placeholder="找教室 501" aria-label="搜尋教室"><button type="submit">搜尋</button></form>
   <button id="bBell">打鐘</button>
@@ -2512,12 +2516,9 @@ setLoad(65,'正在種植校園樹木與周邊街廓…');
 const trunkG=new THREE.CylinderGeometry(.25,.35,3,6),crownG=new THREE.IcosahedronGeometry(2.6,1);
 const trunkM=M('#6b4a2b'),crownMs=['#2f6b2c','#3b7d32','#285e2a','#4a8a3a'].map(c=>M(c,{flatShading:true}));
 function tree(x,z,s=1){const g=new THREE.Group();const t=new THREE.Mesh(trunkG,trunkM);t.position.y=1.5;t.castShadow=true;g.add(t);const c=new THREE.Mesh(crownG,crownMs[(Math.random()*4)|0]);c.position.y=4.2;c.scale.set(1,.85,1);c.castShadow=true;g.add(c);g.scale.setScalar(s*(0.8+Math.random()*.5));g.position.set(x,0,z);g.rotation.y=Math.random()*6;scene.add(g)}
-for(let x=-134;x<92;x+=9)tree(x+Math.random()*3,-48+NSH+Math.random()*1.5,1.1);
-for(let z=-40;z<95;z+=8)tree(-137+Math.random()*1.5,z,1.1);
 for(let x=-26;x<92;x+=9)if(x!==-17)tree(x,roadC(x)-5.1,.9);// none in front of the corridor's white street gate (street view)
-tree(-15.9,30.55,.95);tree(15.8,12.6,.55);// young tree west of the 興學樓 steps (photos 2026-12)// …but one right by the fence in front of 南棟's west stair bay (photos 2024-12)
-for(let t=0.1;t<1;t+=.12)tree(-30-80*t+2,41+57*t-3,1);
-for(const [x,z] of[[-13.4,9],[-12.9,10.8],[88,-40],[-110,-40],[-98,-44],[-56,-38+NSH],[-56,60],[-62,70],[-100,66],[-112,52],[-125,40],[-130,60],[-118,-30],[-128,-6],[-57.5,-11]])tree(x,z,1.3);
+tree(-15.9,30.55,.95);// …but one right by the fence in front of 南棟's west stair bay (photos 2024-12)
+// (the trees inside the campus are planted one by one from the tree inventory: see 「校園樹木」 after the 前庭)
 // ======== 中庭 (photos 2026-12 from 東棟 3F, 北棟 2F/3F, 西棟 and the 東棟 passage steps). One straight walkway of interlocking pavers
 //   (grey / white bands in nested squares round a red square) runs from the passage under 東棟 to the 川堂 of 西棟. South of it: the red
 //   brick plaza east of the 興學樓 steps and the lawn mounds with the almond and the dinosaurs (built with 南棟). North of it, east → west:
@@ -2563,7 +2564,6 @@ for(const [x,z] of[[-13.4,9],[-12.9,10.8],[88,-40],[-110,-40],[-98,-44],[-56,-38
  for(const [x,z,r] of[[3.7,-5.6,.75],[4.5,-12.6,.7],[9.9,-12.9,.6],[9.6,-7.9,.65],[3.6,-8.8,.55]])shrub(x,z,r);cordy(4.6,-9.9);cordy(8.4,-5.4);cordy(7.6,-12.9);
  for(const [x,z,r] of[[-20.3,-5.4,.75],[-9.3,-6.6,.7],[-25.6,-8.2,.6],[-12.4,-12.9,.65],[-17.2,-13.0,.6]])shrub(x,z,r);cordy(-10.8,-8.9);
  for(const [x,z] of[[36.4,-13],[36.5,-10.3],[36.3,-4.6]])shrub(x,z,.6);
- tree(6.8,-9.6,1.05);
  // flame tree (火焰木): forked trunk, broad crown with orange-red flower clusters on top
  {const x=-15.6,z=-7.6,tk=M('#5f4a36');bar([x,0,z],[x+.2,2.4,z],.2,tk);bar([x+.2,2.2,z],[x+1.5,4.0,z-.6],.12,tk);bar([x+.2,2.2,z],[x-1.2,4.2,z+.5],.12,tk);bar([x,1.6,z],[x-.3,3.6,z-1.2],.1,tk);
   const lm=[M('#2f6b2c',{flatShading:true}),M('#3b7d32',{flatShading:true}),M('#4a8a3a',{flatShading:true})],pts=[];
@@ -2688,7 +2688,7 @@ for(const [x,z] of[[-13.4,9],[-12.9,10.8],[88,-40],[-110,-40],[-98,-44],[-56,-38
  {const lobe=[[100,590],[98,630],[105,670],[125,697],[150,695],[168,670],[172,630],[185,585],[150,580]].map(q=>PP(...q));
   const inside=(x,z)=>{let c=false;for(let i=0,j=lobe.length-1;i<lobe.length;j=i++){const [xi,zi]=lobe[i],[xj,zj]=lobe[j];if((zi>z)!==(zj>z)&&x<(xj-xi)*(z-zi)/(zj-zi)+xi)c=!c}return c};
   const sg=new THREE.IcosahedronGeometry(1,1);for(let x=82;x<94;x+=1.1)for(let z=23.5;z<30.5;z+=1.1)if(inside(x,z)){const b=new THREE.Mesh(sg,Math.random()<.5?hedgeM:hedgeM2);b.scale.set(.75,.55+Math.random()*.25,.75);b.position.set(x+Math.random()*.3,.45,z+Math.random()*.3);b.castShadow=true;scene.add(b)}
-  tree(...PP(135,640),.6)}
+}
  // 新南側門 on 42巷 (just past 東棟's SE corner): granite pillars, blue folding gate, green mesh bin cage; hedge along 東棟's south end
  {const [gx0,gz0]=PP(82,285),[gx1]=PP(105,285),blue=M('#2f6fd6',{metalness:.3,roughness:.5});const z=30.6;
   for(const x of[55.6,58.8])box(.5,1.5,.5,granite,x,.75,z);
@@ -2715,14 +2715,12 @@ for(const [x,z] of[[-13.4,9],[-12.9,10.8],[88,-40],[-110,-40],[-98,-44],[-56,-38
   const palm=(x,z,h,coco)=>{const g=new THREE.Group();const tr=new THREE.Mesh(new THREE.CylinderGeometry(coco?.2:.28,coco?.3:.4,h,8),M(coco?'#8a7a62':'#bdb6a8'));tr.position.y=h/2;tr.castShadow=true;g.add(tr);if(coco)tr.rotation.z=.08;
    const fm=M('#3f7d2e',{side:THREE.DoubleSide});for(let k=0;k<10;k++){const a=k/10*Math.PI*2,fr=new THREE.Mesh(new THREE.PlaneGeometry(3.2,.7),fm);fr.geometry.translate(1.6,0,0);fr.position.y=h;fr.rotation.set(0,a,0);fr.rotateZ(-.35-Math.random()*.25);fr.castShadow=true;g.add(fr)}
    g.position.set(x,0,z);scene.add(g)};
-  palm(85.2,14.6,10.5);palm(83.4,18.6,11.5);palm(76.5,21.5,8.5,true);palm(62.5,27.6,7.5,true);palm(80.5,-9.5,9.5);
-  tree(...PP(215,355),1.55);tree(...PP(300,385),1.15);tree(60.8,28.4,1.05);tree(68,25.5,.9)}
- // north lawn: the big rain tree, a staked frangipani, a tree on the arc beside the footway
- {tree(...PP(700,395),1.9);tree(...PP(770,690),1.3);
-  const fp=new THREE.Group();const tm=M('#8d7f6c');for(const [a,b] of[[0,.5],[2.1,.45],[4.2,.5]]){const br=new THREE.Mesh(new THREE.CylinderGeometry(.06,.1,1.6,6),tm);br.position.set(Math.cos(a)*.3,1.2,Math.sin(a)*.3);br.rotation.set(Math.sin(a)*b,0,-Math.cos(a)*b);fp.add(br)}
+  palm(85.2,14.6,10.5);palm(83.4,18.6,11.5);palm(76.5,21.5,8.5,true)}// 大王椰子 ×2、可可椰子 (inventory); the other lawn trees come from the inventory
+ // north lawn: its trees come from the inventory (榕樹 on the lawn and on the arc beside the footway)
+ {if(0){const fp=new THREE.Group();const tm=M('#8d7f6c');for(const [a,b] of[[0,.5],[2.1,.45],[4.2,.5]]){const br=new THREE.Mesh(new THREE.CylinderGeometry(.06,.1,1.6,6),tm);br.position.set(Math.cos(a)*.3,1.2,Math.sin(a)*.3);br.rotation.set(Math.sin(a)*b,0,-Math.cos(a)*b);fp.add(br)}
   const tk=new THREE.Mesh(new THREE.CylinderGeometry(.1,.14,.9,6),tm);tk.position.y=.45;fp.add(tk);for(const [dx,dz] of[[.5,0],[-.4,.4],[-.2,-.5]]){const c=new THREE.Mesh(new THREE.IcosahedronGeometry(.55,0),M('#5c9a40',{flatShading:true}));c.position.set(dx,2.05,dz);fp.add(c)}
   for(let k=0;k<3;k++){const s=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,1.9,4),M('#cfd3d6'));const a=k/3*6.28;s.position.set(Math.cos(a)*.6,.8,Math.sin(a)*.6);s.rotation.set(Math.sin(a)*.5,0,-Math.cos(a)*.5);fp.add(s)}
-  fp.position.set(73.5,0,-7.5);scene.add(fp)}
+  fp.position.set(73.5,0,-7.5);scene.add(fp)}}
  // 四季果園 at the north end: four raised planters (lemon, banana, guava, passion fruit)
  {const wd=M('#8a6a4a'),soil=M('#5b4636');const cells=[[51.6,60.5,-38.4,-40.9,'檸檬'],[51.6,60.5,-41.1,-43.6,'香蕉'],[60.8,69.7,-38.4,-40.9,'芭樂'],[60.8,69.7,-41.1,-43.6,'百香果']];
   for(const [x0,x1,z0,z1,n] of cells){const cx=(x0+x1)/2,cz=(z0+z1)/2;box(x1-x0,.45,z0-z1,wd,cx,.23,cz);box(x1-x0-.2,.05,z0-z1-.2,soil,cx,.47,cz,false,true);
@@ -2731,6 +2729,282 @@ for(const [x,z] of[[-13.4,9],[-12.9,10.8],[88,-40],[-110,-40],[-98,-44],[-56,-38
    else for(const dx of[-2.8,0,2.8])tree(cx+dx,cz,.38)}
   label('四季果園',60.6,3,-41,'lbl area')}
 }
+// ======== 校園樹木：依「樹木調查資料清冊」(屏東縣復興國小 134614，2026-12-21 匯出，127 棵) 逐棵種植。
+//   清冊的 WGS84 經緯度以相似轉換對到地圖座標（比例 1.046、旋轉 12°：校舍格線並非正南北）：控制點 = 照片建模的楓香、印度紫檀、
+//   苦楝、欖仁、校門大王椰子與可可椰子；檢核 = 18 棵菲島福木正好平行建興南路圍牆內 3～4 m、北側一排印度紫檀／蘭嶼肉桂沿北圍牆。
+//   GPS 誤差約 ±5 m：已依照片建模的樹（m=1）沿用原模型，只加上清冊資料；其餘依樹種以低多邊形模型重建（花色為花期示意）。
+//   每棵樹可點選查看樹種、原生別、編號、狀態與安全風險；「校園植物」面板列出樹種統計並可標示同種樹木。
+setLoad(70,'正在依樹木調查清冊種植校園樹木…');
+const TREE_SRC='樹木調查資料清冊（2026-12-21）';
+// code: [名稱, 原生別 n/e/x(原生/特有/外來), 高 m, 冠幅半徑 m, 樹形, 葉色[], 花色, 花量, 樹皮, 介紹]
+const TREE_SP={
+'0001':['七里香／月橘','n',2.2,1.2,'shrub',['#2f6b2c','#3a7a33'],'#f6f3e6',.25,'#6b5a45','芸香科常綠灌木，白花濃香，結紅色小果，常作綠籬。'],
+'0011':['大王椰子','e',15,3.4,'royal',['#4f8f3a','#5e9c40'],null,0,'#c9c4b8','樹幹灰白光滑如水泥柱，頂端有一段綠色葉鞘，是校門口常見的景觀樹。'],
+'0012':['大花紫薇','e',7,3.2,'round',['#3f7a34','#4d8a3c'],'#b07cd8',.35,'#8c7b6a','千屈菜科落葉喬木，夏季開紫色大花串，樹皮光滑斑駁。'],
+'0016':['大葉桃花心木','e',15,4.8,'oval',['#2f5f2a','#3a6d31','#2a5526'],null,0,'#5a4a3e','楝科高大喬木，春季換葉；木質蒴果裂開後，帶翅的種子會旋轉飄落。'],
+'0028':['小葉欖仁','e',11,4.2,'tier',['#7fb256','#8fc062','#6fa24c'],null,0,'#6e665c','使君子科落葉喬木，枝條輪生、層層水平展開，樹形像寶塔。'],
+'0060':['水黃皮','n',8,4,'round',['#3d7a30','#4b8a38','#336b2b'],'#c8b2e0',.15,'#6b5d50','豆科半落葉喬木，耐鹽抗風，春夏開淡紫色花串，結扁平莢果。'],
+'0062':['火焰木','e',10,3.6,'round',['#2f6b2c','#3b7d32','#4a8a3a'],'#f0511d',.5,'#5f4a36','紫葳科喬木，橘紅色大花像火焰；花苞裡含水，可擠出水柱。'],
+'0070':['可可椰子','e',11,3.2,'coco',['#4b8a38','#5a9a40'],null,0,'#8a7a62','也就是椰子樹，樹幹略為彎曲，果實就是椰子。'],
+'0072':['田代氏石斑木','n',1.8,1.1,'shrub',['#2d5f2a','#3a6e32'],'#f3dde3',.3,'#5a4a3e','薔薇科常綠灌木，葉厚革質，春天開白到淡粉紅色小花，果實熟時紫黑色。'],
+'0081':['光蠟樹','x',10,3.2,'airy',['#7fae55','#8fbd62','#6f9e4a'],null,0,'#8d8478','木犀科半落葉喬木，樹皮會片狀剝落而斑駁，是獨角仙最愛的樹。'],
+'0083':['印度紫檀','e',14,6,'spread',['#3f6131','#4b6e38','#56783f','#36552b'],null,0,'#3d342d','豆科高大喬木，樹冠寬闊濃密，春季開金黃色小花，結圓盤狀翅果。'],
+'0091':['竹柏','n',7,2,'cone',['#2a5a2c','#336633'],null,0,'#6b5a4a','羅漢松科常綠喬木，葉片像竹葉但沒有中肋，樹形端正。'],
+'0116':['波羅蜜','e',9,3.6,'round',['#2d5e28','#386b30'],'#9aa84a',.12,'#5e5045','桑科常綠喬木，巨大的果實直接長在樹幹上，是最大的樹生水果之一。'],
+'0125':['雨豆樹','e',13,8,'spread',['#5d8f3e','#6a9b46','#4f8236'],'#e8a0b8',.08,'#4d4036','豆科大喬木，樹冠像一把巨傘；羽狀複葉在陰天和夜晚會閉合。'],
+'0160':['苦楝','n',11,4.5,'airy',['#9fbf7c','#8fb46e','#a9c788'],'#ddd3ea',.35,'#4a3a30','楝科落葉喬木，春天開滿淡紫色小花，冬天落葉後掛著黃色果實。'],
+'0161':['茄冬','n',11,5,'round',['#3c6e2e','#4a7c36','#56863a'],null,0,'#6a4e3e','葉下珠科半常綠大喬木，三出複葉，常是廟口與土地公廟旁的老樹。'],
+'0174':['桂花','e',3.5,1.6,'round',['#2f5f2a','#3a6b30'],'#f5e6b8',.2,'#6b5d50','木犀科常綠小喬木，秋天開乳白色小花，香氣濃郁。'],
+'0179':['海南菜豆樹','e',6,2.2,'oval',['#4a8f3a','#5a9e44'],null,0,'#6b5d50','紫葳科常綠小喬木，二回羽狀複葉亮綠，常作盆栽「旺財樹」。'],
+'0198':['馬拉巴栗','e',7,2.6,'round',['#5c9a40','#6aa84a'],null,0,'#7a8a5a','錦葵科喬木，掌狀複葉，樹幹常編成辮子，盆栽叫「發財樹」。'],
+'0200':['側柏','e',4,1.3,'cone',['#4a7a34','#567f3a'],null,0,'#6b4a3a','柏科常綠喬木，扁平小枝直立排列像手掌，樹形呈圓錐形。'],
+'0213':['陰香','e',10,4,'oval',['#2f6230','#3b6e36','#4a7a3c'],null,0,'#5d5048','樟科常綠喬木，葉有三條明顯葉脈，揉碎後有肉桂香氣。'],
+'0222':['黃椰子','e',5,2,'cane',['#7aa84a','#8ab654'],null,0,'#c9b860','叢生型棕櫚，莖稈金黃色帶環紋，常作綠籬或盆栽。'],
+'0242':['菲島福木','n',7,1.9,'column',['#1f4d24','#275a2a','#2f652e'],null,0,'#4a3c30','藤黃科常綠喬木，葉厚而油亮，樹形整齊、耐風，常種成防風樹籬。'],
+'0250':['黃金風鈴木','e',8,3.2,'airy',['#5f9a44','#6aa64c','#4f8a3a'],'#f7c81e',.35,'#6b5d50','紫葳科落葉喬木，春天落葉後，滿樹開出金黃色風鈴狀的花。'],
+'0255':['黃槿','n',7,3.6,'round',['#4a8a36','#5a9a40','#3f7a30'],'#f5d84a',.15,'#5e5045','錦葵科常綠喬木，葉子心形，黃花中心暗紅；早年用葉片墊粿。'],
+'0261':['楓香','n',12,3,'airy',['#7f9a4e','#8faa58','#6f8c45','#c9a14a'],null,0,'#5a524a','蕈樹科落葉喬木，葉子掌狀三裂，入冬後轉成黃、紅色。'],
+'0264':['稜果榕','n',7,3,'round',['#3a6e30','#46803a'],null,0,'#6e6458','桑科常綠小喬木，隱花果有縱稜，成串長在枝幹上。'],
+'0268':['榕樹','n',11,6,'spread',['#2c5e28','#376b2f','#2a5426','#41763a'],null,0,'#6a5e52','桑科常綠大喬木，會長出氣生根，樹冠濃密，是最常見的遮蔭大樹。'],
+'0289':['臺灣海桐','n',3.2,1.7,'round',['#3c6e30','#4a7c38'],'#f4f1e2',.2,'#6b5d50','海桐科常綠小喬木，濱海原生樹種，耐鹽抗風，春季開白花。'],
+'0296':['臺灣櫸','n',12,4.5,'vase',['#5f8f3e','#6c9c48','#c08a3a'],null,0,'#7a6e62','榆科落葉喬木，木材堅硬是一級木；秋冬葉色轉為黃褐。'],
+'0299':['扇葉蒲葵','n',7,2.6,'fan',['#4f8a3a','#5a9644'],null,0,'#6b5a48','棕櫚科，掌狀大扇葉，葉片可以做成蒲扇。'],
+'0306':['鳳凰木','e',10,7,'spread',['#6aa848','#78b452','#5e9a40'],'#e8361e',.45,'#6e6458','豆科落葉大喬木，羽狀複葉細緻，初夏開滿火紅色花，象徵畢業季。'],
+'0312':['樟樹','n',13,5.5,'round',['#5d9a3c','#6aa646','#4f8c34'],null,0,'#5a4a3e','樟科常綠大喬木，全株有樟腦香氣，是臺灣最具代表性的原生樹種之一。'],
+'0314':['緬梔','e',4.5,2.6,'frangi',['#5f9a40','#6aa848'],'#fbf6e8',.5,'#8d7f6c','夾竹桃科落葉小喬木，枝條肥厚，花白心黃、香氣宜人，又叫雞蛋花。'],
+'0328':['龍柏','e',4.5,1.1,'twist',['#2f6a2b','#2a5f28'],null,0,'#5a4a3e','柏科常綠喬木，枝葉螺旋狀扭轉向上，像盤繞的龍。'],
+'0344':['藍花楹','e',9,4,'airy',['#6aa448','#78b052','#5e9840'],'#8f7fe0',.4,'#6b5d50','紫葳科落葉喬木，羽狀複葉細緻如蕨，春末開滿藍紫色花。'],
+'0346':['瓊崖海棠','n',8,3.4,'oval',['#22502a','#2c5e30'],'#f6f2e0',.1,'#5e5045','胡桐科常綠喬木，葉厚而有平行細脈，濱海原生樹種。'],
+'0356':['麵包樹','e',11,4.4,'round',['#2e6a2c','#3a7832'],null,0,'#6e6458','桑科常綠喬木，葉片大而深裂，果實可以煮來吃。'],
+'0358':['蘭嶼肉桂','x',6,2.2,'oval',['#2f6230','#3b6e36','#8a4a3a'],null,0,'#5d5048','樟科常綠小喬木，臺灣特有種，原生於蘭嶼；新葉紅褐色，葉有三出脈。'],
+'0373':['欖仁樹','n',11,4.8,'tier',['#2f6b2c','#3b7d32','#4a8a3a','#b5562e'],null,0,'#5a4330','使君子科落葉喬木，枝條輪生平展；冬天葉子轉紅後落葉。'],
+'0381':['大葉羅漢松','n',4,1.5,'podo',['#2e5e2c','#3a6c34'],null,0,'#6b5a4a','羅漢松科常綠喬木，種子下方有紅紫色肉質種托，形狀像羅漢。'],
+'0492':['風鈴木','e',7,2.8,'airy',['#5f9a44','#6aa64c'],'#ee8fbf',.35,'#6b5d50','紫葳科落葉喬木，春季開粉紅到淡紫色的風鈴狀花朵。'],
+'0740':['金露花','e',1.6,1.1,'shrub',['#6aa848','#78b452'],'#e6a21e',.35,'#6b5d50','馬鞭草科常綠灌木，開藍紫色小花，結成串的金黃色小果，常作綠籬。']};
+const TREE_ORIGIN={n:['原生種','#3ddc84'],x:['特有種','#f2b705'],e:['外來種','#9db7c9']};
+// [code, 編號, 經度, 緯度, x, z, 狀態, 註記, 安全風險, 新植, 備註, m(沿用照片模型), 比例]
+const TREE_DB=[
+["0001","134614-839656",120.4848741,22.6594018,-120.8,53.6,"正常","無","無風險","否","",0],
+["0001","134614-839657",120.4849296,22.6591492,-108.9,81.0,"正常","無","無風險","否","",0],
+["0011","134614-442071",120.4868567,22.6593369,85.2,14.6,"正常","無","無風險","否","",1],
+["0011","134614-442082",120.4867668,22.6593691,83.4,18.6,"正常","無","無風險","否","",1],
+["0012","134614-442189",120.4850301,22.6595365,-107.6,34.9,"正常","無","無風險","否","",0],
+["0016","134614-442117",120.4851293,22.6599235,-106.5,-11.1,"正常","無","無風險","否","",0],
+["0016","134614-442264",120.4849134,22.6593728,-116.0,56.0,"正常","無","無風險","否","",0],
+["0028","134614-442053",120.4866944,22.659426,65.9,12.8,"正常","無","無風險","否","",0,1.05],
+["0060","134614-442057",120.4866408,22.6593345,63.3,20.1,"正常","無","無風險","否","",0,1.25],
+["0060","134614-442115",120.4859917,22.6597651,-12.0,-12.4,"正常","無","無風險","否","",0],
+["0062","134614-442107",120.4860319,22.659749,-15.6,-7.6,"正常","無","無風險","否","",1],
+["0062","134614-442237",120.4862029,22.6594987,15.8,12.6,"正常","無","無風險","否","",0,0.55],
+["0070","134614-442065",120.486689,22.6593159,76.5,21.5,"正常","無","無風險","否","2023/01/11修正",1],
+["0070","134614-442276",120.4851784,22.6591582,-83.0,74.4,"正常","無","無風險","否","修改日期:2023/01/11",0],
+["0072","134614-839652",120.4868324,22.6599331,72.3,-50.2,"正常","無","無風險","否","",0],
+["0081","134614-442152",120.4848155,22.6598926,-138.6,-0.6,"正常","無","無風險","否","",0],
+["0081","134614-442158",120.4848062,22.6598406,-138.5,5.5,"正常","無","無風險","否","",0],
+["0081","134614-442163",120.4847954,22.6597973,-138.6,10.6,"正常","無","無風險","否","",0],
+["0081","134614-442184",120.4848075,22.6597057,-135.1,20.7,"正常","無","無風險","否","",0],
+["0083","134614-441975",120.4864973,22.6598307,39.5,-31.1,"正常","無","無風險","否","",0],
+["0083","134614-442040",120.4856316,22.6601837,-59.9,-51.7,"正常","無","無風險","否","",0],
+["0083","134614-442045",120.4856054,22.6601893,-62.8,-51.8,"正常","無","無風險","否","",0],
+["0083","134614-442046",120.4854713,22.6602326,-78.0,-53.7,"正常","無","無風險","否","",0],
+["0083","134614-442049",120.4855518,22.6602045,-68.8,-52.3,"正常","無","無風險","否","",0],
+["0083","134614-442051",120.4855116,22.6602169,-73.4,-52.8,"正常","無","無風險","否","",0],
+["0083","134614-442052",120.4854809,22.659513,-54.7,27.3,"正常","棲地狀況不良","有風險但無立即危害","否","",1],
+["0083","134614-442058",120.4854675,22.6594193,-55.4,39.8,"正常","棲地狀況不良","有風險但無立即危害","否","",1],
+["0083","134614-442085",120.4853077,22.6602664,-96.0,-53.9,"正常","無","無風險","否","",0],
+["0083","134614-442089",120.4852675,22.66028,-100.5,-54.5,"正常","無","無風險","否","",0],
+["0083","134614-442315",120.4858348,22.6600776,-36.0,-44.3,"正常","無","無風險","否","",0],
+["0083","134614-442319",120.4858643,22.6600696,-32.7,-44.0,"正常","無","無風險","否","",0],
+["0083","134614-442330",120.48613,22.6600096,-3.4,-43.2,"正常","無","無風險","否","",0],
+["0083","134614-442334",120.486094,22.6600259,-7.5,-44.2,"正常","無","無風險","否","",0],
+["0091","134614-442252",120.4862458,22.6595421,20.0,7.2,"正常","無","無風險","否","",0],
+["0116","134614-442007",120.4856946,22.6600874,-57.6,-40.2,"正常","無","無風險","否","",0],
+["0125","134614-442281",120.4855518,22.6593307,-47.9,46.6,"正常","無","無風險","否","",0],
+["0160","134614-441990",120.48571,22.6600869,-54.4,-41.6,"正常","無","無風險","否","",1],
+["0160","134614-442103",120.4868493,22.6593199,88.8,18.8,"正常","無","無風險","否","",0],
+["0161","134614-442110",120.484888,22.6602008,-138.5,-37.1,"正常","無","無風險","否","",0],
+["0161","134614-442218",120.485985,22.6595854,-6.6,11.8,"正常","無","無風險","否","",0],
+["0161","134614-442269",120.4850584,22.65919,-96.3,73.5,"正常","無","無風險","否","",0],
+["0174","134614-839655",120.4858373,22.6595839,-23.9,11.6,"正常","無","無風險","否","",0],
+["0179","134614-442339",120.485132,22.6599768,-107.5,-17.2,"正常","無","無風險","否","",0],
+["0198","134614-442133",120.4858267,22.659853,-31.5,-18.7,"正常","無","無風險","否","",0],
+["0198","134614-442139",120.4858026,22.6598221,-33.3,-14.6,"正常","無","無風險","否","",0],
+["0200","134614-442010",120.4868983,22.6597367,84.0,-29.4,"正常","無","無風險","否","",0],
+["0213","134614-441983",120.4869881,22.6597658,92.7,-34.7,"正常","無","無風險","否","",0],
+["0222","134614-442013",120.4868889,22.6599149,78.7,-49.4,"正常","無","無風險","否","",0],
+["0222","134614-442076",120.486787,22.6593004,82.7,22.4,"正常","無","無風險","否","",0],
+["0242","134614-442068",120.4854457,22.6592662,-57.5,56.2,"正常","無","無風險","否","",0],
+["0242","134614-442099",120.4854244,22.6592597,-59.5,57.5,"正常","無","無風險","否","",0],
+["0242","134614-442106",120.4854059,22.6592516,-61.3,58.8,"正常","無","無風險","否","",0],
+["0242","134614-442112",120.4853907,22.6592436,-62.7,60.0,"正常","無","無風險","否","",0],
+["0242","134614-442119",120.4853733,22.6592376,-64.4,61.1,"正常","無","無風險","否","",0],
+["0242","134614-442122",120.4853565,22.6592284,-65.9,62.5,"正常","無","無風險","否","",0],
+["0242","134614-442129",120.4853358,22.6592226,-68.0,63.6,"正常","無","無風險","否","",0],
+["0242","134614-442134",120.4853176,22.6592159,-69.7,64.8,"正常","無","無風險","否","",0],
+["0242","134614-442138",120.4852973,22.6592075,-71.6,66.2,"正常","無","無風險","否","",0],
+["0242","134614-442145",120.4852743,22.6591977,-73.8,67.8,"正常","無","無風險","否","",0],
+["0242","134614-442161",120.4852498,22.6591857,-76.1,69.7,"正常","無","無風險","否","",0],
+["0242","134614-442172",120.4852186,22.6591688,-79.0,72.3,"正常","無","無風險","否","",0],
+["0242","134614-442186",120.4851763,22.6591551,-83.1,74.8,"正常","無","無風險","否","",0],
+["0242","134614-442196",120.4851452,22.659141,-86.0,77.1,"正常","無","無風險","否","",0],
+["0242","134614-442202",120.4851108,22.6591326,-89.5,78.8,"正常","無","無風險","否","",0],
+["0242","134614-442210",120.4850771,22.6591152,-92.6,81.5,"正常","無","無風險","否","",0],
+["0242","134614-442217",120.4850464,22.6591021,-95.5,83.7,"正常","無","無風險","否","",0],
+["0242","134614-442232",120.4850149,22.6590972,-98.7,85.0,"正常","無","無風險","否","",0],
+["0250","134614-442016",120.4855773,22.6600325,-62.0,-33.4,"正常","無","無風險","否","",0],
+["0250","134614-442022",120.485592,22.6600721,-61.4,-38.2,"正常","無","無風險","否","",0],
+["0250","134614-442026",120.4856014,22.6601157,-61.5,-43.4,"正常","無","無風險","否","",0],
+["0250","134614-442070",120.4854673,22.6601624,-76.7,-45.7,"正常","無","無風險","否","",0],
+["0250","134614-442072",120.4854204,22.6601797,-82.0,-46.6,"正常","無","無風險","否","",0],
+["0250","134614-442074",120.4853775,22.6601933,-86.9,-47.2,"正常","無","無風險","否","",0],
+["0250","134614-442092",120.4862452,22.6596884,16.3,-8.4,"正常","無","無風險","否","",0],
+["0250","134614-442230",120.4860862,22.6595334,3.5,11.7,"正常","無","無風險","否","",0],
+["0255","134614-442100",120.4862063,22.6596958,6.8,-9.6,"正常","無","無風險","否","",0],
+["0255","134614-442123",120.4859367,22.6597837,-18.3,-13.3,"正常","無","無風險","否","",0],
+["0261","134614-441981",120.4856349,22.6598988,-55.2,-24.6,"正常","無","無風險","否","",0],
+["0261","134614-442020",120.4855641,22.6597257,-54.3,-4.6,"正常","棲地狀況不良","有風險但無立即危害","否","",1],
+["0261","134614-442030",120.485558,22.6597013,-54.2,4.2,"正常","棲地狀況不良","有風險但無立即危害","否","",1],
+["0261","134614-442035",120.4855492,22.6596847,-54.4,9.3,"正常","棲地狀況不良","有風險但無立即危害","否","",0],
+["0261","134614-442043",120.4855385,22.6596522,-54.3,14.4,"正常","棲地狀況不良","有風險但無立即危害","否","",1],
+["0264","134614-442019",120.4868755,22.6599359,76.8,-51.5,"正常","無","無風險","否","",0],
+["0268","134614-441974",120.4870605,22.6597262,92.0,-27.4,"正常","無","無風險","否","",0],
+["0268","134614-442015",120.4867923,22.6597787,66.7,-21.4,"正常","無","無風險","否","",0,1.15],
+["0268","134614-442150",120.4858281,22.6597614,-29.1,-8.3,"正常","無","無風險","否","",0],
+["0289","134614-839651",120.4865547,22.6592645,59.2,31.7,"正常","無","無風險","否","",0],
+["0296","134614-442147",120.484833,22.6599235,-137.7,-4.5,"正常","無","無風險","否","",0],
+["0299","134614-442077",120.4868312,22.6593481,86.2,16.1,"正常","無","無風險","否","",0],
+["0306","134614-442253",120.4849623,22.6590899,-104.0,87.0,"正常","無","無風險","否","",0],
+["0312","134614-442067",120.4868473,22.6593877,84.6,9.6,"正常","無","無風險","否","",0],
+["0312","134614-442136",120.4848598,22.6600263,-137.3,-16.7,"正常","無","無風險","是","202410山陀兒風災",0],
+["0312","134614-442141",120.4848424,22.6599718,-137.8,-10.2,"正常","無","無風險","否","",0],
+["0312","134614-442144",120.4857999,22.6597998,-33.0,-12.1,"正常","無","無風險","否","",0],
+["0312","134614-442211",120.485926,22.6595724,-14.3,10.9,"正常","無","無風險","否","",0],
+["0312","134614-442263",120.486227,22.6595322,18.3,8.7,"正常","無","無風險","否","",0],
+["0314","134614-441997",120.485699,22.6600994,-57.4,-45.6,"正常","無","無風險","否","",0],
+["0314","134614-442004",120.4868889,22.6596921,84.0,-24.2,"正常","無","無風險","否","",0],
+["0314","134614-442029",120.4868996,22.6599446,79.1,-53.0,"正常","無","無風險","否","",0],
+["0314","134614-442166",120.485757,22.6595201,-31.6,16.6,"正常","無","無風險","否","",1],
+["0314","134614-442191",120.4848249,22.6596649,-132.3,25.0,"正常","無","無風險","否","",0],
+["0314","134614-442206",120.4848665,22.6595745,-125.8,34.3,"正常","無","無風險","否","",0],
+["0328","134614-442188",120.4858871,22.6596005,-25.0,16.4,"正常","無","無風險","否","",1],
+["0344","134614-441996",120.4870163,22.6595931,99.8,-15.8,"正常","無","無風險","否","",0],
+["0344","134614-442000",120.4870082,22.6595547,99.9,-11.3,"正常","無","無風險","否","",0],
+["0344","134614-442285",120.4849474,22.6592142,-108.6,73.2,"正常","無","無風險","否","",0],
+["0346","134614-442204",120.48593,22.6595783,-14.0,10.1,"正常","無","無風險","否","",0],
+["0356","134614-442212",120.4850194,22.6594854,-107.5,40.9,"正常","無","無風險","否","",0],
+["0358","134614-442033",120.4868621,22.6599421,75.2,-51.9,"正常","無","無風險","否","",0],
+["0358","134614-442055",120.4854325,22.6602428,-82.3,-54.0,"正常","無","無風險","否","",0],
+["0358","134614-442059",120.4854043,22.6602515,-85.5,-54.3,"正常","無","無風險","否","",0],
+["0358","134614-442063",120.4854691,22.6592761,-55.2,54.6,"正常","棲地狀況不良","有風險但無立即危害","否","",0],
+["0358","134614-442095",120.4851723,22.660322,-111.5,-54.8,"正常","無","無風險","否","",0],
+["0358","134614-442102",120.4851321,22.6603307,-116.0,-54.8,"正常","無","無風險","否","",0],
+["0358","134614-442201",120.4848598,22.6595906,-126.8,32.6,"正常","無","無風險","否","",0],
+["0358","134614-442220",120.4848746,22.6595238,-123.7,39.8,"正常","無","無風險","否","",0],
+["0358","134614-442246",120.4848947,22.6594483,-119.8,47.9,"正常","無","無風險","否","",0],
+["0358","134614-442251",120.484896,22.6594198,-118.9,51.1,"正常","無","無風險","否","",0],
+["0358","134614-442257",120.484904,22.6594013,-117.6,53.0,"正常","無","無風險","否","",0],
+["0373","134614-442025",120.4868406,22.6598369,75.5,-39.5,"傾斜","無","無風險","否","",0],
+["0373","134614-442247",120.4861928,22.6595495,11.2,12.3,"正常","無","無風險","否","",1],
+["0381","134614-839658",120.4865328,22.6592825,56.5,30.1,"正常","無","無風險","否","",0],
+["0492","134614-442031",120.4855458,22.660133,-67.8,-44.1,"正常","無","無風險","否","",0],
+["0492","134614-442323",120.4859555,22.660043,-22.5,-43.0,"正常","無","無風險","否","",0],
+["0492","134614-442332",120.4859099,22.6600588,-27.7,-43.8,"正常","無","無風險","否","",0],
+["0740","134614-442157",120.485749,22.6595981,-33.5,11.9,"正常","無","無風險","否","",0],
+["0740","134614-442179",120.4858629,22.6595783,-21.1,11.6,"正常","無","無風險","否","",0]];
+const treeRecs=[];
+{const rnd=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+ const MC=new Map(),LM=(c,o={})=>{const k=c+JSON.stringify(o);if(!MC.has(k))MC.set(k,M(c,{roughness:.9,flatShading:true,...o}));return MC.get(k)};
+ // fronds: a drooping tapered strip along +x (length 1); fans: a pleated half disc facing +x
+ const frondG=(()=>{const n=8,p=[],ix=[];for(let i=0;i<=n;i++){const t=i/n,w=.16*Math.sin(Math.PI*Math.min(1,t*1.15+.05)),y=-.55*t*t;p.push(t,y+.03,-w,t,y-.02,0,t,y+.03,w)}
+   for(let i=0;i<n;i++){const a=i*3;ix.push(a,a+1,a+4,a,a+4,a+3,a+1,a+2,a+5,a+1,a+5,a+4)}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setIndex(ix);g.computeVertexNormals();return g})();
+ const fanG=(()=>{const n=14,p=[0,0,0],ix=[];for(let i=0;i<=n;i++){const a=-1.6+3.2*i/n,r=i%2?.86:1;p.push(Math.cos(a)*r*.35+.5,(i%2?.04:-.04)-.1,Math.sin(a)*r*.55)}for(let i=1;i<=n;i++)ix.push(0,i,i+1);
+   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setIndex(ix);g.computeVertexNormals();return g})();
+ const G={blob:new THREE.IcosahedronGeometry(1,1),flower:new THREE.IcosahedronGeometry(1,0),cyl:new THREE.CylinderGeometry(.7,1,1,7),cone:new THREE.ConeGeometry(1,1,9),frond:frondG,fan:fanG,ball:new THREE.SphereGeometry(1,8,6)};
+ let tile='';const IB=new Map(),q=new THREE.Object3D(),UP=new THREE.Vector3(0,1,0),_a=new THREE.Vector3(),_b=new THREE.Vector3();
+ const put=(gk,mat,x,y,z,sx,sy,sz,rx=0,ry=0,rz=0,col=true)=>{q.position.set(x,y,z);q.rotation.set(rx,ry,rz);q.scale.set(sx,sy,sz);q.updateMatrix();const k=gk+'|'+mat.uuid+'|'+tile;
+  let b=IB.get(k);if(!b)IB.set(k,b={g:G[gk],m:mat,l:[],col});b.l.push(q.matrix.clone())};
+ const seg=(mat,A,B,r,gk='cyl')=>{_a.set(...A);_b.set(...B);const L=_a.distanceTo(_b);q.position.copy(_a).add(_b).multiplyScalar(.5);q.quaternion.setFromUnitVectors(UP,_b.clone().sub(_a).normalize());q.scale.set(r,L,r);q.updateMatrix();
+  const k=gk+'|'+mat.uuid+'|'+tile;let b=IB.get(k);if(!b)IB.set(k,b={g:G[gk],m:mat,l:[],col:true});b.l.push(q.matrix.clone())};
+ // one tree (instances bucketed per 32 m tile, so walk-mode collision and culling stay local): crown blobs around limb tips + flowers on the crown surface
+ function plant(t,i){const [code,,,,x,z]=t;tile=Math.floor(x/32)+','+Math.floor(z/32);const sp=TREE_SP[code],R=rnd(+t[1].slice(-6)*7+13),s=(t[12]||1)*(.88+R()*.24),h=sp[2]*s,r=sp[3]*s,kind=sp[4];
+  const leaf=sp[5].map(c=>LM(c)),bark=LM(sp[8],{flatShading:false,roughness:.95}),fl=sp[6]?LM(sp[6],{emissive:sp[6],emissiveIntensity:.08}):null;
+  const pick=()=>leaf[(R()*leaf.length)|0],blobs=[];
+  const crown=(cx,cy,cz,rx,ry,rz,n,b0,b1)=>{for(let k=0;k<n;k++){const u=R()*6.283,v=Math.acos(2*R()-1),d=Math.cbrt(R())*.75,bs=(b0+R()*(b1-b0));
+    const px=cx+Math.sin(v)*Math.cos(u)*rx*d,py=cy+Math.cos(v)*ry*d,pz=cz+Math.sin(v)*Math.sin(u)*rz*d;put('blob',pick(),px,py,pz,bs,bs*.82,bs,R()*3,R()*3,0);blobs.push([px,py,pz,bs])}};
+  const flowers=(n)=>{if(!fl||!n)return;for(let k=0;k<n;k++){const [bx,by,bz,bs]=blobs[(R()*blobs.length)|0],u=R()*6.283,e=R()*1.2,fs=.13+R()*.1;
+    put('flower',fl,bx+Math.cos(u)*Math.cos(e)*bs*.92,by+Math.sin(e)*bs*.78,bz+Math.sin(u)*Math.cos(e)*bs*.92,fs,fs,fs,R()*3,R()*3,0,false)}};
+  const limbs=(h0,tips,r0)=>{seg(bark,[x,0,z],[x,h0,z],r0);for(const [tx,ty,tz] of tips){const mx=x+(tx-x)*.5+(R()-.5)*.4,mz=z+(tz-z)*.5+(R()-.5)*.4,my=h0+(ty-h0)*.55;seg(bark,[x,h0*.97,z],[mx,my,mz],r0*.55);seg(bark,[mx,my,mz],[tx,ty,tz],r0*.32)}};
+  const tipsAround=(n,h0,rr,y0,y1)=>{const a0=R()*6.283,o=[];for(let k=0;k<n;k++){const a=a0+k/n*6.283+(R()-.5)*.6,d=rr*(.55+R()*.45);o.push([x+Math.cos(a)*d,y0+R()*(y1-y0),z+Math.sin(a)*d])}return o};
+  const tr=Math.max(.1,r*.045+h*.01);
+  if(kind==='round'||kind==='oval'||kind==='column'){const h0=kind==='column'?h*.18:h*(.3+R()*.08),cy=h0+(h-h0)*.55,rx=kind==='column'?r*1.05:r*(kind==='oval'?.95:1.1),ry=(h-h0)*.58;
+    const tips=tipsAround(kind==='column'?2:4,h0,rx*.5,cy-ry*.2,cy+ry*.3);limbs(h0,tips,tr);
+    crown(x,cy,z,rx,ry,rx,Math.round(kind==='column'?14:9+r*2.2),r*(kind==='column'?.36:.32),r*(kind==='column'?.52:.5));flowers(Math.round(sp[7]*60*r/3))}
+  else if(kind==='spread'){const h0=h*.32,tips=tipsAround(6,h0,r*.7,h*.6,h*.78);limbs(h0,tips,tr*1.2);
+    for(const [tx,ty,tz] of tips)crown(tx,ty+.4,tz,r*.42,h*.13,r*.42,5,r*.2,r*.32);crown(x,h*.8,z,r*.55,h*.1,r*.55,6,r*.22,r*.32);flowers(Math.round(sp[7]*110*r/5))}
+  else if(kind==='airy'){const h0=h*(.3+R()*.08),tips=tipsAround(5,h0,r*.75,h*.62,h*.92);limbs(h0,tips,tr);
+    for(const [tx,ty,tz] of tips)crown(tx,ty,tz,r*.42,h*.12,r*.42,4,r*.16,r*.27);flowers(Math.round(sp[7]*70*r/3))}
+  else if(kind==='tier'){seg(bark,[x,0,z],[x,h*.9,z],tr);const nt=4;for(let k=0;k<nt;k++){const y=h*(.38+k*.17),rr=r*(1-k*.2);
+    for(let j=0;j<5;j++){const a=j/5*6.283+k+R()*.5;seg(bark,[x,y,z],[x+Math.cos(a)*rr*.8,y+.25,z+Math.sin(a)*rr*.8],tr*.35)}
+    for(let j=0;j<7;j++){const a=R()*6.283,d=rr*(.2+R()*.65),bs=rr*(.32+R()*.15);put('blob',pick(),x+Math.cos(a)*d,y+.35,z+Math.sin(a)*d,bs,bs*.32,bs,0,R()*3,0)}}}
+  else if(kind==='vase'){const h0=h*.25,tips=tipsAround(6,h0,r*.75,h*.72,h*.9);for(const tp of tips)seg(bark,[x,h0,z],tp,tr*.45);seg(bark,[x,0,z],[x,h0,z],tr*1.1);
+    for(const [tx,ty,tz] of tips)crown(tx,ty,tz,r*.4,h*.12,r*.4,4,r*.2,r*.3);crown(x,h*.86,z,r*.5,h*.08,r*.5,4,r*.22,r*.3)}
+  else if(kind==='cone'){seg(bark,[x,0,z],[x,h*.3,z],tr);const nl=4;for(let k=0;k<nl;k++){const y0=h*(.18+k*.19),hh=h*(.42-k*.05),rr=r*(1-k*.2);put('cone',pick(),x+(R()-.5)*.15,y0+hh/2,z+(R()-.5)*.15,rr,hh,rr,0,R()*3,0)}}
+  else if(kind==='twist'){seg(bark,[x,0,z],[x,.6,z],tr);const n=9;for(let k=0;k<n;k++){const t=k/(n-1),a=t*9+R(),rr=r*(1.05-t*.75),y=.6+t*(h-1.1);
+    put('blob',pick(),x+Math.cos(a)*rr*.35,y+.4,z+Math.sin(a)*rr*.35,rr*.75,rr*.95,rr*.75,0,a,.25)}}
+  else if(kind==='podo'){seg(bark,[x,0,z],[x,h*.75,z],tr);for(let k=0;k<6;k++){const a=k*2.1+R(),y=h*(.35+k*.1),d=k===5?0:r*(.7-k*.08);const p=[x+Math.cos(a)*d,y,z+Math.sin(a)*d];if(d)seg(bark,[x,y-.3,z],p,tr*.4);
+    const bs=r*(.42-k*.03);put('blob',pick(),p[0],p[1]+.15,p[2],bs,bs*.6,bs,0,R()*3,0)}}
+  else if(kind==='frangi'){const h0=h*.3;seg(bark,[x,0,z],[x,h0,z],tr*1.2);const tips=tipsAround(6,h0,r*.75,h*.72,h*.95);
+    for(const [tx,ty,tz] of tips){const mx=x+(tx-x)*.5,mz=z+(tz-z)*.5,my=h0+(ty-h0)*.45;seg(bark,[x,h0,z],[mx,my,mz],tr*.7);seg(bark,[mx,my,mz],[tx,ty,tz],tr*.5);
+     crown(tx,ty+.15,tz,.4,.15,.4,2,.42,.55);if(fl)for(let k=0;k<5;k++){const a=R()*6.283;put('flower',fl,tx+Math.cos(a)*.35,ty+.45+R()*.15,tz+Math.sin(a)*.35,.12,.08,.12,0,0,0,false)}}}
+  else if(kind==='shrub'){const n=3+((R()*3)|0);for(let k=0;k<n;k++){const a=R()*6.283,d=r*.45*R(),bs=r*(.5+R()*.25);put('blob',pick(),x+Math.cos(a)*d,bs*.75,z+Math.sin(a)*d,bs,h/r*bs*.55,bs,R()*3,R()*3,0);blobs.push([x+Math.cos(a)*d,bs*.75,z+Math.sin(a)*d,bs])}
+    flowers(Math.round(sp[7]*30))}
+  else{// palms
+   const fronds=(cx,cy,cz,n,L,droop,mat)=>{const a0=R()*6.283;for(let k=0;k<n;k++){const up=k<n*.3;put('frond',mat||pick(),cx,cy,cz,L*(up?.8:1),L*(up?.5:1),L,0,a0+k/n*6.283+(R()-.5)*.3,up?.5:-.15-droop*R())}};
+   if(kind==='royal'){seg(bark,[x,0,z],[x,h*.5,z],.34*s);seg(bark,[x,h*.5,z],[x,h*.8,z],.3*s);seg(LM('#6f9a4a',{flatShading:false}),[x,h*.8,z],[x,h*.93,z],.24*s);fronds(x,h*.93,z,12,3.6*s,.3)}
+   else if(kind==='coco'){const a=R()*6.283,lx=Math.cos(a)*h*.12,lz=Math.sin(a)*h*.12,m=[x+lx*.4,h*.5,z+lz*.4],tp=[x+lx,h,z+lz];seg(bark,[x,0,z],m,.24*s);seg(bark,m,tp,.19*s);fronds(tp[0],tp[1],tp[2],13,3.4*s,.5);
+    for(let k=0;k<5;k++){const b=R()*6.283;put('ball',LM('#9a8a3a'),tp[0]+Math.cos(b)*.3,tp[1]-.35,tp[2]+Math.sin(b)*.3,.18,.2,.18)}}
+   else if(kind==='cane'){const n=7;for(let k=0;k<n;k++){const a=R()*6.283,d=R()*.5,hh=h*(.45+R()*.55),tx=x+Math.cos(a)*(d+.25),tz=z+Math.sin(a)*(d+.25);seg(bark,[x+Math.cos(a)*d,0,z+Math.sin(a)*d],[tx,hh,tz],.06);fronds(tx,hh,tz,5,1.5,.4)}}
+   else if(kind==='fan'){seg(bark,[x,0,z],[x,h*.82,z],.26*s);const n=16,a0=R()*6.283;for(let k=0;k<n;k++){const a=a0+k/n*6.283,el=k<5?.9:k<11?.25:-.35,L=1.4*s,px=x+Math.cos(a)*Math.cos(el)*L,py=h*.84+Math.sin(el)*L,pz=z+Math.sin(a)*Math.cos(el)*L;
+     seg(bark,[x,h*.82,z],[px,py,pz],.035,'cyl');put('fan',pick(),px,py,pz,1.6*s,1.6*s,1.6*s,0,-a,el*.6)}}}
+  // invisible pick proxy (crown-sized), carries the record index
+  const pr=new THREE.Mesh(new THREE.CylinderGeometry(Math.max(r,.9)*.85,Math.max(r,.9)*.85,h,8),new THREE.MeshBasicMaterial());pr.visible=false;pr.position.set(x,h/2,z);pr.userData.tree=i;pr.userData.noCol=true;scene.add(pr);pickables.push(pr);
+  return h}
+ TREE_DB.forEach((t,i)=>{const sp=TREE_SP[t[0]];let h=sp[2]*(t[12]||1);
+  if(!t[11])h=plant(t,i);else{const pr=new THREE.Mesh(new THREE.CylinderGeometry(Math.max(sp[3],.9)*.85,Math.max(sp[3],.9)*.85,h,8),new THREE.MeshBasicMaterial());pr.visible=false;pr.position.set(t[4],h/2,t[5]);pr.userData.tree=i;pr.userData.noCol=true;scene.add(pr);pickables.push(pr)}
+  treeRecs.push({i,t,sp,h})});
+ for(const b of IB.values()){const im=new THREE.InstancedMesh(b.g,b.m,b.l.length);b.l.forEach((m,k)=>im.setMatrixAt(k,m));im.castShadow=b.col;im.receiveShadow=true;if(!b.col)im.userData.noCol=true;im.userData.treeMesh=true;scene.add(im)}}
+// ---- tree info, species highlight (rings + name tags), 校園植物 panel
+const treeMarks=[];let treeMarkT=0;
+function clearTreeMarks(){treeMarks.forEach(o=>{scene.remove(o);if(o.isCSS2DObject)o.element.remove()});treeMarks.length=0}
+function markTrees(list,names){clearTreeMarks();const rm=new THREE.MeshBasicMaterial({color:'#ffd60a',transparent:true,opacity:.9,side:THREE.DoubleSide,depthWrite:false});
+ for(const r of list){const rad=Math.max(r.sp[3]*(r.t[12]||1),.9)*.9;const g=new THREE.Mesh(new THREE.RingGeometry(rad,rad+.35,40),rm);g.rotation.x=-Math.PI/2;g.position.set(r.t[4],.2,r.t[5]);g.renderOrder=5;g.userData.noCol=true;scene.add(g);treeMarks.push(g);
+  if(names&&!treeMarks.some(m=>m.isCSS2DObject&&Math.hypot(m.position.x-r.t[4],m.position.z-r.t[5])<12)){const o=label(r.sp[0],r.t[4],r.h+1.2,r.t[5],'lbl tree');areaLabels.splice(areaLabels.indexOf(o),1);treeMarks.push(o)}}}
+function treeFly(list){if(!list.length)return;let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;list.forEach(r=>{x0=Math.min(x0,r.t[4]);x1=Math.max(x1,r.t[4]);z0=Math.min(z0,r.t[5]);z1=Math.max(z1,r.t[5])});
+ const cx=(x0+x1)/2,cz=(z0+z1)/2,d=Math.max(28,Math.hypot(x1-x0,z1-z0)*1.1);flyTo(new THREE.Vector3(cx+d*.35,d*.9,cz+d*.75),new THREE.Vector3(cx,0,cz))}
+function showTree(i){const r=treeRecs[i],[code,id,lon,lat,,,st,note,risk,nw,rem]=r.t,sp=r.sp,o=TREE_ORIGIN[sp[1]],same=treeRecs.filter(q=>q.t[0]===code);
+ markTrees([r],false);
+ const rc=risk==='無風險'?'#3ddc84':'#ff9f0a';
+ showInfo(`<h3>${sp[0]}</h3><p><span class="chip" style="background:${o[1]}">${o[0]}</span> 樹木編號 ${id}</p><p>${sp[9]}</p>`+
+  `<div class="row"><span>樹木狀態</span><b>${st}</b></div><div class="row"><span>樹木註記</span><b>${note}</b></div>`+
+  `<div class="row"><span>安全風險</span><b style="color:${rc}">${risk}</b></div><div class="row"><span>是否為新植</span><b>${nw}</b></div>`+(rem?`<div class="row"><span>備註</span><b>${rem}</b></div>`:'')+
+  `<div class="row"><span>座標</span><b style="font-size:12px">${lat.toFixed(6)}, ${lon.toFixed(6)}</b></div>`+
+  `<div class="rooms" style="margin-top:8px"><button data-sp="${code}">標示校園內全部 ${same.length} 棵${sp[0]}</button><button data-plants>校園植物總覽</button></div>`+
+  `<p style="font-size:11px;color:#9cb">資料來源：${TREE_SRC}。樹形與花色為示意。</p>`)}
+function showPlants(){const cnt={},og={n:0,x:0,e:0};treeRecs.forEach(r=>{cnt[r.t[0]]=(cnt[r.t[0]]||0)+1;og[r.sp[1]]++});
+ const risky=treeRecs.filter(r=>r.t[8]!=='無風險');
+ const list=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]||a.localeCompare(b)).map(c=>`<button data-sp="${c}" style="border-left:4px solid ${TREE_ORIGIN[TREE_SP[c][1]][1]}">${TREE_SP[c][0]} ${cnt[c]}</button>`).join('');
+ showInfo(`<h3>校園植物</h3><p>依${TREE_SRC}逐棵種植：共 <b>${treeRecs.length}</b> 棵、<b>${Object.keys(cnt).length}</b> 種。點地圖上的樹可查看單棵資料。</p>`+
+  Object.entries(TREE_ORIGIN).map(([k,[n,c]])=>`<div class="row"><span><span class="chip" style="background:${c}">${n}</span></span><b>${og[k]} 棵</b></div>`).join('')+
+  `<div class="row"><span>有風險但無立即危害</span><b style="color:#ff9f0a">${risky.length} 棵</b></div>`+
+  `<div class="rooms" style="margin-top:8px"><button data-risk>標示需關注樹木</button><button data-clear>清除標示</button></div>`+
+  `<div class="floor"><em>樹種（點選標示位置；色條＝原生別）</em><div class="rooms">${list}</div></div>`+
+  `<p style="font-size:11px;color:#9cb">座標為清冊 GPS 經緯度轉換，誤差約 ±5 m；樹形與花色為示意。</p>`)}
+document.getElementById('infoBody').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.sp){const l=treeRecs.filter(r=>r.t[0]===b.dataset.sp);markTrees(l,true);treeFly(l)}
+ else if(b.hasAttribute('data-risk')){const l=treeRecs.filter(r=>r.t[8]!=='無風險');markTrees(l,true);treeFly(l)}
+ else if(b.hasAttribute('data-clear'))clearTreeMarks();
+ else if(b.hasAttribute('data-plants'))showPlants()});
+{const s=document.getElementById('sTrees');if(s)s.textContent=TREE_DB.length}
 // neighbourhood houses
 const roofCols=['#d9d4c7','#c8c3b5','#e6e1d6','#9a6a5b','#a7b8c4','#cbb89a'];
 function house(x,z,w=8,d=10){const h=4+Math.random()*8;box(w,h,d,M('#e9e2d4'),x,h/2,z);box(w+.4,.3,d+.4,M(roofCols[(Math.random()*6)|0]),x,h+.15,z,false,false)}
@@ -2792,14 +3066,15 @@ const ray=new THREE.Raycaster(),ptr=new THREE.Vector2();let downXY=null;
 renderer.domElement.addEventListener('pointerdown',e=>{downXY=[e.clientX,e.clientY];stopTour()});
 renderer.domElement.addEventListener('pointerup',e=>{if(!downXY)return;const d=Math.hypot(e.clientX-downXY[0],e.clientY-downXY[1]);downXY=null;if(d>6)return;
  ptr.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);ray.setFromCamera(ptr,camera);const hit=ray.intersectObjects(pickables,true)[0];if(!hit)return;const u=hit.object.userData;
- if(u.person)talk(u.person);else if(u.ball){blip(660)}else if(u.building&&!walking)showBuilding(u.building)});
+ if(u.person)talk(u.person);else if(u.ball){blip(660)}else if(u.tree!==undefined&&!walking)showTree(u.tree);else if(u.building&&!walking)showBuilding(u.building)});
 function talk(p){p.jump=1;if(p.bubble){p.g.remove(p.bubble)}
  const line=p.role==='老師'?'各位同學早安！今天也要認真學習喔！':p.role==='警衛'?'上下學注意安全，慢慢走！':p.role==='校長'?'歡迎來到復興國小！':p.role==='幼兒園小朋友'?'老鷹來了～快跑！':lines[(Math.random()*lines.length)|0];
  const d=document.createElement('div');d.className='bubble';d.textContent=line;p.bubble=new CSS2DObject(d);p.bubble.position.set(0,2.4,0);p.g.add(p.bubble);p.bubbleT=3;
  chirp(['老師','校長','警衛'].includes(p.role)?220:440+Math.random()*200);
  showInfo(`<h3>${p.name}</h3><p>${p.role}・${p.act}</p>`+(p.laps!==undefined?`<div class="row"><span>已跑圈數</span><b>${p.laps}</b></div><div class="row"><span>速度</span><b>${(p.v*3.6).toFixed(1)} km/h</b></div>`:'')+`<p style="font-size:12px;color:#9cb">點選其他人物可以和他們打招呼。</p>`)}
 function showInfo(h){$('infoBody').innerHTML=h;$('info').classList.add('show')}
-$('infoX').onclick=()=>$('info').classList.remove('show');
+$('infoX').onclick=()=>{$('info').classList.remove('show');clearTreeMarks()};
+$('bPlants').onclick=()=>showPlants();
 const extra={stage:{name:'司令台',info:'位於運動場西側，朝會、典禮與運動會時使用，兩側為國旗台與會旗台。'}};extra.gate={name:'正門・校名石柱',info:'正門面向復興路，左側為刻有「屏東縣屏東市 復興國民小學」的校名石柱，中央為藍色伸縮折疊門，右側矮牆上有 FU-SHING 立體字招牌。門前是鋪面前庭，南側沿建興南路 42 巷是花崗石矮牆、綠籬與棕色木柵欄，另有不鏽鋼人行小門；進門後是停車場，直通東棟中央入口塔下的穿堂，南北兩側為草坪。'};
 function showBuilding(id){const b=buildings[id];if(!b){const e=extra[id];showInfo(`<h3>${e.name}</h3><p>${e.info}</p>`);return}
  const byF={};b.roomObjs.forEach(o=>{(byF[o.userData.floor]=byF[o.userData.floor]||[]).push(o.userData.room)});
