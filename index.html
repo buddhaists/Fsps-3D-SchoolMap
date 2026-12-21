@@ -1078,27 +1078,68 @@ foot.push([ERB,EZS-EL,EXB,EZS,'#f2b134'],[EX0,EZS-EL,ERB,EZS,'#e9dcc0'],[EXB,EZS
    const e1=box(x1-x0,y1-y0,T,M(cs),(x0+x1)/2,(y0+y1)/2,S0),e2=box(x1-x0,y1-y0,T,M(cn),(x0+x1)/2,(y0+y1)/2,N0);for(const e of[e1,e2]){e.userData.building='east';pickables.push(e);occluders.push(e)}}
   box(x1-x0,1.1,T,M('#eea7c9'),(x0+x1)/2,.55,N0);}
  const ew=M('#e4e1da');box(ERB-EX0-.3,12.6,.35,ew,(EX0+.3+ERB)/2,6.3,EZS-.2);
- // street end (photos 2025, from 建興南路42巷): the room block's south gable is a white 二丁掛 wall with coloured letters
- //   「復興國小」 and a green italic "Fu Shing", a rainbow-swirl mosaic mural at the foot, climbing vines with yellow flowers
+ // street end (street view 2024-02, 66 建興南路42巷): the room block's south gable is a white 二丁掛 wall; at its foot a
+ //   mosaic mural 「我們在復興的童年」 — the title in green outlined letters on a banner, a 「那些年」 speech bubble to its
+ //   left, and below them a grey-white bear with a rainbow swirl and checkered patches; climbing vines with yellow flowers
  //   and a shrub growing on the roof corner; the rear corridor end beside it (toward 南棟) is caged with white iron grilles
  {const wW=EXB-ERB,wH=12.7,S=48;
   const t=canvasTex(Math.round(wW*S),Math.round(wH*S),(g,w,h)=>{g.fillStyle='#ece7e3';g.fillRect(0,0,w,h);g.fillStyle='#d3cdc7';
    for(let y=0,r=0;y<h;y+=3.4,r++){g.fillRect(0,y,w,.8);for(let x=(r%2)*5.5;x<w;x+=11)g.fillRect(x,y,.8,3.4)}
-   const Y=m=>h-m*S,X=m=>m*S;
-   // mosaic mural: tesserae with a rainbow swirl
-   const mx0=X(.6),mx1=X(wW-.3),my0=Y(3.3),my1=Y(.55);g.fillStyle='#c9c2b7';g.fillRect(mx0,my0,mx1-mx0,my1-my0);
+   const Y=m=>h-m*S,X=m=>m*S,pick=a=>a[(Math.random()*a.length)|0];
+   // mosaic panel (metres from the panel's own frame): tesserae laid cell by cell
+   const px0=.55,px1=wW-.3,py0=.5,py1=5.35,T=4;
+   g.fillStyle='#b9b1a6';g.fillRect(X(px0)-3,Y(py1)-3,X(px1-px0)+6,X(py1-py0)+6);
    const rb=['#d8343a','#ef8a3a','#f2c230','#5bb04a','#2f6fc4','#6a4fb0'];
-   for(let y=my0;y<my1;y+=4)for(let x=mx0;x<mx1;x+=4){const u=(x-mx0)/(mx1-mx0),v=(y-my0)/(my1-my0);const d=Math.hypot(u-.78,(v-.95)*1.4);
-    let c;if(d>.32&&d<.62)c=rb[Math.floor((d-.32)/.05)%6];else c=['#5c8fc9','#8bb4dc','#e9d7a4','#7d6f9c','#e7e3d8','#3d6ea8'][(Math.random()*6)|0];
-    g.fillStyle=c;g.fillRect(x+.5,y+.5,3,3)}
-   // letters
-   g.textAlign='center';g.textBaseline='middle';g.font=`900 ${.95*S}px ${FONT}`;
-   [['復','#d3343a'],['興','#2a4f9e'],['國','#5b3d91'],['小','#7a2b2e']].forEach(([c,col],i)=>{g.fillStyle='rgba(0,0,0,.18)';g.fillText(c,X(1.9+i*1.15)+2,Y(6.35+(i===3?.15:0))+2);g.fillStyle=col;g.fillText(c,X(1.9+i*1.15),Y(6.35+(i===3?.15:0)))});
-   g.font=`italic 800 ${.72*S}px Arial,sans-serif`;g.fillStyle='rgba(0,0,0,.18)';g.fillText('Fu Shing',X(3.7)+2,Y(5.2)+2);g.fillStyle='#2f7a5c';g.fillText('Fu Shing',X(3.7),Y(5.2));
-   // vines: up the west edge, along the top of the mural and up the downpipe
+   const bx=px0+(px1-px0)*.6,by=1.55;                       // bear centre
+   const inEll=(x,y,cx,cy,rx,ry)=>((x-cx)/rx)**2+((y-cy)/ry)**2<1;
+   const bear=(x,y)=>{
+    if(inEll(x,y,bx-.42,3.42,.22,.22)||inEll(x,y,bx+.42,3.42,.22,.22))return inEll(x,y,bx-.42,3.42,.12,.12)||inEll(x,y,bx+.42,3.42,.12,.12)?'in':'fur';
+    if(inEll(x,y,bx,2.85,.66,.6)){                          // head
+     if(inEll(x,y,bx-.24,2.98,.07,.08)||inEll(x,y,bx+.24,2.98,.07,.08))return 'eye';
+     if(inEll(x,y,bx,2.7,.09,.06))return 'eye';
+     if(inEll(x,y,bx,2.66,.27,.2))return 'muz';
+     if(Math.abs(((x-bx)/.66)**2+((y-2.85)/.6)**2-1)<.12)return 'ol';
+     return 'fur'}
+    if(inEll(x,y,bx-.78,1.75,.26,.5)||inEll(x,y,bx+.78,1.75,.26,.5))return 'fur';   // arms
+    if(inEll(x,y,bx-.42,.82,.3,.28)||inEll(x,y,bx+.42,.82,.3,.28))return inEll(x,y,bx-.42,.8,.16,.15)||inEll(x,y,bx+.42,.8,.16,.15)?'in':'fur';
+    if(inEll(x,y,bx,1.5,.7,.85)){if(inEll(x,y,bx,1.42,.42,.52))return 'in';
+     if(Math.abs(((x-bx)/.7)**2+((y-1.5)/.85)**2-1)<.1)return 'ol';return 'fur'}
+    return null};
+   const bearC={fur:['#e9e7e2','#d8d6d1','#c9c8c4','#f4f2ee'],in:['#f1d9c5','#ead0b8','#f6e4d4'],muz:['#f6f1e8','#ece6dc'],eye:['#2d2a28'],ol:['#5a5550','#48433f']};
+   for(let cy=Y(py1);cy<Y(py0);cy+=T)for(let cx=X(px0);cx<X(px1);cx+=T){
+    const x=cx/S,y=(h-cy)/S;let c;
+    const k=bear(x,y);
+    if(k)c=pick(bearC[k]);
+    else{const d=Math.hypot(x-bx,(y-1.2)*1.05);
+     if(d>1.35&&d<2.55&&y>.5)c=rb[Math.min(5,Math.floor((d-1.35)/.2))];                       // rainbow swirl round the bear
+     else if(x<px0+1.25&&y<1.75&&y>.6)c=((Math.floor((x-px0)/.16)+Math.floor(y/.16))%2)?'#d8343a':'#f4f1ea';  // checkered patches
+     else if(x>px1-1.05&&y<1.5&&y>.6)c=((Math.floor(x/.16)+Math.floor(y/.16))%2)?'#f2c230':'#f4f1ea';
+     else c=pick(['#a9cbe6','#c5dcef','#e9eef2','#d6dde3','#8fb7dd','#f3f3ef','#b7c7d6'])}
+    g.fillStyle=c;g.fillRect(cx+.5,cy+.5,T-1,T-1)}
+   // dark tesserae outlining the bear so it reads from the street
+   g.strokeStyle='#4a4540';g.lineWidth=.05*S;g.setLineDash([3,1]);
+   for(const [cx,cy,rx,ry] of[[bx,2.85,.66,.6],[bx-.42,3.42,.22,.22],[bx+.42,3.42,.22,.22],[bx,1.5,.7,.85],[bx-.78,1.75,.26,.5],[bx+.78,1.75,.26,.5],[bx-.42,.82,.3,.28],[bx+.42,.82,.3,.28],[bx,2.66,.27,.2]]){g.beginPath();g.ellipse(X(cx),Y(cy),X(rx),X(ry),0,0,7);g.stroke()}
+   g.setLineDash([]);g.beginPath();g.moveTo(X(bx),Y(2.62));g.lineTo(X(bx),Y(2.52));g.stroke();
+   // tessellate a filled shape: clip to it and lay small tiles in two tones
+   const tiles=(path,cols)=>{g.save();path();g.clip();for(let cy=Y(py1)-40;cy<Y(py0);cy+=T)for(let cx=X(px0)-40;cx<X(px1)+40;cx+=T){g.fillStyle=pick(cols);g.fillRect(cx+.5,cy+.5,T-1,T-1)}g.restore()};
+   const rr=(cx,cy,ww,hh,r,rot)=>()=>{g.beginPath();g.save();g.translate(X(cx),Y(cy));g.rotate(rot);const x0=-X(ww)/2,y0=-X(hh)/2,W=X(ww),H=X(hh),R=X(r);
+    g.moveTo(x0+R,y0);g.arcTo(x0+W,y0,x0+W,y0+H,R);g.arcTo(x0+W,y0+H,x0,y0+H,R);
+    g.lineTo(x0+W*.22,y0+H);g.lineTo(x0+W*.12,y0+H+X(.32));g.lineTo(x0+W*.1,y0+H);       // banner tail pointing down-left
+    g.arcTo(x0,y0+H,x0,y0,R);g.arcTo(x0,y0,x0+W,y0,R);g.closePath();g.restore()};
+   // title banner 「我們在復興的童年」 tilted slightly upward
+   const tcx=px0+(px1-px0)*.6,tcy=4.55,tw=4.9,th=.9,rot=-.06;
+   const ban=rr(tcx,tcy,tw,th,.32,rot);tiles(ban,['#fbfbf4','#f1f5e6','#ffffff','#eef3df']);
+   ban();g.lineWidth=.07*S;g.strokeStyle='#2f8a3c';g.stroke();
+   g.save();g.translate(X(tcx),Y(tcy));g.rotate(rot);g.textAlign='center';g.textBaseline='middle';g.font=`900 ${.52*S}px ${FONT}`;g.lineJoin='round';
+   g.lineWidth=.1*S;g.strokeStyle='#1d5e26';g.strokeText('我們在復興的童年',0,2);g.fillStyle='#7cc35a';g.fillText('我們在復興的童年',0,2);g.restore();
+   // 「那些年」 speech bubble to the left
+   const bub=()=>{g.beginPath();g.ellipse(X(1.05),Y(4.15),X(.5),X(.36),0,0,7);g.moveTo(X(1.3),Y(3.85));g.lineTo(X(1.62),Y(3.6));g.lineTo(X(1.46),Y(3.92));g.closePath()};
+   tiles(bub,['#fff7d6','#fdf0b8','#ffffff']);bub();g.lineWidth=.05*S;g.strokeStyle='#2f8a3c';g.stroke();
+   g.textAlign='center';g.textBaseline='middle';g.font=`900 ${.26*S}px ${FONT}`;g.fillStyle='#2f8a3c';g.fillText('那些年',X(1.05),Y(4.15));
+   // vines: up the west edge, a thin strand over the mural and up the downpipe
    const vine=(x0,y0,x1,y1,n,sp)=>{for(let i=0;i<n;i++){const k=Math.random(),x=X(x0+(x1-x0)*k)+(Math.random()-.5)*sp*S,y=Y(y0+(y1-y0)*k)+(Math.random()-.5)*sp*S;
     g.fillStyle=['#3d6e2c','#4f8a37','#2f5a24','#67a046'][(Math.random()*4)|0];g.beginPath();g.arc(x,y,2+Math.random()*4,0,7);g.fill();if(Math.random()<.12){g.fillStyle='#f2d035';g.beginPath();g.arc(x,y,2,0,7);g.fill()}}};
-   vine(.25,.3,.45,12.4,900,.55);vine(.3,3.3,wW-.4,3.6,700,.5);vine(wW-.55,3.4,wW-.55,6.0,160,.25);vine(.6,8.5,1.5,12.4,250,.5)});
+   vine(.2,.3,.35,12.4,900,.45);vine(.6,5.45,wW-.4,5.55,260,.25);vine(wW-.2,3.4,wW-.2,6.0,160,.2);vine(.6,8.5,1.5,12.4,250,.5)});
   const sw=new THREE.Mesh(new THREE.PlaneGeometry(wW,wH),new THREE.MeshStandardMaterial({map:t,roughness:.85}));sw.position.set((ERB+EXB)/2,wH/2,EZS+.04);sw.receiveShadow=true;scene.add(sw);
   sw.userData.building='east';pickables.push(sw);
   const lf=[M('#3f7a33',{flatShading:true}),M('#55913f',{flatShading:true})];for(const [dx,s] of[[-1.4,.75],[-.6,1],[-1.0,.6]]){const b=new THREE.Mesh(new THREE.IcosahedronGeometry(.75*s,0),lf[(s*10|0)%2]);b.position.set(EXB+dx,12.9+.6*s,EZS-.6);b.castShadow=true;scene.add(b)}
@@ -2859,7 +2900,7 @@ const TREE_DB=[
 ["0116","134614-442007",120.4856946,22.6600874,-57.6,-40.2,"正常","無","無風險","否","",0],
 ["0125","134614-442281",120.4855518,22.6593307,-47.9,46.6,"正常","無","無風險","否","",0],
 ["0160","134614-441990",120.48571,22.6600869,-54.4,-41.6,"正常","無","無風險","否","",1],
-["0160","134614-442103",120.4868493,22.6593199,88.8,18.8,"正常","無","無風險","否","",0],
+["0160","134614-442103",120.4868493,22.6593199,79.2,17.5,"正常","無","無風險","否","",0],
 ["0161","134614-442110",120.484888,22.6602008,-138.5,-37.1,"正常","無","無風險","否","",0],
 ["0161","134614-442218",120.485985,22.6595854,-6.6,11.8,"正常","無","無風險","否","",0],
 ["0161","134614-442269",120.4850584,22.65919,-96.3,73.5,"正常","無","無風險","否","",0],
@@ -2925,8 +2966,8 @@ const TREE_DB=[
 ["0314","134614-442191",120.4848249,22.6596649,-132.3,25.0,"正常","無","無風險","否","",0],
 ["0314","134614-442206",120.4848665,22.6595745,-125.8,34.3,"正常","無","無風險","否","",0],
 ["0328","134614-442188",120.4858871,22.6596005,-25.0,16.4,"正常","無","無風險","否","",1],
-["0344","134614-441996",120.4870163,22.6595931,99.8,-15.8,"正常","無","無風險","否","",0],
-["0344","134614-442000",120.4870082,22.6595547,99.9,-11.3,"正常","無","無風險","否","",0],
+["0344","134614-441996",120.4870163,22.6595931,84.0,-15.8,"正常","無","無風險","否","",0],
+["0344","134614-442000",120.4870082,22.6595547,84.2,-11.3,"正常","無","無風險","否","",0],
 ["0344","134614-442285",120.4849474,22.6592142,-108.6,73.2,"正常","無","無風險","否","",0],
 ["0346","134614-442204",120.48593,22.6595783,-14.0,10.1,"正常","無","無風險","否","",0],
 ["0356","134614-442212",120.4850194,22.6594854,-107.5,40.9,"正常","無","無風險","否","",0],
