@@ -2990,7 +2990,10 @@ const TREE_DB=[
 ["0492","134614-442332",120.4859099,22.6600588,-27.7,-43.8,"正常","無","無風險","否","",0],
 ["0740","134614-442157",120.485749,22.6595981,-33.5,11.9,"正常","無","無風險","否","",0],
 ["0740","134614-442179",120.4858629,22.6595783,-21.1,11.6,"正常","無","無風險","否","",0]];
-const treeRecs=[];
+const treeRecs=[],TREE_SLOTS=[],TREE_HOME=TREE_DB.map(t=>[t[4],t[5]]),TREE_EDIT_KEY='fsps-tree-pos-v1';
+// user position edits (編輯位置) live in localStorage as {id:[x,z]} and are applied before planting
+let treeEdits={};try{treeEdits=JSON.parse(localStorage.getItem(TREE_EDIT_KEY)||'{}')||{}}catch(e){treeEdits={}}
+TREE_DB.forEach(t=>{const e=treeEdits[t[1]];if(e&&!t[11]){t[4]=+e[0];t[5]=+e[1]}});
 {const rnd=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
  const MC=new Map(),LM=(c,o={})=>{const k=c+JSON.stringify(o);if(!MC.has(k))MC.set(k,M(c,{roughness:.9,flatShading:true,...o}));return MC.get(k)};
  // fronds: a drooping tapered strip along +x (length 1); fans: a pleated half disc facing +x
@@ -2999,11 +3002,11 @@ const treeRecs=[];
  const fanG=(()=>{const n=14,p=[0,0,0],ix=[];for(let i=0;i<=n;i++){const a=-1.6+3.2*i/n,r=i%2?.86:1;p.push(Math.cos(a)*r*.35+.5,(i%2?.04:-.04)-.1,Math.sin(a)*r*.55)}for(let i=1;i<=n;i++)ix.push(0,i,i+1);
    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setIndex(ix);g.computeVertexNormals();return g})();
  const G={blob:new THREE.IcosahedronGeometry(1,1),flower:new THREE.IcosahedronGeometry(1,0),cyl:new THREE.CylinderGeometry(.7,1,1,7),cone:new THREE.ConeGeometry(1,1,9),frond:frondG,fan:fanG,ball:new THREE.SphereGeometry(1,8,6)};
- let tile='';const IB=new Map(),q=new THREE.Object3D(),UP=new THREE.Vector3(0,1,0),_a=new THREE.Vector3(),_b=new THREE.Vector3();
+ let tile='',cur=-1;const slot=b=>{if(cur>=0)(TREE_SLOTS[cur]||(TREE_SLOTS[cur]=[])).push([b,b.l.length-1])};const IB=new Map(),q=new THREE.Object3D(),UP=new THREE.Vector3(0,1,0),_a=new THREE.Vector3(),_b=new THREE.Vector3();
  const put=(gk,mat,x,y,z,sx,sy,sz,rx=0,ry=0,rz=0,col=true)=>{q.position.set(x,y,z);q.rotation.set(rx,ry,rz);q.scale.set(sx,sy,sz);q.updateMatrix();const k=gk+'|'+mat.uuid+'|'+tile;
-  let b=IB.get(k);if(!b)IB.set(k,b={g:G[gk],m:mat,l:[],col});b.l.push(q.matrix.clone())};
+  let b=IB.get(k);if(!b)IB.set(k,b={g:G[gk],m:mat,l:[],col});b.l.push(q.matrix.clone());slot(b)};
  const seg=(mat,A,B,r,gk='cyl')=>{_a.set(...A);_b.set(...B);const L=_a.distanceTo(_b);q.position.copy(_a).add(_b).multiplyScalar(.5);q.quaternion.setFromUnitVectors(UP,_b.clone().sub(_a).normalize());q.scale.set(r,L,r);q.updateMatrix();
-  const k=gk+'|'+mat.uuid+'|'+tile;let b=IB.get(k);if(!b)IB.set(k,b={g:G[gk],m:mat,l:[],col:true});b.l.push(q.matrix.clone())};
+  const k=gk+'|'+mat.uuid+'|'+tile;let b=IB.get(k);if(!b)IB.set(k,b={g:G[gk],m:mat,l:[],col:true});b.l.push(q.matrix.clone());slot(b)};
  // one tree (instances bucketed per 32 m tile, so walk-mode collision and culling stay local): crown blobs around limb tips + flowers on the crown surface
  function plant(t,i){const [code,,,,x,z]=t;tile=Math.floor(x/32)+','+Math.floor(z/32);const sp=TREE_SP[code],R=rnd(+t[1].slice(-6)*7+13),s=(t[12]||1)*(.88+R()*.24),h=sp[2]*s,r=sp[3]*s,kind=sp[4];
   const leaf=sp[5].map(c=>LM(c)),bark=LM(sp[8],{flatShading:false,roughness:.95}),fl=sp[6]?LM(sp[6],{emissive:sp[6],emissiveIntensity:.08}):null;
@@ -3046,12 +3049,23 @@ const treeRecs=[];
    else if(kind==='fan'){seg(bark,[x,0,z],[x,h*.82,z],.26*s);const n=16,a0=R()*6.283;for(let k=0;k<n;k++){const a=a0+k/n*6.283,el=k<5?.9:k<11?.25:-.35,L=1.4*s,px=x+Math.cos(a)*Math.cos(el)*L,py=h*.84+Math.sin(el)*L,pz=z+Math.sin(a)*Math.cos(el)*L;
      seg(bark,[x,h*.82,z],[px,py,pz],.035,'cyl');put('fan',pick(),px,py,pz,1.6*s,1.6*s,1.6*s,0,-a,el*.6)}}}
   // invisible pick proxy (crown-sized), carries the record index
-  const pr=new THREE.Mesh(new THREE.CylinderGeometry(Math.max(r,.9)*.85,Math.max(r,.9)*.85,h,8),new THREE.MeshBasicMaterial());pr.visible=false;pr.position.set(x,h/2,z);pr.userData.tree=i;pr.userData.noCol=true;scene.add(pr);pickables.push(pr);
+  const pr=new THREE.Mesh(new THREE.CylinderGeometry(Math.max(r,.9)*.85,Math.max(r,.9)*.85,h,8),new THREE.MeshBasicMaterial());pr.visible=false;pr.position.set(x,h/2,z);pr.userData.tree=i;pr.userData.noCol=true;scene.add(pr);pickables.push(pr);plant.pr=pr;
   return h}
- TREE_DB.forEach((t,i)=>{const sp=TREE_SP[t[0]];let h=sp[2]*(t[12]||1);
-  if(!t[11])h=plant(t,i);else{const pr=new THREE.Mesh(new THREE.CylinderGeometry(Math.max(sp[3],.9)*.85,Math.max(sp[3],.9)*.85,h,8),new THREE.MeshBasicMaterial());pr.visible=false;pr.position.set(t[4],h/2,t[5]);pr.userData.tree=i;pr.userData.noCol=true;scene.add(pr);pickables.push(pr)}
-  treeRecs.push({i,t,sp,h})});
- for(const b of IB.values()){const im=new THREE.InstancedMesh(b.g,b.m,b.l.length);b.l.forEach((m,k)=>im.setMatrixAt(k,m));im.castShadow=b.col;im.receiveShadow=true;if(!b.col)im.userData.noCol=true;im.userData.treeMesh=true;scene.add(im)}}
+ TREE_DB.forEach((t,i)=>{const sp=TREE_SP[t[0]];let h=sp[2]*(t[12]||1),pr=null;
+  if(!t[11]){cur=i;h=plant(t,i);cur=-1;pr=plant.pr}else{const pr=new THREE.Mesh(new THREE.CylinderGeometry(Math.max(sp[3],.9)*.85,Math.max(sp[3],.9)*.85,h,8),new THREE.MeshBasicMaterial());pr.visible=false;pr.position.set(t[4],h/2,t[5]);pr.userData.tree=i;pr.userData.noCol=true;scene.add(pr);pickables.push(pr)}
+  treeRecs.push({i,t,sp,h,pr})});
+ for(const b of IB.values()){const im=new THREE.InstancedMesh(b.g,b.m,b.l.length);b.l.forEach((m,k)=>im.setMatrixAt(k,m));im.castShadow=b.col;im.receiveShadow=true;if(!b.col)im.userData.noCol=true;im.userData.treeMesh=true;scene.add(im);b.im=im}}
+// move one inventory tree to (x,z): shift its instances and pick proxy; walk-mode collision is rebuilt on next use
+function treeMove(i,x,z){const r=treeRecs[i];if(!r||r.t[11])return;const dx=x-r.t[4],dz=z-r.t[5],T=new THREE.Matrix4().makeTranslation(dx,0,dz),m=new THREE.Matrix4(),ims=new Set();
+ for(const [b,k] of TREE_SLOTS[i]||[]){b.im.getMatrixAt(k,m);m.premultiply(T);b.im.setMatrixAt(k,m);ims.add(b.im)}
+ ims.forEach(im=>{im.instanceMatrix.needsUpdate=true;im.boundingSphere=null;im.boundingBox=null});
+ if(r.pr)r.pr.position.x+=dx,r.pr.position.z+=dz;r.t[4]=x;r.t[5]=z;
+ const [hx,hz]=TREE_HOME[i];if(Math.hypot(x-hx,z-hz)<.01)delete treeEdits[r.t[1]];else treeEdits[r.t[1]]=[+x.toFixed(2),+z.toFixed(2)];
+ try{localStorage.setItem(TREE_EDIT_KEY,JSON.stringify(treeEdits))}catch(e){}
+ if(typeof COL!=='undefined'&&COL.ready){COL.ready=false;COL.cells.clear();COL.big.length=0}}
+// scene x,z → WGS84 (inverse of the georeference fit used to place the inventory)
+function treeLonLat(x,z){const k=1.0462214835074488,a=0.2091131399514669,c=Math.cos(a),s=Math.sin(a),u=(x+30.620964683934826)/k,v=-(z+0.7572516938394431)/k,E=c*u+s*v,N=-s*u+c*v;
+ return [120.4858+E/(111320*Math.cos(22.6597*Math.PI/180)),22.6597+N/110574]}
 // ---- tree info, species highlight (rings + name tags), 校園植物 panel
 const treeMarks=[];let treeMarkT=0;
 function clearTreeMarks(){treeMarks.forEach(o=>{scene.remove(o);if(o.isCSS2DObject)o.element.remove()});treeMarks.length=0}
@@ -3066,8 +3080,10 @@ function showTree(i){const r=treeRecs[i],[code,id,lon,lat,,,st,note,risk,nw,rem]
  showInfo(`<h3>${sp[0]}</h3><p><span class="chip" style="background:${o[1]}">${o[0]}</span> 樹木編號 ${id}</p><p>${sp[9]}</p>`+
   `<div class="row"><span>樹木狀態</span><b>${st}</b></div><div class="row"><span>樹木註記</span><b>${note}</b></div>`+
   `<div class="row"><span>安全風險</span><b style="color:${rc}">${risk}</b></div><div class="row"><span>是否為新植</span><b>${nw}</b></div>`+(rem?`<div class="row"><span>備註</span><b>${rem}</b></div>`:'')+
-  `<div class="row"><span>座標</span><b style="font-size:12px">${lat.toFixed(6)}, ${lon.toFixed(6)}</b></div>`+
-  `<div class="rooms" style="margin-top:8px"><button data-sp="${code}">標示校園內全部 ${same.length} 棵${sp[0]}</button><button data-plants>校園植物總覽</button></div>`+
+  `<div class="row"><span>清冊座標</span><b style="font-size:12px">${lat.toFixed(6)}, ${lon.toFixed(6)}</b></div>`+
+  (treeEdits[id]?(()=>{const [lo,la]=treeLonLat(r.t[4],r.t[5]);return `<div class="row"><span>修改後座標</span><b style="font-size:12px;color:#ffd60a">${la.toFixed(6)}, ${lo.toFixed(6)}</b></div>`})():'')+
+  `<div class="rooms" style="margin-top:8px">${r.t[11]?'':`<button data-move="${i}">✥ 編輯位置</button>`}<button data-sp="${code}">標示校園內全部 ${same.length} 棵${sp[0]}</button><button data-plants>校園植物總覽</button></div>`+
+  (r.t[11]?`<p style="font-size:11px;color:#9cb">這棵樹用現場照片建的專屬模型，暫不能在地圖上移動。</p>`:'')+
   `<p style="font-size:11px;color:#9cb">資料來源：${TREE_SRC}。樹形與花色為示意。</p>`)}
 function showPlants(){const cnt={},og={n:0,x:0,e:0};treeRecs.forEach(r=>{cnt[r.t[0]]=(cnt[r.t[0]]||0)+1;og[r.sp[1]]++});
  const risky=treeRecs.filter(r=>r.t[8]!=='無風險');
@@ -3077,12 +3093,41 @@ function showPlants(){const cnt={},og={n:0,x:0,e:0};treeRecs.forEach(r=>{cnt[r.t
   `<div class="row"><span>有風險但無立即危害</span><b style="color:#ff9f0a">${risky.length} 棵</b></div>`+
   `<div class="rooms" style="margin-top:8px"><button data-risk>標示需關注樹木</button><button data-clear>清除標示</button></div>`+
   `<div class="floor"><em>樹種（點選標示位置；色條＝原生別）</em><div class="rooms">${list}</div></div>`+
-  `<p style="font-size:11px;color:#9cb">座標為清冊 GPS 經緯度轉換，誤差約 ±5 m；樹形與花色為示意。</p>`)}
+  `<p style="font-size:11px;color:#9cb">座標為清冊 GPS 經緯度轉換，誤差約 ±5 m；樹形與花色為示意。位置不對時，點樹再按「編輯位置」即可移動。</p>`+
+  (()=>{const n=Object.keys(treeEdits).length;return `<div class="floor"><em>我的位置修改（存在這台裝置的瀏覽器）</em><div class="row"><span>已修改</span><b>${n} 棵</b></div>`+
+   (n?`<div class="rooms"><button data-edits>標示已修改的樹</button><button data-export>匯出修改（JSON）</button><button data-reset-all>全部還原</button></div>`:'')+`</div>`})())}
+// ---- 編輯位置: click the ground to drop the tree there, nudge with the arrow buttons, export the changes for the inventory
+var treeEdit=null;
+function editTree(i){const r=treeRecs[i];if(!r||r.t[11])return;treeEdit={i,x0:r.t[4],z0:r.t[5]};markTrees([r],false);editPanel()}
+function editPanel(){const r=treeRecs[treeEdit.i],[lo,la]=treeLonLat(r.t[4],r.t[5]),[hx,hz]=TREE_HOME[treeEdit.i],d=Math.hypot(r.t[4]-hx,r.t[5]-hz);
+ showInfo(`<h3>編輯位置：${r.sp[0]}</h3><p style="color:#ffd60a">在地圖上<b>點一下地面</b>，樹就會移到那裡；拖曳仍可轉動視角。也可用下面的按鈕微調。</p>`+
+  `<div class="rooms tnudge"><button data-nudge="0,-1">↑ 北</button><button data-nudge="0,1">↓ 南</button><button data-nudge="-1,0">← 西</button><button data-nudge="1,0">→ 東</button>`+
+  `<button data-step>每次 ${TREE_STEP} m</button></div>`+
+  `<div class="row"><span>地圖座標 x, z</span><b>${r.t[4].toFixed(1)}, ${r.t[5].toFixed(1)}</b></div><div class="row"><span>估算經緯度</span><b style="font-size:12px">${la.toFixed(6)}, ${lo.toFixed(6)}</b></div>`+
+  `<div class="row"><span>離清冊位置</span><b>${d.toFixed(1)} m</b></div>`+
+  `<div class="rooms" style="margin-top:8px"><button data-done>✔ 完成</button><button data-cancel>✕ 取消這次移動</button><button data-home>回到清冊位置</button></div>`+
+  `<p style="font-size:11px;color:#9cb">修改會自動存在這台裝置的瀏覽器。要永久寫進地圖，請到「校園植物」按「匯出修改」，把檔案交給維護者。</p>`,true)}
+let TREE_STEP=.5;
+function treeEditTo(x,z){treeMove(treeEdit.i,x,z);markTrees([treeRecs[treeEdit.i]],false);editPanel()}
+function treeEditEnd(){if(!treeEdit)return;const i=treeEdit.i;treeEdit=null;showTree(i)}
+function exportTreeEdits(){const rows=treeRecs.filter(r=>treeEdits[r.t[1]]).map(r=>{const [lo,la]=treeLonLat(r.t[4],r.t[5]);return{id:r.t[1],code:r.t[0],name:r.sp[0],x:+r.t[4].toFixed(2),z:+r.t[5].toFixed(2),lon:+lo.toFixed(7),lat:+la.toFixed(7),from:{lon:r.t[2],lat:r.t[3]}}});
+ const txt=JSON.stringify({school:'屏東縣復興國小',kind:'tree-positions',exported:new Date().toISOString(),trees:rows},null,1);
+ try{navigator.clipboard&&navigator.clipboard.writeText(txt).catch(()=>{})}catch(e){}
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'}));a.download='tree-positions.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);return txt}
 document.getElementById('infoBody').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.sp){const l=treeRecs.filter(r=>r.t[0]===b.dataset.sp);markTrees(l,true);treeFly(l)}
  else if(b.hasAttribute('data-risk')){const l=treeRecs.filter(r=>r.t[8]!=='無風險');markTrees(l,true);treeFly(l)}
  else if(b.hasAttribute('data-clear'))clearTreeMarks();
- else if(b.hasAttribute('data-plants'))showPlants()});
+ else if(b.hasAttribute('data-plants'))showPlants();
+ else if(b.dataset.move!==undefined)editTree(+b.dataset.move);
+ else if(b.dataset.nudge&&treeEdit){const [dx,dz]=b.dataset.nudge.split(',').map(Number),r=treeRecs[treeEdit.i];treeEditTo(r.t[4]+dx*TREE_STEP,r.t[5]+dz*TREE_STEP)}
+ else if(b.hasAttribute('data-step')&&treeEdit){TREE_STEP=TREE_STEP===.5?2:TREE_STEP===2?.1:.5;editPanel()}
+ else if(b.hasAttribute('data-done'))treeEditEnd();
+ else if(b.hasAttribute('data-cancel')&&treeEdit){treeMove(treeEdit.i,treeEdit.x0,treeEdit.z0);treeEditEnd()}
+ else if(b.hasAttribute('data-home')&&treeEdit){const [hx,hz]=TREE_HOME[treeEdit.i];treeEditTo(hx,hz)}
+ else if(b.hasAttribute('data-edits')){const l=treeRecs.filter(r=>treeEdits[r.t[1]]);markTrees(l,true);treeFly(l)}
+ else if(b.hasAttribute('data-export')){exportTreeEdits();b.textContent='已下載並複製到剪貼簿'}
+ else if(b.hasAttribute('data-reset-all')){if(confirm('把所有樹移回清冊位置？')){treeRecs.forEach(r=>{if(treeEdits[r.t[1]])treeMove(r.i,...TREE_HOME[r.i])});clearTreeMarks();showPlants()}}});
 {const s=document.getElementById('sTrees');if(s)s.textContent=TREE_DB.length}
 // neighbourhood houses
 const roofCols=['#d9d4c7','#c8c3b5','#e6e1d6','#9a6a5b','#a7b8c4','#cbb89a'];
@@ -3144,14 +3189,16 @@ setLoad(90,'正在連接儀表板與音效…');
 const ray=new THREE.Raycaster(),ptr=new THREE.Vector2();let downXY=null;
 renderer.domElement.addEventListener('pointerdown',e=>{downXY=[e.clientX,e.clientY];stopTour()});
 renderer.domElement.addEventListener('pointerup',e=>{if(!downXY)return;const d=Math.hypot(e.clientX-downXY[0],e.clientY-downXY[1]);downXY=null;if(d>6)return;
- ptr.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);ray.setFromCamera(ptr,camera);const hit=ray.intersectObjects(pickables,true)[0];if(!hit)return;const u=hit.object.userData;
+ ptr.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);ray.setFromCamera(ptr,camera);
+ if(treeEdit&&!walking){const p=ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),0),new THREE.Vector3());if(p)treeEditTo(+p.x.toFixed(2),+p.z.toFixed(2));return}
+ const hit=ray.intersectObjects(pickables,true)[0];if(!hit)return;const u=hit.object.userData;
  if(u.person)talk(u.person);else if(u.ball){blip(660)}else if(u.tree!==undefined&&!walking)showTree(u.tree);else if(u.building&&!walking)showBuilding(u.building)});
 function talk(p){p.jump=1;if(p.bubble){p.g.remove(p.bubble)}
  const line=p.role==='老師'?'各位同學早安！今天也要認真學習喔！':p.role==='警衛'?'上下學注意安全，慢慢走！':p.role==='校長'?'歡迎來到復興國小！':p.role==='幼兒園小朋友'?'老鷹來了～快跑！':lines[(Math.random()*lines.length)|0];
  const d=document.createElement('div');d.className='bubble';d.textContent=line;p.bubble=new CSS2DObject(d);p.bubble.position.set(0,2.4,0);p.g.add(p.bubble);p.bubbleT=3;
  chirp(['老師','校長','警衛'].includes(p.role)?220:440+Math.random()*200);
  showInfo(`<h3>${p.name}</h3><p>${p.role}・${p.act}</p>`+(p.laps!==undefined?`<div class="row"><span>已跑圈數</span><b>${p.laps}</b></div><div class="row"><span>速度</span><b>${(p.v*3.6).toFixed(1)} km/h</b></div>`:'')+`<p style="font-size:12px;color:#9cb">點選其他人物可以和他們打招呼。</p>`)}
-function showInfo(h){$('infoBody').innerHTML=h;$('info').classList.add('show')}
+function showInfo(h,keep){if(!keep)treeEdit=null;$('infoBody').innerHTML=h;$('info').classList.add('show')}
 $('infoX').onclick=()=>{$('info').classList.remove('show');clearTreeMarks()};
 $('bPlants').onclick=()=>showPlants();
 const extra={stage:{name:'司令台',info:'位於運動場西側，朝會、典禮與運動會時使用，兩側為國旗台與會旗台。'}};extra.gate={name:'正門・校名石柱',info:'正門面向復興路，左側為刻有「屏東縣屏東市 復興國民小學」的校名石柱，中央為藍色伸縮折疊門，右側矮牆上有 FU-SHING 立體字招牌。門前是鋪面前庭，南側沿建興南路 42 巷是花崗石矮牆、綠籬與棕色木柵欄，另有不鏽鋼人行小門；進門後是停車場，直通東棟中央入口塔下的穿堂，南北兩側為草坪。'};
