@@ -2691,7 +2691,7 @@ tree(-15.9,30.55,.95);// …but one right by the fence in front of 南棟's west
  const spline=(pl,step=.55)=>{const c=new THREE.CatmullRomCurve3(pl.map(([x,z])=>new THREE.Vector3(x,0,z)));return c.getSpacedPoints(Math.max(2,Math.ceil(c.getLength()/step))).map(v=>[v.x,v.z])};
  const S=spline([[58.6,30.4],...[[96,365],[105,430],[125,475],[138,500],[130,525],[112,555],[100,590],[98,630],[105,670],[125,697],[150,695],[168,670],[172,630],[185,585],[215,562],[250,565],[278,590],[300,630],[318,668]].map(q=>PP(...q)),[GX-.4,GZ+9.1]]);
  const N=spline([[GX-2.2,GZ-6.9],...[[550,650],[600,635],[650,625],[700,622],[750,628],[800,645]].map(q=>PP(...q)),[90.1,-33.4]]);
- const granite=M('#aaa69e',{roughness:.95}),hedgeM=M('#3f7a34',{roughness:.9}),hedgeM2=M('#4d8a3c',{roughness:.9});
+ const granite=M('#aaa69e',{roughness:.95}),gD=M('#7d7a74',{roughness:.95}),gL=M('#b9b5ad',{roughness:.95}),gAlt=(()=>{let n=0;return()=>(n++%2?gD:gL)})(),hedgeM=M('#3f7a34',{roughness:.9}),hedgeM2=M('#4d8a3c',{roughness:.9});
  // run fn(a,b,len,ang,nx,nz) over polyline segments; (nx,nz) points into the school
  const segs=(pts,fn,i0=0,i1=pts.length-1)=>{for(let i=i0;i<i1;i++){const [ax,az]=pts[i],[bx,bz]=pts[i+1],dx=bx-ax,dz=bz-az,l=Math.hypot(dx,dz);if(l<1e-3)continue;fn(ax,az,bx,bz,l,Math.atan2(dz,dx),dz/l,-dx/l)}};
  const strip=(x,z,l,a,w,h,y,mat,cast=true)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(l+.06,h,w),mat);m.position.set(x,y,z);m.rotation.y=-a;m.castShadow=cast;m.receiveShadow=true;scene.add(m);return m};
@@ -2706,7 +2706,7 @@ tree(-15.9,30.55,.95);// …but one right by the fence in front of 南棟's west
   const lav=M('#9a8fd6');plane(97.8-40,.16,lav,(40+97.8)/2,37.35,.045);plane(.16,37.35+56,lav,97.85,(37.35-56)/2,.045)}
  // low granite wall all along both curves, hedge just inside it
  const kW=near(S,...PP(185,585)),kG=near(S,...PP(306,645));// fence starts at the lobe; stainless wicket gate near the main gate
- segs(S,(ax,az,bx,bz,l,a)=>strip((ax+bx)/2,(az+bz)/2,l,a,.34,.48,.24,granite));
+ segs(S,(ax,az,bx,bz,l,a)=>strip((ax+bx)/2,(az+bz)/2,l,a,.34,.48,.24,gAlt()));
  segs(N,(ax,az,bx,bz,l,a,nx,nz)=>{strip((ax+bx)/2,(az+bz)/2,l,a,.32,.45,.22,granite);strip((ax+bx)/2+nx*.9,(az+bz)/2+nz*.9,l,a,1.3,1.35,.68,hedgeM2)});
  {const fl=[],q=new THREE.Object3D();segs(N,(ax,az,bx,bz,l,a,nx,nz)=>{for(let k=0;k<l*5;k++){const t=Math.random(),side=Math.random()<.5?-1:1,o=.9+side*(.6+Math.random()*.08),y=.35+Math.random()*1.0;
    q.position.set(ax+(bx-ax)*t+nx*(Math.random()<.35?.9+(Math.random()-.5)*1.1:o),Math.random()<.35?1.37:y,az+(bz-az)*t+nz*(Math.random()<.35?.9+(Math.random()-.5)*1.1:o));q.scale.setScalar(.07+Math.random()*.05);q.updateMatrix();fl.push(q.matrix.clone())}});
@@ -2738,17 +2738,17 @@ tree(-15.9,30.55,.95);// …but one right by the fence in front of 南棟's west
   {const sh=new THREE.Shape(band.map(([x,z])=>new THREE.Vector2(x,-z)));const g=new THREE.ExtrudeGeometry(sh,{depth:.36,bevelEnabled:false});
    const m=new THREE.Mesh(g,[gM,M('#7a6a52',{roughness:1})]);m.rotation.x=-Math.PI/2;m.receiveShadow=true;scene.add(m)}
   box(.34,.48,S[i0][1]-27.25,granite,59.6,.24,(S[i0][1]+27.25)/2);// west end curb
-  segs(I,(ax,az,bx,bz,l,a)=>strip((ax+bx)/2,(az+bz)/2,l,a,.3,.46,.23,granite));
+  segs(I,(ax,az,bx,bz,l,a)=>strip((ax+bx)/2,(az+bz)/2,l,a,.3,.46,.23,gAlt()));
   // slatted fence + granite posts along the inner curb (continues the fence from the nose to the gate)
   {const st=canvasTex(128,64,(g,w,h)=>{g.clearRect(0,0,w,h);g.fillStyle='#5a3b28';for(let x=2;x<w;x+=16)g.fillRect(x,6,10,h-6);g.fillRect(0,4,w,6);g.fillRect(0,h-10,w,5)});st.wrapS=THREE.RepeatWrapping;
    segs(I,(ax,az,bx,bz,l,a)=>{const t=st.clone();t.needsUpdate=true;t.repeat.set(l/1.1,1);const f=new THREE.Mesh(new THREE.PlaneGeometry(l+.02,.95),new THREE.MeshStandardMaterial({map:t,alphaTest:.5,side:THREE.DoubleSide,roughness:.8}));
     f.position.set((ax+bx)/2,.98,(az+bz)/2);f.rotation.y=-a;f.castShadow=true;scene.add(f)});
    for(let i=0;i<I.length;i+=5)box(.36,1.3,.36,granite,I[i][0],.65,I[i][1])}
-  // planting: clipped shrubs on the grass, a big bush on the nose
+  // planting: clipped shrubs on the grass; on the nose groundcover, low shrubs and one bushy small tree at the back (street views)
   const inBand=(x,z)=>{let c=false;for(let i=0,j=band.length-1;i<band.length;j=i++){const [xi,zi]=band[i],[xj,zj]=band[j];if((zi>z)!==(zj>z)&&x<(xj-xi)*(z-zi)/(zj-zi)+xi)c=!c}return c};
   const sm=[M('#3f7a34',{flatShading:true}),M('#4f8c3c',{flatShading:true}),M('#5c9a44',{flatShading:true})],sg=new THREE.IcosahedronGeometry(1,1);
   const bush=(x,z,r,h)=>{for(let k=0;k<4;k++){const b=new THREE.Mesh(sg,sm[k%3]);const a=k*1.7,d=k?r*.45:0;b.scale.set(r*(k?.7:1),h*(k?.6:.55),r*(k?.7:1));b.position.set(x+Math.cos(a)*d,.36+h*(k?.42:.5),z+Math.sin(a)*d);b.castShadow=true;scene.add(b)}};
-  bush(88.6,26.4,1.35,2.3);bush(86.2,25.2,.6,.9);bush(90.8,27.6,.55,.8);
+  bush(84.8,25.0,1.25,2.9);bush(88.8,26.3,.5,.7);bush(90.8,27.4,.45,.6);bush(87.0,28.4,.45,.6);bush(86.6,24.6,.55,.8);
   for(const [x,z,r] of[[63.4,29.1,.7],[67.8,28.5,.6],[71.2,28.3,.65],[73.8,27.6,.5],[79.4,26.5,.55],[83.0,26.0,.7],[84.6,28.4,.55]])if(inBand(x,z))bush(x,z,r,r*1.5);
   // tall feathery shade tree by the utility pole (outside the inventory: street side of the fence)
   photoTree(62.4,29.0,{r:.28,h0:3.4,limbs:[[-3.2,10.4,-1.6],[2.8,11.2,-2.2],[.4,12.4,.6],[-2.0,9.6,2.4],[3.4,9.8,1.8]],blob:[.8,1.25],n:7,sp:3.2,cols:['#6f9e4a','#7eab55','#628f42'],bark:'#5e5348'});
@@ -2784,8 +2784,8 @@ tree(-15.9,30.55,.95);// …but one right by the fence in front of 南棟's west
    box(.09,2.9,.09,M('#3a3a3a'),59.2,1.45,32.9);const mr=new THREE.Mesh(new THREE.CircleGeometry(.42,20),M('#cfd8de',{metalness:.8,roughness:.15}));mr.position.set(59.2,2.55,33.0);scene.add(mr);
    const rim=new THREE.Mesh(new THREE.TorusGeometry(.43,.05,6,20),M('#e0582a'));rim.position.set(59.2,2.55,33.0);scene.add(rim);
    const sg=canvasTex(128,32,(g,w,h)=>{g.fillStyle='#1f8a4a';g.fillRect(0,0,w,h);g.fillStyle='#fff';g.font=`700 18px ${FONT}`;g.textAlign='center';g.fillText('復興路378巷 ➜',w/2,23)});
-   const sn=new THREE.Mesh(new THREE.PlaneGeometry(.9,.22),new THREE.MeshStandardMaterial({map:sg,side:THREE.DoubleSide}));sn.position.set(59.2,2.95,32.9);sn.rotation.y=.6;scene.add(sn)}const tm=M('#c9a9a0',{roughness:.8}),sm=M('#b9958a',{roughness:.85});for(const [x,z] of[[62.3,33.6],[65.6,34.9]]){const t=new THREE.Mesh(new THREE.CylinderGeometry(.75,.75,.09,20),tm);t.position.set(x,.74,z);t.castShadow=true;scene.add(t);
-   const s=new THREE.Mesh(new THREE.CylinderGeometry(.18,.24,.7,10),sm);s.position.set(x,.36,z);scene.add(s);for(let k=0;k<5;k++){const a=k/5*Math.PI*2,st=new THREE.Mesh(new THREE.CylinderGeometry(.17,.17,.42,10),sm);st.position.set(x+Math.cos(a)*1.15,.21,z+Math.sin(a)*1.15);st.castShadow=true;scene.add(st)}}}
+   const sn=new THREE.Mesh(new THREE.PlaneGeometry(.9,.22),new THREE.MeshStandardMaterial({map:sg,side:THREE.DoubleSide}));sn.position.set(59.2,2.95,32.9);sn.rotation.y=.6;scene.add(sn)}const tm=M('#aca89f',{roughness:.8}),sm=M('#9c988f',{roughness:.85});/* grey granite tables and stools (street view from 42巷) */for(const [x,z] of[[62.3,33.6],[65.6,34.9]]){const t=new THREE.Mesh(new THREE.CylinderGeometry(.75,.75,.09,20),tm);t.position.set(x,.74,z);t.castShadow=true;scene.add(t);
+   const s=new THREE.Mesh(new THREE.CylinderGeometry(.18,.24,.7,10),sm);s.position.set(x,.36,z);scene.add(s);for(let k=0;k<6;k++){const a=k/6*Math.PI*2,st=new THREE.Mesh(new THREE.CylinderGeometry(.17,.17,.42,10),sm);st.position.set(x+Math.cos(a)*1.15,.21,z+Math.sin(a)*1.15);st.castShadow=true;scene.add(st)}}}
  // car park: white stall lines along both lawns, centre drive with arrows, a small brick island with a bougainvillea
  {const lw=M('#f4f4f2'),y=.05;for(let i=0;i<=11;i++){plane(.12,4.6,lw,61.55+i*2.5,GZ+6.2,y);plane(.12,4.6,lw,61.55+i*2.5,GZ-3.3,y)}plane(27.5,.12,lw,75.3,GZ+3.9,y);plane(27.5,.12,lw,75.3,GZ-1,y);
   const at=canvasTex(128,64,(g,w,h)=>{g.clearRect(0,0,w,h);g.fillStyle='#f4f4f2';g.fillRect(6,26,80,12);g.beginPath();g.moveTo(84,10);g.lineTo(122,32);g.lineTo(84,54);g.fill()});
