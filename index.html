@@ -2764,6 +2764,12 @@ tree(-15.9,30.55,.95);// …but one right by the fence in front of 南棟's west
    let acc=0;for(let i=0;i<line.length-1;i++){const [ax,az]=line[i],[bx,bz]=line[i+1],dx=bx-ax,dz=bz-az,l=Math.hypot(dx,dz);if(l<1e-3)continue;let nx=dz/l,nz=-dx/l;if((75-ax)*nx+(15-az)*nz<0){nx=-nx;nz=-nz}
     for(let t=0;t<l;t+=.55){acc+=.55;const x=ax+dx*t/l+nx*.95,z=az+dz*t/l+nz*.95,r=.62+Math.random()*.14,b=new THREE.Mesh(hg,hm[(acc*3|0)%3]);b.scale.set(r,.7+Math.random()*.2,r);b.position.set(x,.62,z);b.castShadow=true;scene.add(b);
      if(x<74&&Math.random()<.5){const pz=new THREE.Mesh(new THREE.CylinderGeometry(.2,.15,.3,8),M('#a8573a',{roughness:.8}));pz.position.set(x+nx*1.0,.15,z+nz*1.0);scene.add(pz);const lf=new THREE.Mesh(hg,hm[1]);lf.scale.setScalar(.28+Math.random()*.1);lf.position.set(x+nx*1.0,.5,z+nz*1.0);scene.add(lf)}}}}}
+ // the concave bay of the wall south of the wicket gate (photo from the forecourt, street view from 復興路): a worn patch of grass
+ //   on the paving in front of the fence with one clipped ovoid shrub
+ {const g=new THREE.CircleGeometry(1,24);g.scale(2.3,1.5,1);const pt=new THREE.Mesh(g,M('#8fa45a',{map:grass,roughness:1}));pt.rotation.x=-Math.PI/2;pt.rotation.z=1.25;pt.position.set(84.4,.046,17.6);pt.receiveShadow=true;scene.add(pt);
+  const sm=[M('#4a8a36',{flatShading:true}),M('#5a9a40',{flatShading:true})],sg=new THREE.IcosahedronGeometry(1,1);
+  for(const [dx,dy,dz,r,h] of[[0,.85,0,.72,.85],[.15,1.35,-.1,.55,.5],[-.2,.55,.2,.6,.5]]){const b=new THREE.Mesh(sg,sm[dx>0?1:0]);b.scale.set(r,h,r);b.position.set(84.3+dx,dy,17.4+dz);b.castShadow=true;scene.add(b)}
+  box(.06,.4,.06,M('#5e5045'),84.3,.2,17.4,false)}
  // 新南側門 on 42巷 (just past 東棟's SE corner): granite pillars, blue folding gate, green mesh bin cage; hedge along 東棟's south end
  {const [gx0,gz0]=PP(82,285),[gx1]=PP(105,285),blue=M('#2f6fd6',{metalness:.3,roughness:.5});const z=30.6;
   for(const x of[55.6,58.8])box(.5,1.5,.5,granite,x,.75,z);
@@ -2835,7 +2841,7 @@ tree(-15.9,30.55,.95);// …but one right by the fence in front of 南棟's west
   const palm=(x,z,h,coco)=>{const g=new THREE.Group();const tr=new THREE.Mesh(new THREE.CylinderGeometry(coco?.2:.28,coco?.3:.4,h,8),M(coco?'#8a7a62':'#bdb6a8'));tr.position.y=h/2;tr.castShadow=true;g.add(tr);if(coco)tr.rotation.z=.08;
    const fm=M('#3f7d2e',{side:THREE.DoubleSide});for(let k=0;k<10;k++){const a=k/10*Math.PI*2,fr=new THREE.Mesh(new THREE.PlaneGeometry(3.2,.7),fm);fr.geometry.translate(1.6,0,0);fr.position.y=h;fr.rotation.set(0,a,0);fr.rotateZ(-.35-Math.random()*.25);fr.castShadow=true;g.add(fr)}
    g.position.set(x,0,z);scene.add(g)};
-  palm(85.2,14.6,10.5);palm(83.4,18.6,11.5);palm(76.5,21.5,8.5,true)}// 大王椰子 ×2、可可椰子 (inventory); the other lawn trees come from the inventory
+  palm(80.4,13.9,10.5);palm(78.2,15.6,11.5);palm(76.5,21.5,8.5,true)}// 大王椰子 ×2、可可椰子 (inventory; the royal palms stand inside the fence behind the gate bay, photo from the forecourt); the other lawn trees come from the inventory
  // north lawn: its trees come from the inventory (榕樹 on the lawn and on the arc beside the footway)
  {if(0){const fp=new THREE.Group();const tm=M('#8d7f6c');for(const [a,b] of[[0,.5],[2.1,.45],[4.2,.5]]){const br=new THREE.Mesh(new THREE.CylinderGeometry(.06,.1,1.6,6),tm);br.position.set(Math.cos(a)*.3,1.2,Math.sin(a)*.3);br.rotation.set(Math.sin(a)*b,0,-Math.cos(a)*b);fp.add(br)}
   const tk=new THREE.Mesh(new THREE.CylinderGeometry(.1,.14,.9,6),tm);tk.position.y=.45;fp.add(tk);for(const [dx,dz] of[[.5,0],[-.4,.4],[-.2,-.5]]){const c=new THREE.Mesh(new THREE.IcosahedronGeometry(.55,0),M('#5c9a40',{flatShading:true}));c.position.set(dx,2.05,dz);fp.add(c)}
@@ -2906,8 +2912,8 @@ const TREE_ORIGIN={n:['原生種','#3ddc84'],x:['特有種','#f2b705'],e:['外�
 const TREE_DB=[
 ["0001","134614-839656",120.4848741,22.6594018,-120.8,53.6,"正常","無","無風險","否","",0],
 ["0001","134614-839657",120.4849296,22.6591492,-108.9,81.0,"正常","無","無風險","否","",0],
-["0011","134614-442071",120.4868567,22.6593369,85.2,14.6,"正常","無","無風險","否","",1],
-["0011","134614-442082",120.4867668,22.6593691,83.4,18.6,"正常","無","無風險","否","",1],
+["0011","134614-442071",120.4868567,22.6593369,80.4,13.9,"正常","無","無風險","否","",1],
+["0011","134614-442082",120.4867668,22.6593691,78.2,15.6,"正常","無","無風險","否","",1],
 ["0012","134614-442189",120.4850301,22.6595365,-107.6,34.9,"正常","無","無風險","否","",0],
 ["0016","134614-442117",120.4851293,22.6599235,-106.5,-11.1,"正常","無","無風險","否","",0],
 ["0016","134614-442264",120.4849134,22.6593728,-116.0,56.0,"正常","無","無風險","否","",0],
@@ -2952,7 +2958,7 @@ const TREE_DB=[
 ["0200","134614-442010",120.4868983,22.6597367,76.5,-25.5,"正常","無","無風險","否","",0],
 ["0213","134614-441983",120.4869881,22.6597658,92.7,-34.7,"正常","無","無風險","否","",0],
 ["0222","134614-442013",120.4868889,22.6599149,78.7,-49.4,"正常","無","無風險","否","",0],
-["0222","134614-442076",120.486787,22.6593004,82.7,22.4,"正常","無","無風險","否","",0],
+["0222","134614-442076",120.486787,22.6593004,80.6,22.4,"正常","無","無風險","否","",0],
 ["0242","134614-442068",120.4854457,22.6592662,-57.5,56.2,"正常","無","無風險","否","",0],
 ["0242","134614-442099",120.4854244,22.6592597,-59.5,57.5,"正常","無","無風險","否","",0],
 ["0242","134614-442106",120.4854059,22.6592516,-61.3,58.8,"正常","無","無風險","否","",0],
@@ -2992,7 +2998,7 @@ const TREE_DB=[
 ["0268","134614-442150",120.4858281,22.6597614,-29.1,-8.3,"正常","無","無風險","否","",0],
 ["0289","134614-839651",120.4865547,22.6592645,66.0,28.9,"正常","無","無風險","否","",0],
 ["0296","134614-442147",120.484833,22.6599235,-137.7,-4.5,"正常","無","無風險","否","",0],
-["0299","134614-442077",120.4868312,22.6593481,86.2,16.1,"正常","無","無風險","否","",0],
+["0299","134614-442077",120.4868312,22.6593481,84.6,12.4,"正常","無","無風險","否","",0],
 ["0306","134614-442253",120.4849623,22.6590899,-104.0,87.0,"正常","無","無風險","否","",0],
 ["0312","134614-442067",120.4868473,22.6593877,84.6,9.6,"正常","無","無風險","否","",0],
 ["0312","134614-442136",120.4848598,22.6600263,-137.3,-16.7,"正常","無","無風險","是","202410山陀兒風災",0],
