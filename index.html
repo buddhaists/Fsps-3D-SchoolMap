@@ -255,6 +255,8 @@ scene.add(sun,sun.target);sun.target.position.set(-25,0,5);
 const M=(c,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:.85,metalness:0,...o});
 function box(w,h,d,mat,x,y,z,cast=true,recv=true){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=cast;m.receiveShadow=recv;scene.add(m);return m}
 function plane(w,d,mat,x,z,y=0.02,rot=0){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,d),mat);m.rotation.x=-Math.PI/2;m.rotation.z=rot;m.position.set(x,y,z);m.receiveShadow=true;scene.add(m);return m}
+// registry of single plants that can be deleted on the map: own() runs a builder and remembers the scene objects it added
+const PLANTS=[];function own(name,x,z,fn){const n=scene.children.length;fn();PLANTS.push({name,x,z,parts:scene.children.slice(n)})}
 const areaLabels=[];function label(text,x,y,z,cls='lbl',parent=scene){const d=document.createElement('div');d.className=cls;d.textContent=text;const o=new CSS2DObject(d);o.position.set(x,y,z);parent.add(o);if(cls!=='room'&&parent===scene)areaLabels.push(o);return o}
 function canvasTex(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');draw(g,w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;t.userData={c,g};return t}
 const pickables=[];
@@ -2067,7 +2069,7 @@ box(.35,.02,WZS+10,M('#2e3236',{metalness:.4}),-55.2,.045,(WZS-10)/2,false,true)
  const limb=(x0,y0,z0,x1,y1,z1,r)=>{const L=Math.hypot(x1-x0,y1-y0,z1-z0),c=new THREE.Mesh(new THREE.CylinderGeometry(r*.7,r,L,6),bk);c.position.set((x0+x1)/2,(y0+y1)/2,(z0+z1)/2);c.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),new THREE.Vector3(x1-x0,y1-y0,z1-z0).normalize());c.castShadow=true;g.add(c)};
  limb(0,0,0,0,3.2,0,.22);[[-1.6,9,-1],[1.8,10,.6],[.4,11.5,1.6],[-.6,10.5,2.2],[2.4,8.4,-1.4]].forEach(([x,y,z],i)=>{limb(0,3.2,0,x,y,z,.12);
   for(let k=0;k<7;k++){const b=new THREE.Mesh(new THREE.IcosahedronGeometry(.5+Math.random()*.3,0),lv[k%4===3?2:(k%2)]);b.position.set(x+(Math.random()-.5)*2.6,y-1.4+Math.random()*1.8,z+(Math.random()-.5)*2.6);b.castShadow=true;g.add(b)}});
- g.position.set(-54.4,0,-35.4+NSH);scene.add(g);
+ g.position.set(-54.4,0,-35.4+NSH);own('苦楝',-54.4,-35.4+NSH,()=>scene.add(g));
  box(.35,.25,.03,M('#3f8f4a'),-53.6,.55,-34.3+NSH,false);box(.03,.45,.03,M('#555'),-53.6,.22,-34.32+NSH,false)}
 // photo trees along the track (photos from the field): trunk + forked limbs + clusters of low-poly leaf blobs (instanced per colour).
 // o: h0 = clear trunk height, r = trunk radius, limbs = [[x,y,z],…] limb tips relative to the base, stems = extra stems from the
@@ -2082,7 +2084,7 @@ function photoTree(x,z,o){const g=new THREE.Group(),bk=M(o.bark||'#4a4038',{roug
   for(let k=0;k<o.n+(o.n>>1);k++){const r=o.blob[0]+Math.random()*(o.blob[1]-o.blob[0]);q.position.set(...at(k));
    q.scale.set(r,r*.8,r);q.rotation.set(Math.random()*3,Math.random()*3,0);q.updateMatrix();L[(Math.random()*mats.length)|0].push(q.matrix.clone())}});
  mats.forEach((m,i)=>{if(!L[i].length)return;const im=new THREE.InstancedMesh(geo,m,L[i].length);L[i].forEach((mx,k)=>im.setMatrixAt(k,mx));im.castShadow=true;g.add(im)});
- g.position.set(x,0,z);scene.add(g);return g}
+ g.position.set(x,0,z);own(o.name||'樹木',x,z,()=>scene.add(g));return g}
 // three sweetgum maples (楓樹) on the strip between 西棟's west arcade and the track: slender grey trunks forking at 3–4 m, airy
 // yellow-green crowns up to the roof line; the middle one is twin-stemmed
 {const mc=['#7f9a4e','#8faa58','#6f8c45','#a3b464'],mb='#5a524a';
@@ -2305,12 +2307,12 @@ const KWX=-49.2;
   cb(-29.9,-26.7,0,.1,13.6,15.9,M('#8f8c86'));bar([-28.3,.1,14.8],[-28.3,2.6,14.8],.025,M('#cfd2d3'));
   hedge(-33.2,-24.0,17.75,18.35,.85);hedge(-24.25,-23.65,14.6,17.6,.85);              // along the ramp
   // cypress
-  {const c=new THREE.Mesh(new THREE.ConeGeometry(1.15,3.6,9),M('#2f6a2b',{flatShading:true}));c.position.set(-25.0,2.1,16.4);c.castShadow=true;scene.add(c);
-box(.18,.4,.18,trunkM,-25,.2,16.4,false)}
+  own('龍柏',-25,16.4,()=>{const c=new THREE.Mesh(new THREE.ConeGeometry(1.15,3.6,9),M('#2f6a2b',{flatShading:true}));c.position.set(-25.0,2.1,16.4);c.castShadow=true;scene.add(c);
+box(.18,.4,.18,trunkM,-25,.2,16.4,false)});
   // frangipani: short trunk, forked bare branches with leaf tufts at the tips
-  {const fx=-31.6,fz=16.6,lm=M('#6f9a55',{flatShading:true});bar([fx,0,fz],[fx+.1,1.5,fz],.11,trunkM);
+  own('緬梔',-31.6,16.6,()=>{const fx=-31.6,fz=16.6,lm=M('#6f9a55',{flatShading:true});bar([fx,0,fz],[fx+.1,1.5,fz],.11,trunkM);
    for(let k=0;k<6;k++){const a=k*1.05+.3,r=1.1+(k%2)*.5,tip=[fx+Math.cos(a)*r,2.6+(k%3)*.45,fz+Math.sin(a)*r];bar([fx+.1,1.5,fz],tip,.05,trunkM);
-    const l=new THREE.Mesh(new THREE.IcosahedronGeometry(.55,0),lm);l.position.set(...tip);l.scale.y=.55;l.castShadow=true;scene.add(l)}}
+    const l=new THREE.Mesh(new THREE.IcosahedronGeometry(.55,0),lm);l.position.set(...tip);l.scale.y=.55;l.castShadow=true;scene.add(l)}});
   // stepping stones: from the foot of the entrance steps out to the walk in front of the stair hall
   {const sM=M('#b9b6ae',{roughness:.95});const pts=[[-36.3,14.4],[-35.2,12.4],[-33,11.6],[-28,11.6],[-23.6,12.6]];
    for(let i=0;i<pts.length-1;i++){const [ax,az]=pts[i],[bx,bz]=pts[i+1],d=Math.hypot(bx-ax,bz-az),n=Math.round(d/.55),ang=Math.atan2(bz-az,bx-ax);
@@ -2498,8 +2500,8 @@ box(.18,.4,.18,trunkM,-25,.2,16.4,false)}
     const o=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:.78,bevelEnabled:false,curveSegments:10}),chk);o.rotation.x=-Math.PI/2;o.castShadow=o.receiveShadow=true;scene.add(o);regS(o);
     leafy([[xi0-.45,1.05,z0+.55,.42,1],[xi0-1.05,1.0,z0+.7,.45,0],[xi0-.45,1.2,z0+.8,.42,1],[xi0-1.15,1.0,z0+.75,.4,0]])}
    leafy([[xi1+.4,.5,zF+1.0,.42,1],[xi1+.42,.75,zF+1.65,.45,1],[xi1+.45,1.0,zF+2.25,.45,0]]);
-   {const px=X1+.35,pz=zF+.25,pt=new THREE.Mesh(new THREE.CylinderGeometry(.42,.32,.45,16),M('#a9a49a',{roughness:.9}));pt.position.set(px,.27,pz);pt.castShadow=pt.receiveShadow=true;scene.add(pt);
-    const cyp=new THREE.Mesh(new THREE.ConeGeometry(.52,3.6,9),M('#2f5f2c',{flatShading:true}));cyp.position.set(px,.45+1.75,pz);cyp.castShadow=true;scene.add(cyp)}
+   own('盆栽柏樹',X1+.35,zF+.25,()=>{const px=X1+.35,pz=zF+.25,pt=new THREE.Mesh(new THREE.CylinderGeometry(.42,.32,.45,16),M('#a9a49a',{roughness:.9}));pt.position.set(px,.27,pz);pt.castShadow=pt.receiveShadow=true;scene.add(pt);
+    const cyp=new THREE.Mesh(new THREE.ConeGeometry(.52,3.6,9),M('#2f5f2c',{flatShading:true}));cyp.position.set(px,.45+1.75,pz);cyp.castShadow=true;scene.add(cyp)});
    // east of the steps: red pavers here; the lawn, hedge and accessible ramp up to the 東棟 corner are built in 「無障礙坡道」
    const rp=canvasTex(128,128,(g,w,h)=>{g.fillStyle='#7d4a3c';g.fillRect(0,0,w,h);for(let y=0;y<h;y+=8)for(let x=(y/8%2)*8;x<w;x+=16){g.fillStyle=`hsl(${8+Math.random()*10},${30+Math.random()*12}%,${36+Math.random()*10}%)`;g.fillRect(x+1,y+1,14,6)}});
    rp.wrapS=rp.wrapT=THREE.RepeatWrapping;rp.repeat.set((EX0-19)/2,1.85);plane(EX0-19,3.7,M('#ffffff',{map:rp,roughness:.95}),(19+EX0)/2,SZ0-3.9,.057)}
@@ -2523,7 +2525,7 @@ box(.18,.4,.18,trunkM,-25,.2,16.4,false)}
    {const k=M('#a6a39c');cb(xA,eastX(zA)+.07,0,.14,zA-.15,zA,k);cb(xA-.12,xA,0,.14,zA-.15,7.3,k);
     for(let z=zA;z<12.29;z+=.7){const z2=Math.min(z+.7,12.3),a=eastX(z),b=eastX(z2),m=box(.14,.14,Math.hypot(z2-z,b-a)+.03,k,(a+b)/2,.07,(z+z2)/2);m.rotation.y=Math.atan2(b-a,z2-z)}}
    // tropical almond: buttressed double trunk leaning apart, long level limbs, flat rosettes of olive leaves with a few turned red
-   {const x=6.0,z=9.6,y=gh(6,9.6)-.1,tk=M('#4f3d31',{roughness:1}),rt=M('#7d6a55',{roughness:1});
+   own('欖仁樹',6,9.6,()=>{const x=6.0,z=9.6,y=gh(6,9.6)-.1,tk=M('#4f3d31',{roughness:1}),rt=M('#7d6a55',{roughness:1});
     let sd=7;const rn=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};
     bar([x,y-.2,z],[x+.02,y+.95,z],.34,tk);{const b=new THREE.Mesh(new THREE.SphereGeometry(.36,12,8),tk);b.position.set(x+.02,y+.93,z);b.castShadow=true;scene.add(b)}bar([x,y+.8,z],[x+.95,y+3.5,z+.2],.2,tk);bar([x,y+.8,z],[x-.12,y+3.1,z-.1],.19,tk);
     for(let k=0;k<11;k++){const a=k/11*6.283+rn()*.3,l=1.3+rn()*1.9;let q=[x+Math.cos(a)*.25,y+.42,z+Math.sin(a)*.25];for(let i=1;i<=4;i++){const t=i/4,b=a+Math.sin(i*1.7+k)*.22,px=x+Math.cos(b)*l*t,pz=z+Math.sin(b)*l*t*.8,n=[px,gh(px,pz)+.05-.06*t,pz];bar(q,n,.13*(1-t*.72),rt);q=n}}
@@ -2534,7 +2536,7 @@ box(.18,.4,.18,trunkM,-25,.2,16.4,false)}
      for(let i=0;i<3;i++)RD.push([tp[0]+(rn()-.5)*2,tp[1]+rn()*.4,tp[2]+(rn()-.5)*2,.13])}
     for(let i=0;i<26;i++){const a=rn()*6.283,r=rn()*3.0;LV[i%5].push([x+.3+Math.cos(a)*r,5.6+rn()*1.9-r*.25,z+Math.sin(a)*r*.8,.6+rn()*.5])}
     const lg=new THREE.IcosahedronGeometry(1,1),q=new THREE.Object3D(),put=(L,m)=>{const im=new THREE.InstancedMesh(lg,m,L.length);L.forEach(([a,b,c,r],i)=>{q.position.set(a,b,c);q.scale.set(r,r*.42,r);q.rotation.set(rn()*.4-.2,rn()*6,rn()*.4-.2);q.updateMatrix();im.setMatrixAt(i,q.matrix)});im.castShadow=true;im.receiveShadow=true;im.userData.noCol=true;scene.add(im)};
-    LV.forEach((L,i)=>put(L,lf[i]));put(RD,red)}
+    LV.forEach((L,i)=>put(L,lf[i]));put(RD,red)});
    // osmanthus row along the curb: several thin stems, open leafy heads just reaching the canopy; dense at both ends, gaps in the middle
    {let sd=11;const rn=()=>{sd=(sd*16807)%2147483647;return sd/2147483647},st=M('#6b5a48'),G=[M('#4f7f3a',{flatShading:true}),M('#648f45',{flatShading:true}),M('#7da254',{flatShading:true})],HD=[[],[],[]],sh=(x,s=1)=>{const z=SKS.z0-.42-rn()*.12;
       for(let k=0;k<4;k++){const a=k*1.6+rn();bar([x+Math.cos(a)*.05,.05,z],[x+Math.cos(a)*.3*s,.78*s,z+Math.sin(a)*.16],.016,st)}
@@ -2752,7 +2754,7 @@ const nightLights=[[0,0],[75,8],[-78,15]].map(([x,z])=>{const l=new THREE.PointL
 setLoad(65,'正在種植校園樹木與周邊街廓…');
 const trunkG=new THREE.CylinderGeometry(.25,.35,3,6),crownG=new THREE.IcosahedronGeometry(2.6,1);
 const trunkM=M('#6b4a2b'),crownMs=['#2f6b2c','#3b7d32','#285e2a','#4a8a3a'].map(c=>M(c,{flatShading:true}));
-function tree(x,z,s=1){const g=new THREE.Group();const t=new THREE.Mesh(trunkG,trunkM);t.position.y=1.5;t.castShadow=true;g.add(t);const c=new THREE.Mesh(crownG,crownMs[(Math.random()*4)|0]);c.position.y=4.2;c.scale.set(1,.85,1);c.castShadow=true;g.add(c);g.scale.setScalar(s*(0.8+Math.random()*.5));g.position.set(x,0,z);g.rotation.y=Math.random()*6;scene.add(g)}
+function tree(x,z,s=1,name='樹木'){const g=new THREE.Group();const t=new THREE.Mesh(trunkG,trunkM);t.position.y=1.5;t.castShadow=true;g.add(t);const c=new THREE.Mesh(crownG,crownMs[(Math.random()*4)|0]);c.position.y=4.2;c.scale.set(1,.85,1);c.castShadow=true;g.add(c);g.scale.setScalar(s*(0.8+Math.random()*.5));g.position.set(x,0,z);g.rotation.y=Math.random()*6;own(name,x,z,()=>scene.add(g))}
 for(const x of[-26,1])tree(x,roadC(x)-5.1,.9);// street views 2024-02: only two street trees on the school side of 42巷 (by the 新棟 bend and near 興安街);
 // none along 東棟 / the forecourt, where the raised planter carries the trees
 tree(-15.9,30.55,.95);// …but one right by the fence in front of 南棟's west stair bay (photos 2024-12)
@@ -2796,18 +2798,18 @@ tree(-15.9,30.55,.95);// …but one right by the fence in front of 南棟's west
  lawn(35.3,EX0-.1,ZN+.2,ZW0-.35);          // strip by 東棟
  // shrubs (clipped balls), red cordylines
  const shM=[M('#3f7a34',{flatShading:true}),M('#4d8a3c',{flatShading:true}),M('#2f6b2c',{flatShading:true})];
- const shrub=(x,z,r=.7)=>{const b=new THREE.Mesh(new THREE.IcosahedronGeometry(r,1),shM[(Math.abs(x*3+z)|0)%3]);b.scale.y=.9;b.position.set(x,r*.85,z);b.castShadow=true;scene.add(b)};
- const cordy=(x,z)=>{const lm=M('#8a1f35',{side:THREE.DoubleSide}),lm2=M('#5a7a2f',{side:THREE.DoubleSide});bar([x,0,z],[x,.6,z],.04,M('#6b4a2b'));
-  for(let i=0;i<14;i++){const a=i*2.4,t=i/14,l=new THREE.Mesh(new THREE.PlaneGeometry(.12,.55),i%4===3?lm2:lm);l.position.set(x+Math.cos(a)*.18,.75+t*.25,z+Math.sin(a)*.18);l.rotation.set(0,-a,.9-t*.5);l.rotateZ(0);scene.add(l)}};
+ const shrub=(x,z,r=.7)=>{const b=new THREE.Mesh(new THREE.IcosahedronGeometry(r,1),shM[(Math.abs(x*3+z)|0)%3]);b.scale.y=.9;b.position.set(x,r*.85,z);b.castShadow=true;own('灌木',x,z,()=>scene.add(b))};
+ const cordy=(x,z)=>own('朱蕉',x,z,()=>{const lm=M('#8a1f35',{side:THREE.DoubleSide}),lm2=M('#5a7a2f',{side:THREE.DoubleSide});bar([x,0,z],[x,.6,z],.04,M('#6b4a2b'));
+  for(let i=0;i<14;i++){const a=i*2.4,t=i/14,l=new THREE.Mesh(new THREE.PlaneGeometry(.12,.55),i%4===3?lm2:lm);l.position.set(x+Math.cos(a)*.18,.75+t*.25,z+Math.sin(a)*.18);l.rotation.set(0,-a,.9-t*.5);l.rotateZ(0);scene.add(l)}});
  for(const [x,z,r] of[[3.7,-5.6,.75],[4.5,-12.6,.7],[9.9,-12.9,.6],[9.6,-7.9,.65],[3.6,-8.8,.55]])shrub(x,z,r);cordy(4.6,-9.9);cordy(8.4,-5.4);cordy(7.6,-12.9);
  for(const [x,z,r] of[[-20.3,-5.4,.75],[-9.3,-6.6,.7],[-25.6,-8.2,.6],[-12.4,-12.9,.65],[-17.2,-13.0,.6]])shrub(x,z,r);cordy(-10.8,-8.9);
  for(const [x,z] of[[36.4,-13],[36.5,-10.3],[36.3,-4.6]])shrub(x,z,.6);
  // flame tree (火焰木): forked trunk, broad crown with orange-red flower clusters on top
- {const x=-15.6,z=-7.6,tk=M('#5f4a36');bar([x,0,z],[x+.2,2.4,z],.2,tk);bar([x+.2,2.2,z],[x+1.5,4.0,z-.6],.12,tk);bar([x+.2,2.2,z],[x-1.2,4.2,z+.5],.12,tk);bar([x,1.6,z],[x-.3,3.6,z-1.2],.1,tk);
+ own('火焰木',-15.6,-7.6,()=>{const x=-15.6,z=-7.6,tk=M('#5f4a36');bar([x,0,z],[x+.2,2.4,z],.2,tk);bar([x+.2,2.2,z],[x+1.5,4.0,z-.6],.12,tk);bar([x+.2,2.2,z],[x-1.2,4.2,z+.5],.12,tk);bar([x,1.6,z],[x-.3,3.6,z-1.2],.1,tk);
   const lm=[M('#2f6b2c',{flatShading:true}),M('#3b7d32',{flatShading:true}),M('#4a8a3a',{flatShading:true})],pts=[];
   for(const [dx,y,dz,r] of[[0,4.6,0,3.2],[1.6,4.4,-.9,2.3],[-1.6,4.5,.8,2.4],[.3,5.6,.2,2.2]]){const c=new THREE.Mesh(new THREE.IcosahedronGeometry(1,1),lm[(r*3|0)%3]);c.scale.set(r,r*.55,r*.9);c.position.set(x+dx,y,z+dz);c.castShadow=true;scene.add(c);pts.push([x+dx,y,z+dz,r])}
   const fl=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(.16,0),M('#f0511d',{emissive:'#7a1d05',emissiveIntensity:.2}),70),q=new THREE.Object3D();
-  for(let i=0;i<70;i++){const [cx,cy,cz,r]=pts[i%4],a=Math.random()*6.28,e=.25+Math.random()*1.0;q.position.set(cx+Math.cos(a)*Math.cos(e)*r*.95,cy+Math.sin(e)*r*.53,cz+Math.sin(a)*Math.cos(e)*r*.86);q.updateMatrix();fl.setMatrixAt(i,q.matrix)}scene.add(fl)}
+  for(let i=0;i<70;i++){const [cx,cy,cz,r]=pts[i%4],a=Math.random()*6.28,e=.25+Math.random()*1.0;q.position.set(cx+Math.cos(a)*Math.cos(e)*r*.95,cy+Math.sin(e)*r*.53,cz+Math.sin(a)*Math.cos(e)*r*.86);q.updateMatrix();fl.setMatrixAt(i,q.matrix)}scene.add(fl)});
  // white slatted benches on grey frames
  const bench=(x,z,ry)=>{const g=new THREE.Group(),fm=M('#8d9195',{metalness:.5,roughness:.4}),wm=M('#f2f2ef');
   for(const dx of[-.75,.75]){const l=new THREE.Mesh(new THREE.BoxGeometry(.06,.45,.5),fm);l.position.set(dx,.22,0);g.add(l);const b=new THREE.Mesh(new THREE.BoxGeometry(.06,.5,.06),fm);b.position.set(dx,.65,.24);b.rotation.x=-.2;g.add(b)}
@@ -3047,7 +3049,7 @@ tree(-15.9,30.55,.95);// …but one right by the fence in front of 南棟's west
    if(o.fl)for(let k=0;k<l*(o.fn||7);k++){const top=R()<.35;add(F,R(),top?(R()-.5)*w*.8:(R()<.5?-1:1)*w*.53,top?y0+h*1.02:y0+h*(.25+R()*.72),.06+R()*.05)}
    if(o.tip)for(let k=0;k<l*6;k++)add(T,R(),(R()-.5)*w*.9,y0+h*(.95+R()*.07),.09+R()*.05)});
   cols.forEach((c,i)=>inst(blobG,M(c,{flatShading:true,roughness:.9}),L[i]));if(o.fl)inst(flG,M(o.fl,{emissive:o.fl,emissiveIntensity:.15}),F,false);if(o.tip)inst(flG,M(o.tip,{flatShading:true}),T,false)};
- const bush=(x,z,r,h,cols=GR,y0=0)=>{const n=7;for(let k=0;k<n;k++){const a=k*2.4,d=k?r*.5:0,s=k?.55+R()*.15:.85,b=new THREE.Mesh(blobG,M(cols[k%cols.length],{flatShading:true}));b.scale.set(r*s,h*(k?.34:.48),r*s);b.position.set(x+Math.cos(a)*d,y0+h*(k?.36+(k%3)*.14:.5),z+Math.sin(a)*d);b.rotation.y=k;b.castShadow=true;b.userData.noCol=true;scene.add(b)}};
+ const bush=(x,z,r,h,cols=GR,y0=0)=>own('灌木',x,z,()=>{const n=7;for(let k=0;k<n;k++){const a=k*2.4,d=k?r*.5:0,s=k?.55+R()*.15:.85,b=new THREE.Mesh(blobG,M(cols[k%cols.length],{flatShading:true}));b.scale.set(r*s,h*(k?.34:.48),r*s);b.position.set(x+Math.cos(a)*d,y0+h*(k?.36+(k%3)*.14:.5),z+Math.sin(a)*d);b.rotation.y=k;b.castShadow=true;b.userData.noCol=true;scene.add(b)}});
  const textP=(w,h,t,x,y,z,ry,two=true)=>{for(const s of two?[0,Math.PI]:[0]){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshStandardMaterial({map:t,roughness:.7}));m.position.set(x+Math.sin(ry+s)*.02,y,z+Math.cos(ry+s)*.02);m.rotation.y=ry+s;scene.add(m)}};
  // ---- slatted brown fence
  const slat=canvasTex(128,64,(g,w,h)=>{g.clearRect(0,0,w,h);g.fillStyle='#4b3228';for(let x=2;x<w;x+=16)g.fillRect(x,6,9,h-6);g.fillRect(0,8,w,6);g.fillRect(0,h-14,w,5)});slat.wrapS=THREE.RepeatWrapping;
@@ -3077,10 +3079,11 @@ tree(-15.9,30.55,.95);// …but one right by the fence in front of 南棟's west
  hedge(S.slice(4,nose-6),{h:1.2,w:1.1,off:.75});hedge(S.slice(kW-5,kT-2),{h:1.15,w:.95});hedge(S.slice(kT+2,kG-3),{h:.95,w:.95});
  // the lobe: raised bed, loose mixed shrubs (lime 金露花, dark and mid greens) low at the nose, one bushy small tree at the neck
  {const P=S.slice(nk0,nk1+1),g=new THREE.ExtrudeGeometry(new THREE.Shape(P.map(([x,z])=>new THREE.Vector2(x,-z))),{depth:.3,bevelEnabled:false}),m=new THREE.Mesh(g,[turf,soilM]);m.rotation.x=-Math.PI/2;m.receiveShadow=true;scene.add(m);
-  const I=off(P,.85),lime=['#8fb53a','#a3c548','#7aa634'],mid=['#4a8238','#5c9646','#6fa552'],pts=[];let n=0;while(pts.length<30&&n++<2500){const x=81+R()*12,z=23.4+R()*7;if(inP(P,x,z)&&S.every(([a,b])=>Math.hypot(a-x,b-z)>.75)&&pts.every(([a,b])=>Math.hypot(a-x,b-z)>.95))pts.push([x,z])}
+  const I=off(P,.85),lime=['#8fb53a','#a3c548','#7aa634'],mid=['#4a8238','#5c9646','#6fa552'],pts=[];let sd=20261;const R=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};// fixed layout: deletions are remembered by position
+  let n=0;while(pts.length<30&&n++<2500){const x=81+R()*12,z=23.4+R()*7;if(inP(P,x,z)&&S.every(([a,b])=>Math.hypot(a-x,b-z)>.75)&&pts.every(([a,b])=>Math.hypot(a-x,b-z)>.95))pts.push([x,z])}
   pts.forEach(([x,z],i)=>{const t=(93-x)/12;bush(x,z,.55+R()*.2,.65+t*.7+R()*.35,i%3===0?lime:mid,.28)});bush(84.4,26.4,1.4,2.9,['#4f8a3c','#5d9a46','#3f7434'],.3)}
- photoTree(80.4,27.6,{r:.3,h0:2.6,limbs:[[-2.6,9.6,-1.2],[2.6,10.4,-1.4],[.4,11.8,.4],[-1.8,8.2,2.2],[2.8,8.8,1.9],[.2,7.6,-2.6]],blob:[.6,1.0],n:9,sp:3.0,cols:['#6f9e4a','#7eab55','#5d8c3e'],bark:'#6b5044'});// tall 小葉欖仁 where the cove meets the lobe
- photoTree(69.6,30.6,{r:.17,h0:2.3,limbs:[[-1.9,5.6,-.6],[1.8,6.0,.5],[.2,7.0,-.2],[-.6,5.0,1.4],[1.0,4.9,-1.3]],blob:[.45,.75],n:6,sp:1.8,cols:['#5f8f3a','#79a544','#a8763a'],bark:'#4a3a34'});box(1.3,.05,1.3,soilM,69.6,.05,30.6,false);// 欖仁 in the cove pavement
+ photoTree(80.4,27.6,{name:'小葉欖仁',r:.3,h0:2.6,limbs:[[-2.6,9.6,-1.2],[2.6,10.4,-1.4],[.4,11.8,.4],[-1.8,8.2,2.2],[2.8,8.8,1.9],[.2,7.6,-2.6]],blob:[.6,1.0],n:9,sp:3.0,cols:['#6f9e4a','#7eab55','#5d8c3e'],bark:'#6b5044'});// tall 小葉欖仁 where the cove meets the lobe
+ photoTree(69.6,30.6,{name:'欖仁樹',r:.17,h0:2.3,limbs:[[-1.9,5.6,-.6],[1.8,6.0,.5],[.2,7.0,-.2],[-.6,5.0,1.4],[1.0,4.9,-1.3]],blob:[.45,.75],n:6,sp:1.8,cols:['#5f8f3a','#79a544','#a8763a'],bark:'#4a3a34'});box(1.3,.05,1.3,soilM,69.6,.05,30.6,false);// 欖仁 in the cove pavement
  // stone tables with drum stools under the trees
  {const tm=M('#b5b1a8',{roughness:.8}),sm=M('#8f8b83',{roughness:.9});for(const [x,z] of[[73.6,30.6],[77.6,30.9]]){const t=new THREE.Mesh(new THREE.CylinderGeometry(.85,.85,.1,24),tm);t.position.set(x,.76,z);t.castShadow=true;scene.add(t);const s=new THREE.Mesh(new THREE.CylinderGeometry(.24,.28,.7,12),sm);s.position.set(x,.38,z);scene.add(s);
    for(let k=0;k<6;k++){const a=k/6*Math.PI*2,st=new THREE.Mesh(new THREE.CylinderGeometry(.2,.2,.42,12),sm);st.position.set(x+Math.cos(a)*1.3,.26,z+Math.sin(a)*1.3);st.castShadow=true;scene.add(st)}}}
@@ -3127,7 +3130,7 @@ tree(-15.9,30.55,.95);// …but one right by the fence in front of 南棟's west
     for(const [x,y,c] of[[860,215,'#5c9dbb'],[560,70,'#c8323e'],[300,215,'#46577f']]){g.fillStyle=c;g.beginPath();g.ellipse(x,y,46,18,0,0,7);g.fill();g.beginPath();g.ellipse(x+4,y-30,10,30,.2,0,7);g.fill()}
     g.strokeStyle='rgba(255,255,255,.35)';g.lineWidth=1;for(let x=0;x<w;x+=9){g.beginPath();g.moveTo(x,0);g.lineTo(x,h);g.stroke()}for(let y=0;y<h;y+=9){g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke()}});
   box(.3,1.9,6.6,wh,91.5,.95,-45.6);textP(6.5,1.88,mu,91.67,.95,-45.6,Math.PI/2,false);box(.75,2.5,.6,granite,91.5,1.25,-49.1);
-  photoTree(90.4,-44.2,{r:.14,h0:1.5,limbs:[[.9,3.4,-1.4],[1.2,3.2,1.2],[-.6,3.9,.2],[.4,3.0,2.4]],blob:[.45,.75],n:6,sp:1.5,cols:['#6f9e3e','#83b04c','#5a8a34'],bark:'#6a5846'})}// 羊蹄甲 leaning over the wall
+  photoTree(90.4,-44.2,{name:'羊蹄甲',r:.14,h0:1.5,limbs:[[.9,3.4,-1.4],[1.2,3.2,1.2],[-.6,3.9,.2],[.4,3.0,2.4]],blob:[.45,.75],n:6,sp:1.5,cols:['#6f9e3e','#83b04c','#5a8a34'],bark:'#6a5846'})}// 羊蹄甲 leaning over the wall
  // main gate threshold: red bricks, concrete track with rails; washed-stone half circle with lights under the name pillar
  {area([[92.2,-4.3],[93.3,-4.3],[93.3,8.2],[92.2,8.2]],redB,.072);area([[91.4,-4.3],[92.2,-4.3],[92.2,8.2],[91.4,8.2]],concM,.072);for(const x of[91.55,92.05])box(.05,.03,12.4,M('#6f5a4a',{metalness:.5}),x,.085,1.95,false);
   const g=new THREE.CircleGeometry(2.7,28);g.rotateX(-Math.PI/2);g.translate(92.7,0,9.8);flat(g,washM,.075);const r=new THREE.RingGeometry(2.7,2.85,28);r.rotateX(-Math.PI/2);r.translate(92.7,0,9.8);flat(r,trimM,.076);for(const z of[8.6,9.8,11.0]){box(.4,.16,.3,concM,94.4,.12,z);const l=new THREE.Mesh(new THREE.CylinderGeometry(.12,.1,.16,10),M('#4a4f52'));l.rotation.z=.9;l.position.set(94.35,.3,z);scene.add(l)}}
@@ -3197,12 +3200,12 @@ tree(-15.9,30.55,.95);// …but one right by the fence in front of 南棟's west
   path([[67.2,11.4],[67.3,15.5],[67.0,19.5],[66.2,22.8]]);path([[67.3,14.2],[68.4,15.3],[69.4,16.4]]);
   // 前庭綠籬設計平面圖: nine rounded white stones from 新南側門 up to the walk along 東棟
   for(const [x,z] of[[62.1,29.1],[61.0,28.1],[61.5,27.1],[60.9,26.0],[61.6,24.9],[60.6,23.8],[60.9,22.5],[60.0,21.4],[59.3,20.4]]){const s=new THREE.Mesh(new THREE.CylinderGeometry(.5,.54,.08,12),M('#e4e1d8',{roughness:.9}));s.scale.set(1.15,1,.75);s.rotation.y=x*7;s.position.set(x,.05,z);s.receiveShadow=true;scene.add(s)}
-  const shrub=(x,z,r,h,c)=>{const m=[M('#3f7a34',{flatShading:true}),M('#4d8a3c',{flatShading:true}),M('#2f6a2c',{flatShading:true})];for(let k=0;k<4;k++){const a=k*1.9,d=k?r*.42:0,b=new THREE.Mesh(new THREE.IcosahedronGeometry(1,1),m[(k+c)%3]);
-   b.scale.set(r*(k?.68:1),h*(k?.34:.5),r*(k?.68:1));b.position.set(x+Math.cos(a)*d,h*(k?.62:.5),z+Math.sin(a)*d);b.castShadow=true;scene.add(b)}};
+  const shrub=(x,z,r,h,c)=>own('灌木',x,z,()=>{const m=[M('#3f7a34',{flatShading:true}),M('#4d8a3c',{flatShading:true}),M('#2f6a2c',{flatShading:true})];for(let k=0;k<4;k++){const a=k*1.9,d=k?r*.42:0,b=new THREE.Mesh(new THREE.IcosahedronGeometry(1,1),m[(k+c)%3]);
+   b.scale.set(r*(k?.68:1),h*(k?.34:.5),r*(k?.68:1));b.position.set(x+Math.cos(a)*d,h*(k?.62:.5),z+Math.sin(a)*d);b.castShadow=true;scene.add(b)}});
   shrub(65.9,14.1,.7,1.3,0);shrub(65.4,18.4,.85,1.6,1);shrub(69.6,23.2,1.0,1.8,2);shrub(72.6,24.0,.7,1.3,0);shrub(68.2,21.2,.45,.9,1);
   // potted plants round the 水黃皮's foot
-  {const pot=M('#a8573a',{roughness:.8}),lf=M('#4f8c3c',{flatShading:true});for(const [x,z] of[[64.2,20.9],[63.9,21.4],[62.6,21.2],[64.5,19.6]]){const p=new THREE.Mesh(new THREE.CylinderGeometry(.18,.13,.28,8),pot);p.position.set(x,.14,z);scene.add(p);
-    const l=new THREE.Mesh(new THREE.IcosahedronGeometry(.3,0),lf);l.position.set(x,.5,z);scene.add(l)}}
+  {const pot=M('#a8573a',{roughness:.8}),lf=M('#4f8c3c',{flatShading:true});for(const [x,z] of[[64.2,20.9],[63.9,21.4],[62.6,21.2],[64.5,19.6]])own('盆栽',x,z,()=>{const p=new THREE.Mesh(new THREE.CylinderGeometry(.18,.13,.28,8),pot);p.position.set(x,.14,z);scene.add(p);
+    const l=new THREE.Mesh(new THREE.IcosahedronGeometry(.3,0),lf);l.position.set(x,.5,z);scene.add(l)})}
   // yellow A-frame notice beside the 水黃皮
   {const yf=M('#f2c318',{metalness:.2}),nt=canvasTex(96,128,(g,w,h)=>{g.fillStyle='#f2c318';g.fillRect(0,0,w,h);g.fillStyle='#fff';g.fillRect(10,12,w-20,h-30);g.fillStyle='#2a7fd0';g.fillRect(14,18,w-28,26);g.fillStyle='#c0392b';g.fillRect(14,52,w-28,14)});
    for(const s of[-1,1]){const pn=new THREE.Mesh(new THREE.PlaneGeometry(.6,.85).rotateY(Math.PI/2),new THREE.MeshStandardMaterial({map:nt,side:THREE.DoubleSide}));pn.position.set(64.7+s*.12,.45,23.0);pn.rotation.z=s*.18;scene.add(pn)}
@@ -3213,7 +3216,7 @@ tree(-15.9,30.55,.95);// …but one right by the fence in front of 南棟's west
   const fig=M('#c2b59d',{roughness:.95});box(.7,.4,.7,fig,70.3,.2,17.1);const bd=new THREE.Mesh(new THREE.CylinderGeometry(.28,.36,1.6,8),fig);bd.position.set(70.3,1.2,17.1);scene.add(bd);const hd=new THREE.Mesh(new THREE.SphereGeometry(.26,10,8),fig);hd.scale.y=1.3;hd.position.set(70.3,2.25,17.1);scene.add(hd);
   const palm=(x,z,h,coco)=>{const g=new THREE.Group();const tr=new THREE.Mesh(new THREE.CylinderGeometry(coco?.2:.28,coco?.3:.4,h,8),M(coco?'#8a7a62':'#bdb6a8'));tr.position.y=h/2;tr.castShadow=true;g.add(tr);if(coco)tr.rotation.z=.08;
    const fm=M('#3f7d2e',{side:THREE.DoubleSide});for(let k=0;k<10;k++){const a=k/10*Math.PI*2,fr=new THREE.Mesh(new THREE.PlaneGeometry(3.2,.7),fm);fr.geometry.translate(1.6,0,0);fr.position.y=h;fr.rotation.set(0,a,0);fr.rotateZ(-.35-Math.random()*.25);fr.castShadow=true;g.add(fr)}
-   g.position.set(x,0,z);scene.add(g)};
+   g.position.set(x,0,z);own(coco?'可可椰子':'大王椰子',x,z,()=>scene.add(g))};
   palm(80.4,13.9,10.5);palm(78.2,15.6,11.5);palm(76.5,21.5,8.5,true)}// 大王椰子 ×2、可可椰子 (inventory; the royal palms stand inside the fence behind the gate bay, photo from the forecourt); the other lawn trees come from the inventory
  // north lawn: its trees come from the inventory (榕樹 on the lawn and on the arc beside the footway)
  {if(0){const fp=new THREE.Group();const tm=M('#8d7f6c');for(const [a,b] of[[0,.5],[2.1,.45],[4.2,.5]]){const br=new THREE.Mesh(new THREE.CylinderGeometry(.06,.1,1.6,6),tm);br.position.set(Math.cos(a)*.3,1.2,Math.sin(a)*.3);br.rotation.set(Math.sin(a)*b,0,-Math.cos(a)*b);fp.add(br)}
@@ -3223,9 +3226,9 @@ tree(-15.9,30.55,.95);// …but one right by the fence in front of 南棟's west
  // 四季果園 at the north end: four raised planters (lemon, banana, guava, passion fruit)
  {const wd=M('#8a6a4a'),soil=M('#5b4636');const cells=[[51.6,60.5,-38.4,-40.9,'檸檬'],[51.6,60.5,-41.1,-43.6,'香蕉'],[60.8,69.7,-38.4,-40.9,'芭樂'],[60.8,69.7,-41.1,-43.6,'百香果']];
   for(const [x0,x1,z0,z1,n] of cells){const cx=(x0+x1)/2,cz=(z0+z1)/2;box(x1-x0,.45,z0-z1,wd,cx,.23,cz);box(x1-x0-.2,.05,z0-z1-.2,soil,cx,.47,cz,false,true);
-   if(n==='香蕉'){for(const dx of[-2.5,0,2.5]){const g=new THREE.Group();const st=new THREE.Mesh(new THREE.CylinderGeometry(.14,.18,2,7),M('#7c8f4a'));st.position.y=1;g.add(st);for(let k=0;k<6;k++){const l=new THREE.Mesh(new THREE.PlaneGeometry(1.8,.55),M('#5fa33c',{side:THREE.DoubleSide}));l.geometry.translate(.9,0,0);l.position.y=2;l.rotation.set(0,k,0);l.rotateZ(.4);g.add(l)}g.position.set(cx+dx,.45,cz);scene.add(g)}}
+   if(n==='香蕉'){for(const dx of[-2.5,0,2.5]){const g=new THREE.Group();const st=new THREE.Mesh(new THREE.CylinderGeometry(.14,.18,2,7),M('#7c8f4a'));st.position.y=1;g.add(st);for(let k=0;k<6;k++){const l=new THREE.Mesh(new THREE.PlaneGeometry(1.8,.55),M('#5fa33c',{side:THREE.DoubleSide}));l.geometry.translate(.9,0,0);l.position.y=2;l.rotation.set(0,k,0);l.rotateZ(.4);g.add(l)}g.position.set(cx+dx,.45,cz);own('香蕉',cx+dx,cz,()=>scene.add(g))}}
    else if(n==='百香果'){const pm=M('#777');for(const dx of[-3.8,0,3.8])for(const dz of[-.9,.9])box(.06,1.9,.06,pm,cx+dx,1.4,cz+dz);for(let dx=-3.8;dx<=3.8;dx+=.5)box(.5,.08,2,M('#4d8f35'),cx+dx+.25,2.36,cz)}
-   else for(const dx of[-2.8,0,2.8])tree(cx+dx,cz,.38)}
+   else for(const dx of[-2.8,0,2.8])tree(cx+dx,cz,.38,n)}
   label('四季果園',60.6,3,-41,'lbl area')}
 }
 // ======== 校園樹木：依「樹木調查資料清冊」(屏東縣復興國小 134614，2026-12-21 匯出，127 棵) 逐棵種植。
@@ -3479,9 +3482,9 @@ TREE_DB.forEach(t=>{const e=treeEdits[t[1]];if(e&&!t[11]){t[4]=+e[0];t[5]=+e[1]}
   // invisible pick proxy (crown-sized), carries the record index
   const pr=new THREE.Mesh(new THREE.CylinderGeometry(Math.max(r,.9)*.85,Math.max(r,.9)*.85,h,8),new THREE.MeshBasicMaterial());pr.visible=false;pr.position.set(x,h/2,z);pr.userData.tree=i;pr.userData.noCol=true;scene.add(pr);pickables.push(pr);plant.pr=pr;
   return h}
- TREE_DB.forEach((t,i)=>{const sp=TREE_SP[t[0]];let h=sp[2]*(t[12]||1),pr=null;
-  if(!t[11]){cur=i;h=plant(t,i);cur=-1;pr=plant.pr}else{const pr=new THREE.Mesh(new THREE.CylinderGeometry(Math.max(sp[3],.9)*.85,Math.max(sp[3],.9)*.85,h,8),new THREE.MeshBasicMaterial());pr.visible=false;pr.position.set(t[4],h/2,t[5]);pr.userData.tree=i;pr.userData.noCol=true;scene.add(pr);pickables.push(pr)}
-  treeRecs.push({i,t,sp,h,pr})});
+ TREE_DB.forEach((t,i)=>{const sp=TREE_SP[t[0]];let h=sp[2]*(t[12]||1),pr=null,prx=null;
+  if(!t[11]){cur=i;h=plant(t,i);cur=-1;pr=plant.pr}else{const pr=new THREE.Mesh(new THREE.CylinderGeometry(Math.max(sp[3],.9)*.85,Math.max(sp[3],.9)*.85,h,8),new THREE.MeshBasicMaterial());pr.visible=false;pr.position.set(t[4],h/2,t[5]);pr.userData.tree=i;pr.userData.noCol=true;scene.add(pr);pickables.push(pr);prx=pr}
+  treeRecs.push({i,t,sp,h,pr:pr||prx})});
  for(const b of IB.values()){const im=new THREE.InstancedMesh(b.g,b.m,b.l.length);b.l.forEach((m,k)=>im.setMatrixAt(k,m));im.castShadow=b.col;im.receiveShadow=true;if(!b.col)im.userData.noCol=true;im.userData.treeMesh=true;scene.add(im);b.im=im}}
 // move one inventory tree to (x,z): shift its instances and pick proxy; walk-mode collision is rebuilt on next use
 function treeMove(i,x,z){const r=treeRecs[i];if(!r||r.t[11])return;const dx=x-r.t[4],dz=z-r.t[5],dy=groundH(x)-groundH(r.t[4]),T=new THREE.Matrix4().makeTranslation(dx,dy,dz),m=new THREE.Matrix4(),ims=new Set();
@@ -3491,6 +3494,32 @@ function treeMove(i,x,z){const r=treeRecs[i];if(!r||r.t[11])return;const dx=x-r.
  const [hx,hz]=TREE_HOME[i];if(Math.hypot(x-hx,z-hz)<.01)delete treeEdits[r.t[1]];else treeEdits[r.t[1]]=[+x.toFixed(2),+z.toFixed(2)];
  try{localStorage.setItem(TREE_EDIT_KEY,JSON.stringify(treeEdits))}catch(e){}
  if(typeof COL!=='undefined'&&COL.ready){COL.ready=false;COL.cells.clear();COL.big.length=0}}
+// ---- 刪除植物: hide one plant (inventory tree or registered extra plant) and remember it in localStorage; everything can be restored.
+//   Instanced trees shrink to a speck on the spot (originals kept), separately modelled plants are taken out of the scene
+const PLANT_DEL_KEY='fsps-plant-del-v1',plantDel=new Set(),plantRecs=[];
+for(const p of PLANTS){const r=treeRecs.find(r=>r.t[11]&&!r.parts&&Math.hypot(r.t[4]-p.x,r.t[5]-p.z)<.6);if(r){r.parts=p.parts;continue}
+ const id=`x-${p.name}-${p.x.toFixed(1)},${p.z.toFixed(1)}`,twin=plantRecs.find(q=>q.id===id);if(twin){twin.parts.push(...p.parts);continue}
+ const b=new THREE.Box3();p.parts.forEach(o=>b.expandByObject(o));const c=b.getCenter(new THREE.Vector3()),q=b.getSize(new THREE.Vector3()),rad=Math.max(.3,(q.x+q.z)/4*.9);
+ const pr=new THREE.Mesh(new THREE.CylinderGeometry(rad,rad,q.y,8),new THREE.MeshBasicMaterial());pr.visible=false;pr.position.copy(c);pr.userData.plant=plantRecs.length;pr.userData.noCol=true;scene.add(pr);pickables.push(pr);
+ plantRecs.push({id,name:p.name,x:p.x,z:p.z,rad,pr,parts:p.parts})}
+const treeOn=r=>!plantDel.has(r.t[1]),delRec=id=>treeRecs.find(r=>r.t[1]===id)||plantRecs.find(p=>p.id===id),delName=r=>r.t?r.sp[0]:r.name;
+function plantHide(id,off){const r=delRec(id);if(!r||plantDel.has(id)===off)return;
+ if(r.parts)r.parts.forEach(o=>off?scene.remove(o):scene.add(o));
+ else{const S=TREE_SLOTS[r.i]||[],x=r.t[4],z=r.t[5],y=groundH(x),e=1e-4,T=new THREE.Matrix4().makeTranslation(x,y,z).scale(new THREE.Vector3(e,e,e)).multiply(new THREE.Matrix4().makeTranslation(-x,-y,-z)),ims=new Set();
+  if(off)r.keep=S.map(([b,k])=>{const m=new THREE.Matrix4();b.im.getMatrixAt(k,m);b.im.setMatrixAt(k,T.clone().multiply(m));return m});else S.forEach(([b,k],n)=>b.im.setMatrixAt(k,r.keep[n]));
+  S.forEach(([b])=>ims.add(b.im));ims.forEach(im=>{im.instanceMatrix.needsUpdate=true;im.boundingSphere=null;im.boundingBox=null})}
+ if(r.pr)off?r.pr.layers.disableAll():r.pr.layers.set(0);// layers: the raycaster skips it
+ off?plantDel.add(id):plantDel.delete(id);
+ try{localStorage.setItem(PLANT_DEL_KEY,JSON.stringify([...plantDel]))}catch(e){}
+ const n=document.getElementById('sTrees');if(n)n.textContent=treeRecs.filter(treeOn).length;
+ if(typeof COL!=='undefined'&&COL.ready){COL.ready=false;COL.cells.clear();COL.big.length=0}}
+function plantDelete(id){const r=delRec(id);if(!r)return;clearTreeMarks();plantHide(id,true);
+ showInfo(`<h3>已刪除：${delName(r)}</h3><p>${r.t?`樹木編號 ${id}`:'造景植物'}已從地圖上移除，可以隨時復原。</p><div class="rooms"><button data-undel="${id}">↶ 復原</button><button data-plants>校園植物總覽</button></div>`+
+  `<p style="font-size:11px;color:#9cb">刪除只存在這台裝置的瀏覽器。要永久寫進地圖，請到「校園植物」按「匯出修改」，把檔案交給維護者。</p>`)}
+function showPlant(k){const p=plantRecs[k];clearTreeMarks();
+ const g=new THREE.Mesh(new THREE.RingGeometry(p.rad+.1,p.rad+.4,40),new THREE.MeshBasicMaterial({color:'#ffd60a',transparent:true,opacity:.9,side:THREE.DoubleSide,depthWrite:false}));g.rotation.x=-Math.PI/2;g.position.set(p.x,.2+groundH(p.x),p.z);g.renderOrder=5;g.userData.noCol=true;scene.add(g);treeMarks.push(g);
+ showInfo(`<h3>${p.name}</h3><p>造景植物，不在樹木清冊裡，依現場照片或示意配置。</p><div class="row"><span>地圖座標 x, z</span><b>${p.x.toFixed(1)}, ${p.z.toFixed(1)}</b></div>`+
+  `<div class="rooms" style="margin-top:8px"><button data-del="${p.id}">🗑 刪除</button><button data-plants>校園植物總覽</button></div>`)}
 // scene x,z → WGS84 (inverse of the georeference fit used to place the inventory)
 function treeLonLat(x,z){const k=1.0462214835074488,a=0.2091131399514669,c=Math.cos(a),s=Math.sin(a),u=(x+30.620964683934826)/k,v=-(z+0.7572516938394431)/k,E=c*u+s*v,N=-s*u+c*v;
  return [120.4858+E/(111320*Math.cos(22.6597*Math.PI/180)),22.6597+N/110574]}
@@ -3502,7 +3531,7 @@ function markTrees(list,names){clearTreeMarks();const rm=new THREE.MeshBasicMate
   if(names&&!treeMarks.some(m=>m.isCSS2DObject&&Math.hypot(m.position.x-r.t[4],m.position.z-r.t[5])<12)){const o=label(r.sp[0],r.t[4],r.h+1.2+groundH(r.t[4]),r.t[5],'lbl tree');areaLabels.splice(areaLabels.indexOf(o),1);treeMarks.push(o)}}}
 function treeFly(list){if(!list.length)return;let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;list.forEach(r=>{x0=Math.min(x0,r.t[4]);x1=Math.max(x1,r.t[4]);z0=Math.min(z0,r.t[5]);z1=Math.max(z1,r.t[5])});
  const cx=(x0+x1)/2,cz=(z0+z1)/2,d=Math.max(28,Math.hypot(x1-x0,z1-z0)*1.1);flyTo(new THREE.Vector3(cx+d*.35,d*.9,cz+d*.75),new THREE.Vector3(cx,0,cz))}
-function showTree(i){const r=treeRecs[i],[code,id,lon,lat,,,st,note,risk,nw,rem]=r.t,sp=r.sp,o=TREE_ORIGIN[sp[1]],same=treeRecs.filter(q=>q.t[0]===code);
+function showTree(i){const r=treeRecs[i],[code,id,lon,lat,,,st,note,risk,nw,rem]=r.t,sp=r.sp,o=TREE_ORIGIN[sp[1]],same=treeRecs.filter(q=>q.t[0]===code&&treeOn(q));
  markTrees([r],false);
  const rc=risk==='無風險'?'#3ddc84':'#ff9f0a';
  showInfo(`<h3>${sp[0]}</h3><p><span class="chip" style="background:${o[1]}">${o[0]}</span> 樹木編號 ${id}</p><p>${sp[9]}</p>`+
@@ -3510,20 +3539,21 @@ function showTree(i){const r=treeRecs[i],[code,id,lon,lat,,,st,note,risk,nw,rem]
   `<div class="row"><span>安全風險</span><b style="color:${rc}">${risk}</b></div><div class="row"><span>是否為新植</span><b>${nw}</b></div>`+(rem?`<div class="row"><span>備註</span><b>${rem}</b></div>`:'')+
   `<div class="row"><span>清冊座標</span><b style="font-size:12px">${lat.toFixed(6)}, ${lon.toFixed(6)}</b></div>`+
   (treeEdits[id]?(()=>{const [lo,la]=treeLonLat(r.t[4],r.t[5]);return `<div class="row"><span>修改後座標</span><b style="font-size:12px;color:#ffd60a">${la.toFixed(6)}, ${lo.toFixed(6)}</b></div>`})():'')+
-  `<div class="rooms" style="margin-top:8px">${r.t[11]?'':`<button data-move="${i}">✥ 編輯位置</button>`}<button data-sp="${code}">標示校園內全部 ${same.length} 棵${sp[0]}</button><button data-plants>校園植物總覽</button></div>`+
-  (r.t[11]?`<p style="font-size:11px;color:#9cb">這棵樹用現場照片建的專屬模型，暫不能在地圖上移動。</p>`:'')+
+  `<div class="rooms" style="margin-top:8px">${r.t[11]?'':`<button data-move="${i}">✥ 編輯位置</button>`}<button data-del="${id}">🗑 刪除</button><button data-sp="${code}">標示校園內全部 ${same.length} 棵${sp[0]}</button><button data-plants>校園植物總覽</button></div>`+
+  (r.t[11]?`<p style="font-size:11px;color:#9cb">這棵樹用現場照片建的專屬模型，暫不能在地圖上移動，但可以刪除。</p>`:'')+
   `<p style="font-size:11px;color:#9cb">資料來源：${TREE_SRC}。樹形與花色為示意。</p>`)}
-function showPlants(){const cnt={},og={n:0,x:0,e:0};treeRecs.forEach(r=>{cnt[r.t[0]]=(cnt[r.t[0]]||0)+1;og[r.sp[1]]++});
- const risky=treeRecs.filter(r=>r.t[8]!=='無風險');
+function showPlants(){const cnt={},og={n:0,x:0,e:0},live=treeRecs.filter(treeOn);live.forEach(r=>{cnt[r.t[0]]=(cnt[r.t[0]]||0)+1;og[r.sp[1]]++});
+ const risky=live.filter(r=>r.t[8]!=='無風險');
  const list=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]||a.localeCompare(b)).map(c=>`<button data-sp="${c}" style="border-left:4px solid ${TREE_ORIGIN[TREE_SP[c][1]][1]}">${TREE_SP[c][0]} ${cnt[c]}</button>`).join('');
- showInfo(`<h3>校園植物</h3><p>依${TREE_SRC}逐棵種植：共 <b>${treeRecs.length}</b> 棵、<b>${Object.keys(cnt).length}</b> 種。點地圖上的樹可查看單棵資料。</p>`+
+ showInfo(`<h3>校園植物</h3><p>依${TREE_SRC}逐棵種植：共 <b>${live.length}</b> 棵、<b>${Object.keys(cnt).length}</b> 種。點地圖上的樹可查看單棵資料。</p>`+
   Object.entries(TREE_ORIGIN).map(([k,[n,c]])=>`<div class="row"><span><span class="chip" style="background:${c}">${n}</span></span><b>${og[k]} 棵</b></div>`).join('')+
   `<div class="row"><span>有風險但無立即危害</span><b style="color:#ff9f0a">${risky.length} 棵</b></div>`+
   `<div class="rooms" style="margin-top:8px"><button data-risk>標示需關注樹木</button><button data-clear>清除標示</button></div>`+
   `<div class="floor"><em>樹種（點選標示位置；色條＝原生別）</em><div class="rooms">${list}</div></div>`+
-  `<p style="font-size:11px;color:#9cb">座標為清冊 GPS 經緯度轉換，誤差約 ±5 m；樹形與花色為示意。位置不對時，點樹再按「編輯位置」即可移動。</p>`+
-  (()=>{const n=Object.keys(treeEdits).length;return `<div class="floor"><em>我的位置修改（存在這台裝置的瀏覽器）</em><div class="row"><span>已修改</span><b>${n} 棵</b></div>`+
-   (n?`<div class="rooms"><button data-edits>標示已修改的樹</button><button data-export>匯出修改（JSON）</button><button data-reset-all>全部還原</button></div>`:'')+`</div>`})())}
+  `<p style="font-size:11px;color:#9cb">座標為清冊 GPS 經緯度轉換，誤差約 ±5 m；樹形與花色為示意。位置不對時，點樹再按「編輯位置」即可移動；多出來的植物點選後按「刪除」。</p>`+
+  (()=>{const n=treeRecs.filter(r=>treeEdits[r.t[1]]&&treeOn(r)).length,D=[...plantDel].map(delRec).filter(Boolean);return `<div class="floor"><em>我的修改（存在這台裝置的瀏覽器）</em><div class="row"><span>已移動</span><b>${n} 棵</b></div><div class="row"><span>已刪除</span><b>${D.length} 株</b></div>`+
+   (D.length?`<div class="rooms">${D.map(r=>`<button data-undel="${r.t?r.t[1]:r.id}">↶ 復原 ${delName(r)}${r.t?' '+r.t[1].slice(-6):''}</button>`).join('')}</div>`:'')+
+   (n||D.length?`<div class="rooms" style="margin-top:6px">${n?'<button data-edits>標示已移動的樹</button>':''}<button data-export>匯出修改（JSON）</button><button data-reset-all>全部還原</button></div>`:'')+`</div>`})())}
 // ---- 編輯位置: click the ground to drop the tree there, nudge with the arrow buttons, export the changes for the inventory
 var treeEdit=null;
 function editTree(i){const r=treeRecs[i];if(!r||r.t[11])return;treeEdit={i,x0:r.t[4],z0:r.t[5]};markTrees([r],false);editPanel()}
@@ -3533,30 +3563,32 @@ function editPanel(){const r=treeRecs[treeEdit.i],[lo,la]=treeLonLat(r.t[4],r.t[
   `<button data-step>每次 ${TREE_STEP} m</button></div>`+
   `<div class="row"><span>地圖座標 x, z</span><b>${r.t[4].toFixed(1)}, ${r.t[5].toFixed(1)}</b></div><div class="row"><span>估算經緯度</span><b style="font-size:12px">${la.toFixed(6)}, ${lo.toFixed(6)}</b></div>`+
   `<div class="row"><span>離清冊位置</span><b>${d.toFixed(1)} m</b></div>`+
-  `<div class="rooms" style="margin-top:8px"><button data-done>✔ 完成</button><button data-cancel>✕ 取消這次移動</button><button data-home>回到清冊位置</button></div>`+
+  `<div class="rooms" style="margin-top:8px"><button data-done>✔ 完成</button><button data-cancel>✕ 取消這次移動</button><button data-home>回到清冊位置</button><button data-del="${r.t[1]}">🗑 刪除</button></div>`+
   `<p style="font-size:11px;color:#9cb">修改會自動存在這台裝置的瀏覽器。要永久寫進地圖，請到「校園植物」按「匯出修改」，把檔案交給維護者。</p>`,true)}
 let TREE_STEP=.5;
 function treeEditTo(x,z){treeMove(treeEdit.i,x,z);markTrees([treeRecs[treeEdit.i]],false);editPanel()}
 function treeEditEnd(){if(!treeEdit)return;const i=treeEdit.i;treeEdit=null;showTree(i)}
-function exportTreeEdits(){const rows=treeRecs.filter(r=>treeEdits[r.t[1]]).map(r=>{const [lo,la]=treeLonLat(r.t[4],r.t[5]);return{id:r.t[1],code:r.t[0],name:r.sp[0],x:+r.t[4].toFixed(2),z:+r.t[5].toFixed(2),lon:+lo.toFixed(7),lat:+la.toFixed(7),from:{lon:r.t[2],lat:r.t[3]}}});
- const txt=JSON.stringify({school:'屏東縣復興國小',kind:'tree-positions',exported:new Date().toISOString(),trees:rows},null,1);
+function exportTreeEdits(){const rows=treeRecs.filter(r=>treeEdits[r.t[1]]&&treeOn(r)).map(r=>{const [lo,la]=treeLonLat(r.t[4],r.t[5]);return{id:r.t[1],code:r.t[0],name:r.sp[0],x:+r.t[4].toFixed(2),z:+r.t[5].toFixed(2),lon:+lo.toFixed(7),lat:+la.toFixed(7),from:{lon:r.t[2],lat:r.t[3]}}});
+ const txt=JSON.stringify({school:'屏東縣復興國小',kind:'tree-positions',exported:new Date().toISOString(),trees:rows,deleted:[...plantDel].map(id=>[id,delRec(id)]).filter(([,r])=>r).map(([id,r])=>({id,name:delName(r),x:+(r.t?r.t[4]:r.x).toFixed(2),z:+(r.t?r.t[5]:r.z).toFixed(2)}))},null,1);
  try{navigator.clipboard&&navigator.clipboard.writeText(txt).catch(()=>{})}catch(e){}
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'}));a.download='tree-positions.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);return txt}
 document.getElementById('infoBody').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
- if(b.dataset.sp){const l=treeRecs.filter(r=>r.t[0]===b.dataset.sp);markTrees(l,true);treeFly(l)}
- else if(b.hasAttribute('data-risk')){const l=treeRecs.filter(r=>r.t[8]!=='無風險');markTrees(l,true);treeFly(l)}
+ if(b.dataset.sp){const l=treeRecs.filter(r=>r.t[0]===b.dataset.sp&&treeOn(r));markTrees(l,true);treeFly(l)}
+ else if(b.hasAttribute('data-risk')){const l=treeRecs.filter(r=>r.t[8]!=='無風險'&&treeOn(r));markTrees(l,true);treeFly(l)}
  else if(b.hasAttribute('data-clear'))clearTreeMarks();
  else if(b.hasAttribute('data-plants'))showPlants();
+ else if(b.dataset.del)plantDelete(b.dataset.del);
+ else if(b.dataset.undel){plantHide(b.dataset.undel,false);const r=delRec(b.dataset.undel);r.t?showTree(r.i):showPlant(plantRecs.indexOf(r))}
  else if(b.dataset.move!==undefined)editTree(+b.dataset.move);
  else if(b.dataset.nudge&&treeEdit){const [dx,dz]=b.dataset.nudge.split(',').map(Number),r=treeRecs[treeEdit.i];treeEditTo(r.t[4]+dx*TREE_STEP,r.t[5]+dz*TREE_STEP)}
  else if(b.hasAttribute('data-step')&&treeEdit){TREE_STEP=TREE_STEP===.5?2:TREE_STEP===2?.1:.5;editPanel()}
  else if(b.hasAttribute('data-done'))treeEditEnd();
  else if(b.hasAttribute('data-cancel')&&treeEdit){treeMove(treeEdit.i,treeEdit.x0,treeEdit.z0);treeEditEnd()}
  else if(b.hasAttribute('data-home')&&treeEdit){const [hx,hz]=TREE_HOME[treeEdit.i];treeEditTo(hx,hz)}
- else if(b.hasAttribute('data-edits')){const l=treeRecs.filter(r=>treeEdits[r.t[1]]);markTrees(l,true);treeFly(l)}
+ else if(b.hasAttribute('data-edits')){const l=treeRecs.filter(r=>treeEdits[r.t[1]]&&treeOn(r));markTrees(l,true);treeFly(l)}
  else if(b.hasAttribute('data-export')){exportTreeEdits();b.textContent='已下載並複製到剪貼簿'}
- else if(b.hasAttribute('data-reset-all')){if(confirm('把所有樹移回清冊位置？')){treeRecs.forEach(r=>{if(treeEdits[r.t[1]])treeMove(r.i,...TREE_HOME[r.i])});clearTreeMarks();showPlants()}}});
-{const s=document.getElementById('sTrees');if(s)s.textContent=TREE_DB.length}
+ else if(b.hasAttribute('data-reset-all')){if(confirm('把所有樹移回清冊位置，並復原所有刪除的植物？')){[...plantDel].forEach(id=>plantHide(id,false));treeRecs.forEach(r=>{if(treeEdits[r.t[1]])treeMove(r.i,...TREE_HOME[r.i])});clearTreeMarks();showPlants()}}});
+{const s=document.getElementById('sTrees');if(s)s.textContent=TREE_DB.length;}
 // neighbourhood houses
 const roofCols=['#d9d4c7','#c8c3b5','#e6e1d6','#9a6a5b','#a7b8c4','#cbb89a'];
 function house(x,z,w=8,d=10){const h=4+Math.random()*8;box(w,h,d,M('#e9e2d4'),x,h/2,z);box(w+.4,.3,d+.4,M(roofCols[(Math.random()*6)|0]),x,h+.15,z,false,false)}
@@ -3620,7 +3652,7 @@ renderer.domElement.addEventListener('pointerup',e=>{if(!downXY)return;const d=M
  if(treeEdit&&!walking){const pl=new THREE.Plane(new THREE.Vector3(0,1,0),0);let p=ray.ray.intersectPlane(pl,new THREE.Vector3());for(let k=0;k<4&&p;k++){pl.constant=-groundH(p.x);p=ray.ray.intersectPlane(pl,new THREE.Vector3())}if(p)treeEditTo(+p.x.toFixed(2),+p.z.toFixed(2));return}
  if(!walking&&pinGroup.visible){const s=ray.intersectObjects(pinGroup.children,false).sort((a,b)=>b.object.renderOrder-a.object.renderOrder||a.distance-b.distance)[0];if(s){selectPano(s.object.userData.pano);return}}
  const hit=ray.intersectObjects(pickables,true)[0];if(!hit)return;const u=hit.object.userData;
- if(u.person)talk(u.person);else if(u.ball){blip(660)}else if(u.tree!==undefined&&!walking)showTree(u.tree);else if(u.building&&!walking)showBuilding(u.building)});
+ if(u.person)talk(u.person);else if(u.ball){blip(660)}else if(u.tree!==undefined&&!walking)showTree(u.tree);else if(u.plant!==undefined&&!walking)showPlant(u.plant);else if(u.building&&!walking)showBuilding(u.building)});
 function talk(p){p.jump=1;if(p.bubble){p.g.remove(p.bubble)}
  const line=p.role==='老師'?'各位同學早安！今天也要認真學習喔！':p.role==='警衛'?'上下學注意安全，慢慢走！':p.role==='校長'?'歡迎來到復興國小！':p.role==='幼兒園小朋友'?'老鷹來了～快跑！':lines[(Math.random()*lines.length)|0];
  const d=document.createElement('div');d.className='bubble';d.textContent=line;p.bubble=new CSS2DObject(d);p.bubble.position.set(0,2.4,0);p.g.add(p.bubble);p.bubbleT=3;
@@ -3851,6 +3883,8 @@ const camLight=new THREE.PointLight('#fff2dc',0,18,1.5);scene.add(camLight);
 //      blockers) is mirrored by a double-sided proxy sharing its geometry, bucketed in a 4 m grid so each frame only tests nearby objects.
 //      Floors = upward-facing surfaces under the feet (step-up limit WSTEP); walls = steep faces hit by a fan of horizontal rays at knee/chest height.
 const WSTEP=.6,WRAD=.28,COL={cells:new Map(),big:[],ready:false,S:4,stamp:0};
+// saved plant deletions are applied only now: after COL exists and after the terrain lift, so that restored plants stand at the right height
+{let d=[];try{d=JSON.parse(localStorage.getItem(PLANT_DEL_KEY)||'[]')}catch(e){}if(Array.isArray(d))d.forEach(id=>plantHide(id,true))}
 const colMat=new THREE.MeshBasicMaterial({side:THREE.DoubleSide}),_cn=new THREE.Vector3(),_cm=new THREE.Matrix4(),_cb=new THREE.Box3(),_tb=new THREE.Box3();
 function buildCollision(){if(COL.ready)return;COL.ready=true;
  const dyn=new Set(),mark=o=>{if(o)o.traverse(m=>dyn.add(m))};// moving things never collide
