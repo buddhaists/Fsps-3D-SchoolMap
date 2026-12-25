@@ -72,6 +72,17 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-of
 .hs{width:52px;height:52px;margin:-26px 0 0 -26px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.88);color:#14532d;font-size:26px;font-weight:900;line-height:52px;box-shadow:0 2px 10px rgba(0,0,0,.5);position:relative;cursor:pointer}
 .hs span{position:absolute;left:50%;top:58px;transform:translateX(-50%);background:rgba(0,0,0,.72);color:#fff;font-size:13px;font-weight:500;line-height:1.5;padding:2px 8px;border-radius:6px;white-space:nowrap}
 #panoFail{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:80px 24px;line-height:1.7;background:#0b0f0d}#panoFail a{color:#8fe0b0}
+#plan{position:fixed;inset:0;z-index:14;background:#16261d;display:flex;flex-direction:column}#plan[hidden]{display:none}
+#planTop{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;padding:8px 12px;background:#0e2318;border-bottom:1px solid var(--line)}
+#planTop h2{margin:0 6px 0 0;font-size:18px}#planTop input{flex:1 1 150px;min-width:120px;max-width:260px;min-height:40px;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.3);color:#fff;padding:0 10px;font-size:16px}
+#plan button{min-height:40px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.08);font-size:14px;white-space:nowrap}#plan button:disabled{opacity:.4;cursor:default}
+#plan button[aria-pressed=true]{background:var(--g2);border-color:#3ddc84}#planTop .main{background:var(--acc);color:#1b1300;font-weight:700;margin-left:auto}
+#planMap{position:relative;flex:1;min-height:0;overflow:hidden}#planC{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#planZoom{position:absolute;left:12px;top:12px;display:flex;flex-direction:column;gap:6px}#planZoom button{width:44px;min-height:44px;padding:0;font-size:20px;background:rgba(14,35,24,.9)}
+#planKey{position:absolute;left:12px;bottom:12px;padding:6px 10px;border-radius:10px;background:rgba(14,35,24,.88);font-size:12px;line-height:1.7;pointer-events:none}#planKey i{display:inline-block;width:11px;height:11px;border-radius:50%;margin:0 5px 0 10px;vertical-align:-1px;border:1.5px solid #fff}#planKey i:first-child{margin-left:0}
+#planSel{position:absolute;right:12px;top:12px;width:270px;max-height:calc(100% - 24px);overflow:auto;box-sizing:border-box;padding:12px 14px;border-radius:14px;background:rgba(14,35,24,.94);border:1px solid var(--line);font-size:13px}
+#planSel h3{margin:0 0 2px;font-size:19px}#planSel p{margin:4px 0 8px;color:#dfe}#planSel .btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+@media(max-width:820px){#planSel{left:8px;right:8px;top:auto;bottom:8px;width:auto;max-height:42%}#planKey{display:none}#planTop{padding:6px 8px}#planTop h2{font-size:16px}#planTop input{order:9;max-width:none;flex-basis:100%}}
 body.walking #side{display:none}
 #info{position:fixed;right:12px;bottom:84px;width:300px;max-height:52vh;overflow:auto;padding:14px;z-index:7;display:none}
 #info.show{display:block}
@@ -191,6 +202,12 @@ body.walking #joy{display:block}body.walking #radar,body.walking #dash,body.walk
   <div id="panoFail" hidden></div>
 </div>
 
+<section id="plan" role="dialog" aria-label="植物平面圖編輯" hidden>
+  <div id="planTop"><h2>植物平面圖</h2><input id="planQ" type="search" placeholder="找樹種或樹木編號" aria-label="搜尋樹種或樹木編號" autocomplete="off"><button id="planUndo" disabled>↶ 上一步</button><button id="planDel" aria-pressed="true">顯示已刪除</button><button id="planExp">匯出修改</button><button id="planX" class="main">完成，回 3D 地圖</button></div>
+  <div id="planMap"><canvas id="planC"></canvas><div id="planZoom"><button data-z="1.5" aria-label="放大">＋</button><button data-z="0.6667" aria-label="縮小">－</button><button data-z="0" aria-label="顯示全校">⤢</button></div>
+  <div id="planKey"><i style="background:#3ddc84"></i>原生種<i style="background:#f2b705"></i>特有種<i style="background:#9db7c9"></i>外來種<i style="background:#ff8fc0"></i>造景植物<i style="background:none;border-color:#ff5a4d"></i>已刪除</div><div id="planSel"></div></div>
+</section>
+
 <nav id="bar" class="glass">
   <button class="main" id="bHome">回到全景</button>
   <button id="bList" aria-controls="side" aria-expanded="false">清單・搜尋</button>
@@ -199,6 +216,7 @@ body.walking #joy{display:block}body.walking #radar,body.walking #dash,body.walk
   <button id="bWalk" class="walkb" title="或在地圖上直接按 W A S D／方向鍵">步行模式</button>
   <button id="bRooms" class="on">教室標籤</button>
   <button id="bPlants">校園植物</button>
+  <button id="bPlan">植物平面圖</button>
   <div id="tod"><button data-t="0">晨</button><button data-t="1" class="on">晝</button><button data-t="2">夕</button><button data-t="3">夜</button></div>
   <button id="bBell">打鐘</button>
   <button id="bSound">音效：關</button>
@@ -3519,7 +3537,7 @@ function plantDelete(id){const r=delRec(id);if(!r)return;clearTreeMarks();plantH
 function showPlant(k){const p=plantRecs[k];clearTreeMarks();
  const g=new THREE.Mesh(new THREE.RingGeometry(p.rad+.1,p.rad+.4,40),new THREE.MeshBasicMaterial({color:'#ffd60a',transparent:true,opacity:.9,side:THREE.DoubleSide,depthWrite:false}));g.rotation.x=-Math.PI/2;g.position.set(p.x,.2+groundH(p.x),p.z);g.renderOrder=5;g.userData.noCol=true;scene.add(g);treeMarks.push(g);
  showInfo(`<h3>${p.name}</h3><p>造景植物，不在樹木清冊裡，依現場照片或示意配置。</p><div class="row"><span>地圖座標 x, z</span><b>${p.x.toFixed(1)}, ${p.z.toFixed(1)}</b></div>`+
-  `<div class="rooms" style="margin-top:8px"><button data-del="${p.id}">🗑 刪除</button><button data-plants>校園植物總覽</button></div>`)}
+  `<div class="rooms" style="margin-top:8px"><button data-del="${p.id}">🗑 刪除</button><button data-plan="${p.id}">在平面圖上看</button><button data-plants>校園植物總覽</button></div>`)}
 // scene x,z → WGS84 (inverse of the georeference fit used to place the inventory)
 function treeLonLat(x,z){const k=1.0462214835074488,a=0.2091131399514669,c=Math.cos(a),s=Math.sin(a),u=(x+30.620964683934826)/k,v=-(z+0.7572516938394431)/k,E=c*u+s*v,N=-s*u+c*v;
  return [120.4858+E/(111320*Math.cos(22.6597*Math.PI/180)),22.6597+N/110574]}
@@ -3539,7 +3557,7 @@ function showTree(i){const r=treeRecs[i],[code,id,lon,lat,,,st,note,risk,nw,rem]
   `<div class="row"><span>安全風險</span><b style="color:${rc}">${risk}</b></div><div class="row"><span>是否為新植</span><b>${nw}</b></div>`+(rem?`<div class="row"><span>備註</span><b>${rem}</b></div>`:'')+
   `<div class="row"><span>清冊座標</span><b style="font-size:12px">${lat.toFixed(6)}, ${lon.toFixed(6)}</b></div>`+
   (treeEdits[id]?(()=>{const [lo,la]=treeLonLat(r.t[4],r.t[5]);return `<div class="row"><span>修改後座標</span><b style="font-size:12px;color:#ffd60a">${la.toFixed(6)}, ${lo.toFixed(6)}</b></div>`})():'')+
-  `<div class="rooms" style="margin-top:8px">${r.t[11]?'':`<button data-move="${i}">✥ 編輯位置</button>`}<button data-del="${id}">🗑 刪除</button><button data-sp="${code}">標示校園內全部 ${same.length} 棵${sp[0]}</button><button data-plants>校園植物總覽</button></div>`+
+  `<div class="rooms" style="margin-top:8px">${r.t[11]?'':`<button data-move="${i}">✥ 編輯位置</button>`}<button data-del="${id}">🗑 刪除</button><button data-plan="${id}">在平面圖上看</button><button data-sp="${code}">標示校園內全部 ${same.length} 棵${sp[0]}</button><button data-plants>校園植物總覽</button></div>`+
   (r.t[11]?`<p style="font-size:11px;color:#9cb">這棵樹用現場照片建的專屬模型，暫不能在地圖上移動，但可以刪除。</p>`:'')+
   `<p style="font-size:11px;color:#9cb">資料來源：${TREE_SRC}。樹形與花色為示意。</p>`)}
 function showPlants(){const cnt={},og={n:0,x:0,e:0},live=treeRecs.filter(treeOn);live.forEach(r=>{cnt[r.t[0]]=(cnt[r.t[0]]||0)+1;og[r.sp[1]]++});
@@ -3548,7 +3566,7 @@ function showPlants(){const cnt={},og={n:0,x:0,e:0},live=treeRecs.filter(treeOn)
  showInfo(`<h3>校園植物</h3><p>依${TREE_SRC}逐棵種植：共 <b>${live.length}</b> 棵、<b>${Object.keys(cnt).length}</b> 種。點地圖上的樹可查看單棵資料。</p>`+
   Object.entries(TREE_ORIGIN).map(([k,[n,c]])=>`<div class="row"><span><span class="chip" style="background:${c}">${n}</span></span><b>${og[k]} 棵</b></div>`).join('')+
   `<div class="row"><span>有風險但無立即危害</span><b style="color:#ff9f0a">${risky.length} 棵</b></div>`+
-  `<div class="rooms" style="margin-top:8px"><button data-risk>標示需關注樹木</button><button data-clear>清除標示</button></div>`+
+  `<div class="rooms" style="margin-top:8px"><button data-risk>標示需關注樹木</button><button data-clear>清除標示</button><button data-plan>在平面圖上編輯</button></div>`+
   `<div class="floor"><em>樹種（點選標示位置；色條＝原生別）</em><div class="rooms">${list}</div></div>`+
   `<p style="font-size:11px;color:#9cb">座標為清冊 GPS 經緯度轉換，誤差約 ±5 m；樹形與花色為示意。位置不對時，點樹再按「編輯位置」即可移動；多出來的植物點選後按「刪除」。</p>`+
   (()=>{const n=treeRecs.filter(r=>treeEdits[r.t[1]]&&treeOn(r)).length,D=[...plantDel].map(delRec).filter(Boolean);return `<div class="floor"><em>我的修改（存在這台裝置的瀏覽器）</em><div class="row"><span>已移動</span><b>${n} 棵</b></div><div class="row"><span>已刪除</span><b>${D.length} 株</b></div>`+
@@ -3577,6 +3595,7 @@ document.getElementById('infoBody').addEventListener('click',e=>{const b=e.targe
  else if(b.hasAttribute('data-risk')){const l=treeRecs.filter(r=>r.t[8]!=='無風險'&&treeOn(r));markTrees(l,true);treeFly(l)}
  else if(b.hasAttribute('data-clear'))clearTreeMarks();
  else if(b.hasAttribute('data-plants'))showPlants();
+ else if(b.hasAttribute('data-plan'))openPlan(b.dataset.plan);
  else if(b.dataset.del)plantDelete(b.dataset.del);
  else if(b.dataset.undel){plantHide(b.dataset.undel,false);const r=delRec(b.dataset.undel);r.t?showTree(r.i):showPlant(plantRecs.indexOf(r))}
  else if(b.dataset.move!==undefined)editTree(+b.dataset.move);
@@ -3953,7 +3972,7 @@ function updateWalk(dt){const k=W.keys,turn=(k.ArrowLeft?1:0)-(k.ArrowRight?1:0)
  controls.target.set(W.pos.x-sy,W.pos.y+1.55,W.pos.z-cy);
  if(frame%8===0){const t=walkLoc(W.pos);if($('wLoc').textContent!==t)$('wLoc').textContent=t;const fi=W.pos.y<4.6?0:W.pos.y<8.2?1:2,inE=t.startsWith('東棟 ');document.querySelectorAll('#walkHud [data-f]').forEach(b=>b.classList.toggle('on',inE&&+b.dataset.f===fi))}}
 const WKEYS=new Set(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight']);
-addEventListener('keydown',e=>{if(panoOn){if(e.code==='Escape')closePano();return}if(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA')return;
+addEventListener('keydown',e=>{if(panoOn){if(e.code==='Escape')closePano();return}if(planOn){planKey(e);return}if(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA')return;
  if(!walking){if(WKEYS.has(e.code)&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.repeat&&!fly){enterWalkAt();W.keys[e.code]=true;e.preventDefault()}return}// map view: a movement key starts walking on the ground here
  if(e.code==='Escape'){exitWalk();return}W.keys[e.code]=true;if(e.code.startsWith('Arrow')||e.code==='Space')e.preventDefault()});
 addEventListener('keyup',e=>{W.keys[e.code]=false});addEventListener('blur',()=>{W.keys={}});
@@ -3975,7 +3994,7 @@ window.__key=(code,on)=>{W.keys[code]=on};window.__loc=()=>walkLoc(W.pos);window
 /* ---------- animation ---------- */
 const occRay=new THREE.Raycaster();const clock=new THREE.Clock();let T=0,ballHoop=0,bbClock=0,vbT=0,frame=0;
 function ease(x){return x<.5?2*x*x:1-(-2*x+2)**2/2}
-function animate(){requestAnimationFrame(animate);if(panoOn)return;pinGroup.visible=pinsOn&&!walking;const dt=Math.min(clock.getDelta(),.05);frame++;
+function animate(){requestAnimationFrame(animate);if(panoOn||planOn)return;pinGroup.visible=pinsOn&&!walking;const dt=Math.min(clock.getDelta(),.05);frame++;
  if(fly){fly.t+=dt/fly.dur;const k=ease(Math.min(fly.t,1));camera.position.lerpVectors(fly.p0,fly.p1,k);controls.target.lerpVectors(fly.t0,fly.t1,k);if(fly.t>=1)fly=null}
  if(walking)updateWalk(dt);else controls.update();
  const now=new Date();const sec=now.getSeconds()+now.getMilliseconds()/1000,mn=now.getMinutes()+sec/60,hr=(now.getHours()%12)+mn/60;
@@ -4017,6 +4036,87 @@ function animate(){requestAnimationFrame(animate);if(panoOn)return;pinGroup.visi
 controls.addEventListener('change',()=>{const d=camera.position.distanceTo(controls.target);document.body.classList.toggle('far',d>200)});
 const st=document.createElement('style');st.textContent='.far .room{display:none}';document.head.appendChild(st);
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();pinGroup.userData.paint();renderer.setSize(innerWidth,innerHeight);labelR.setSize(innerWidth,innerHeight)});
+/* ---------- 植物平面圖: a plan view for editing the plants. The base picture is the 3D scene itself seen straight from above without any
+   plants; every plant is a dot on it (north up). Edits go through treeMove / plantHide, so the 3D map and the export share them. ---------- */
+var planOn=false,openPlan,planKey;
+{const B={x0:-150,x1:112,z0:-66,z1:99},cv=$('planC'),g=cv.getContext('2d');let base=null,V={s:4,x:0,z:0},sel=null,hov=null,drag=null,showDel=true,undo=[],cw=0,ch=0,dp=1;const pts=new Map();let pinch=null;
+ // one entry per plant: inventory trees and the landscaping plants outside the inventory
+ const L=[...treeRecs.map(r=>({id:r.t[1],r,name:r.sp[0],col:TREE_ORIGIN[r.sp[1]][1],rad:Math.max(r.sp[3]*(r.t[12]||1),.6),lock:!!r.t[11],get x(){return r.t[4]},get z(){return r.t[5]}})),...plantRecs.map(r=>({id:r.id,name:r.name,col:'#ff8fc0',rad:r.rad,lock:true,x:r.x,z:r.z}))],by=new Map(L.map(o=>[o.id,o]));
+ const gone=o=>plantDel.has(o.id),home=o=>o.r?TREE_HOME[o.r.i]:null,moved=o=>o.r&&!!treeEdits[o.id];
+ const X=x=>(x-V.x)*V.s+cw/2,Y=z=>(z-V.z)*V.s+ch/2,ux=x=>(x-cw/2)/V.s+V.x,uz=y=>(y-ch/2)/V.s+V.z;
+ function shoot(){// orthographic picture of the scene in daylight without plants, people, vehicles and pins
+  const W=Math.min(4096,isMobile?2560:4096,renderer.capabilities.maxTextureSize),H=Math.round(W*(B.z1-B.z0)/(B.x1-B.x0)),cam=new THREE.OrthographicCamera(B.x0,B.x1,-B.z0,-B.z1,1,400),off=[],pr=renderer.getPixelRatio(),tod=todI,fog=scene.fog;
+  cam.position.set(0,200,0);cam.up.set(0,0,-1);cam.lookAt(0,0,0);cam.updateMatrixWorld();
+  const hide=o=>{if(o&&o.visible){o.visible=false;off.push(o)}};
+  scene.children.forEach(o=>{if(o.userData.treeMesh)hide(o)});treeRecs.forEach(r=>(r.parts||[]).forEach(hide));plantRecs.forEach(r=>r.parts.forEach(hide));treeMarks.forEach(hide);people.forEach(p=>hide(p.g));cars.forEach(c=>hide(c.g));birds.forEach(b=>hide(b.g));hide(pinGroup);
+  const c=document.createElement('canvas');c.width=W;c.height=H;
+  try{setTOD(1);scene.fog=null;renderer.setPixelRatio(1);renderer.setSize(W,H,false);renderer.render(scene,cam);const q=c.getContext('2d');q.drawImage(renderer.domElement,0,0,W,H);q.fillStyle='rgba(255,255,255,.16)';q.fillRect(0,0,W,H)}
+  finally{off.forEach(o=>o.visible=true);scene.fog=fog;setTOD(tod);renderer.setPixelRatio(pr);renderer.setSize(innerWidth,innerHeight)}
+  return c}
+ const clampV=()=>{V.s=Math.min(60,Math.max(fitS()*.8,V.s));V.x=Math.min(B.x1,Math.max(B.x0,V.x));V.z=Math.min(B.z1,Math.max(B.z0,V.z))},fitS=()=>Math.min(cw/(B.x1-B.x0),ch/(B.z1-B.z0));
+ function fit(){V={s:fitS(),x:(B.x0+B.x1)/2,z:(B.z0+B.z1)/2};draw()}
+ function zoom(k,x=cw/2,y=ch/2){const a=ux(x),b=uz(y);V.s*=k;clampV();V.x=a-(x-cw/2)/V.s;V.z=b-(y-ch/2)/V.s;clampV();draw()}
+ function size(){const r=$('planMap').getBoundingClientRect();cw=r.width;ch=r.height;dp=Math.min(devicePixelRatio||1,2);cv.width=Math.round(cw*dp);cv.height=Math.round(ch*dp)}
+ const query=()=>$('planQ').value.trim().toLowerCase(),match=(o,q)=>o.name.toLowerCase().includes(q)||(!!o.r&&o.id.includes(q)),live=()=>L.filter(o=>showDel||!gone(o)||o===sel);
+ const at=o=>drag&&drag.o===o?[drag.x,drag.z]:[o.x,o.z],dotR=()=>Math.max(5,Math.min(9,3+V.s*.45));
+ function draw(){g.setTransform(dp,0,0,dp,0,0);g.fillStyle='#16261d';g.fillRect(0,0,cw,ch);if(!base)return;g.imageSmoothingQuality='high';g.drawImage(base,X(B.x0),Y(B.z0),(B.x1-B.x0)*V.s,(B.z1-B.z0)*V.s);
+  const q=query(),R=dotR(),A=live().sort((a,b)=>(a===sel)-(b===sel)),boxes=[];
+  const text=(t,x,y,f,bg,fg,force)=>{g.font=f;const w=g.measureText(t).width+8,h=18,b=[x-w/2,y-h/2,x+w/2,y+h/2];if(!force&&boxes.some(c=>b[0]<c[2]&&b[2]>c[0]&&b[1]<c[3]&&b[3]>c[1]))return;boxes.push(b);g.fillStyle=bg;g.beginPath();g.roundRect(b[0],b[1],w,h,5);g.fill();g.fillStyle=fg;g.textAlign='center';g.textBaseline='middle';g.fillText(t,x,y+.5)};
+  for(const o of A){const [x,z]=at(o),px=X(x),py=Y(z),d=gone(o);if(px<-80||py<-80||px>cw+80||py>ch+80)continue;g.globalAlpha=q&&!match(o,q)&&o!==sel?.22:1;
+   if(!d){g.beginPath();g.arc(px,py,o.rad*V.s,0,7);g.fillStyle=o.col+'38';g.fill();g.strokeStyle=o.col+'b0';g.lineWidth=1;g.stroke()}
+   const hm=home(o);if(hm&&!d&&Math.hypot(hm[0]-x,hm[1]-z)>.05){g.setLineDash([5,4]);g.strokeStyle='#fff';g.lineWidth=1.5;g.beginPath();g.moveTo(X(hm[0]),Y(hm[1]));g.lineTo(px,py);g.stroke();g.setLineDash([]);g.beginPath();g.arc(X(hm[0]),Y(hm[1]),3,0,7);g.stroke()}
+   g.beginPath();g.arc(px,py,o.r?R:R*.8,0,7);g.lineWidth=2;if(d){g.fillStyle='rgba(30,10,10,.55)';g.strokeStyle='#ff5a4d'}else{g.fillStyle=o.col;g.strokeStyle='#10231a'}g.fill();g.stroke();
+   if(d){const k=R*.55;g.beginPath();g.moveTo(px-k,py-k);g.lineTo(px+k,py+k);g.moveTo(px+k,py-k);g.lineTo(px-k,py+k);g.stroke()}
+   if(o===sel){g.strokeStyle='#ffd60a';g.lineWidth=3;g.beginPath();g.arc(px,py,R+6,0,7);g.stroke()}}
+  g.globalAlpha=1;
+  const lab=(o,force)=>{const [x,z]=at(o);const px=X(x),py=Y(z);if(px>-40&&py>-20&&px<cw+40&&py<ch+20)text(o.name,px,py+R+13,`700 12px ${FONT}`,o===sel?'#ffd60a':'rgba(255,255,255,.92)',gone(o)?'#b3261e':'#10231a',force)};
+  if(sel)lab(sel,true);if(hov&&hov!==sel)lab(hov,true);
+  for(const b of Object.values(buildings))if(b.cx!==undefined&&V.s<16)text(b.name,X(b.cx),Y(b.cz),`700 13px ${FONT}`,'rgba(20,83,45,.92)','#fff');
+  for(const o of A)if(o!==sel&&o!==hov&&(q?match(o,q):V.s>=(o.r?4.5:10)))lab(o);
+  // north arrow and scale bar
+  const nx=cw>820&&cw-310>0?cw-310:cw-28;g.fillStyle='rgba(14,35,24,.88)';g.beginPath();g.arc(nx,34,20,0,7);g.fill();g.fillStyle='#fff';g.beginPath();g.moveTo(nx,18);g.lineTo(nx+7,34);g.lineTo(nx-7,34);g.fill();g.font=`700 12px ${FONT}`;g.textAlign='center';g.textBaseline='middle';g.fillText('北',nx,43);
+  const m=[50,20,10,5,2,1].find(v=>v*V.s<=140)||1,w=m*V.s,sx=70;g.fillStyle='rgba(14,35,24,.88)';g.fillRect(sx-6,12,w+12,28);g.fillStyle='#fff';g.fillRect(sx,32,w,3);g.fillText(m+' 公尺',sx+w/2,22)}
+ function panel(){const e=$('planSel'),n=L.filter(o=>moved(o)&&!gone(o)).length,d=L.filter(gone).length;$('planUndo').disabled=!undo.length;$('planExp').disabled=!(n+d);
+  if(!sel){e.innerHTML=`<h3>點選一株植物</h3><p>先點圓點選取，再<b>拖曳</b>就能移動，或按「刪除」。拖曳空白處移動地圖，滾輪或雙指縮放；放大後會顯示名稱。</p><div class="row"><span>已移動</span><b>${n} 棵</b></div><div class="row"><span>已刪除</span><b>${d} 株</b></div>`;return}
+  const o=sel,[x,z]=at(o),hm=home(o),off=hm?Math.hypot(x-hm[0],z-hm[1]):0;
+  e.innerHTML=`<h3>${o.name}</h3><p>${o.r?'樹木編號 '+o.id:'造景植物，不在樹木清冊裡'}</p>`+(gone(o)?'<p style="color:#ff9d94"><b>已刪除</b>，3D 地圖上不會顯示。</p>':o.lock?'<p style="color:#cfe">這株只能刪除，暫不能移動。</p>':`<p style="color:#ffd60a">拖曳圓點即可移動；下面按鈕每次移 0.5 公尺。</p>`)+
+   `<div class="row"><span>地圖座標 x, z</span><b>${x.toFixed(1)}, ${z.toFixed(1)}</b></div>`+(hm&&!o.lock?`<div class="row"><span>離清冊位置</span><b>${off.toFixed(1)} m</b></div>`:'')+
+   `<div class="btns">`+(gone(o)?'<button data-a="back">↶ 復原這株</button>':(o.lock?'':'<button data-a="n">↑ 北</button><button data-a="s">↓ 南</button><button data-a="w">← 西</button><button data-a="e">→ 東</button>')+(off>.05&&!o.lock?'<button data-a="home">回清冊位置</button>':'')+'<button data-a="del">🗑 刪除</button><button data-a="3d">在 3D 地圖看</button>')+`<button data-a="x">取消選取</button></div>`}
+ const upd=()=>{panel();draw()},pick=o=>{sel=o;panel();clear();draw()};
+ // shift the map when the info panel would cover the selected plant (bottom sheet on phones, right-hand card otherwise)
+ const clear=()=>{if(!sel)return;const e=$('planSel'),l=e.offsetLeft,t=e.offsetTop,w=e.offsetWidth,h=e.offsetHeight,x=X(sel.x),y=Y(sel.z);if(x<l-30||y<t-40||y>t+h+20||x>l+w+20)return;if(l<40)V.z+=(y-t*.6)/V.s;else V.x+=(x-l+60)/V.s};
+ const moveTo=(o,x,z)=>{undo.push({o,x:o.x,z:o.z});treeMove(o.r.i,Math.min(B.x1,Math.max(B.x0,+x.toFixed(2))),Math.min(B.z1,Math.max(B.z0,+z.toFixed(2))));upd()};
+ const setDel=(o,v)=>{undo.push({o,del:gone(o)});plantHide(o.id,v);upd()};
+ function act(a){const o=sel;if(!o)return;const D={n:[0,-.5],s:[0,.5],w:[-.5,0],e:[.5,0]}[a];if(D){if(!o.lock&&!gone(o))moveTo(o,o.x+D[0],o.z+D[1])}
+  else if(a==='home')moveTo(o,...home(o));else if(a==='del')setDel(o,true);else if(a==='back')setDel(o,false);else if(a==='x')pick(null);
+  else if(a==='3d'){close();if(o.r)showTree(o.r.i);else showPlant(plantRecs.findIndex(p=>p.id===o.id));flyTo(new THREE.Vector3(o.x+14,groundH(o.x)+16,o.z+20),new THREE.Vector3(o.x,groundH(o.x)+2,o.z))}}
+ const undoOne=()=>{const u=undo.pop();if(!u)return;if('del' in u)plantHide(u.o.id,u.del);else treeMove(u.o.r.i,u.x,u.z);sel=u.o;upd()};
+ // nearest dot under the pointer; a deleted plant only wins when nothing else is there
+ const hit=(x,y,r)=>{let b=null,bd=1e9;const q=query();for(const o of live()){if(q&&!match(o,q)&&o!==sel)continue;const d=Math.hypot(X(o.x)-x,Y(o.z)-y);if(d<=r&&d+(gone(o)?r:0)<bd){bd=d+(gone(o)?r:0);b=o}}return b};
+ const xy=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]},tol=e=>e.pointerType==='touch'?22:13;let down=null;
+ cv.addEventListener('pointerdown',e=>{if(e.button)return;const [x,y]=xy(e);pts.set(e.pointerId,[x,y]);try{cv.setPointerCapture(e.pointerId)}catch(_){}
+  if(pts.size===2){drag=null;down=null;const [a,b]=[...pts.values()];pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1]),x:(a[0]+b[0])/2,y:(a[1]+b[1])/2};upd();return}
+  if(pts.size>2)return;down={x,y,vx:V.x,vz:V.z,go:false,on:!!sel&&!sel.lock&&!gone(sel)&&Math.hypot(X(sel.x)-x,Y(sel.z)-y)<=tol(e)+4}});
+ cv.addEventListener('pointermove',e=>{const [x,y]=xy(e);if(pts.has(e.pointerId))pts.set(e.pointerId,[x,y]);
+  if(pinch&&pts.size>=2){const [a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;V.x-=(mx-pinch.x)/V.s;V.z-=(my-pinch.y)/V.s;zoom(d/Math.max(pinch.d,1),mx,my);pinch={d,x:mx,y:my};return}
+  if(!down){const h=pts.size?null:hit(x,y,13);if(h!==hov){hov=h;cv.style.cursor=h?(h===sel&&!h.lock&&!gone(h)?'move':'pointer'):'grab';draw()}return}
+  if(!down.go&&Math.hypot(x-down.x,y-down.y)<6)return;down.go=true;
+  if(down.on){drag={o:sel,x:sel.x+(x-down.x)/V.s,z:sel.z+(y-down.y)/V.s};upd()}else{V.x=down.vx-(x-down.x)/V.s;V.z=down.vz-(y-down.y)/V.s;clampV();draw()}});
+ const up=(e,cancel)=>{pts.delete(e.pointerId);if(pinch){if(pts.size<2)pinch=null;down=null;return}const d=down,g0=drag;down=null;drag=null;if(!d)return;
+  if(cancel)return upd();if(d.go){if(g0)moveTo(g0.o,g0.x,g0.z);return}const [x,y]=xy(e);pick(hit(x,y,tol(e)))};
+ cv.addEventListener('pointerup',e=>up(e));cv.addEventListener('pointercancel',e=>up(e,true));
+ cv.addEventListener('wheel',e=>{e.preventDefault();if(down)return;zoom(Math.exp(-Math.max(-120,Math.min(120,e.deltaY))*.0022),...xy(e))},{passive:false});
+ $('planZoom').onclick=e=>{const b=e.target.closest('button');if(b)+b.dataset.z?zoom(+b.dataset.z):fit()};$('planSel').onclick=e=>{const b=e.target.closest('button');if(b)act(b.dataset.a)};
+ $('planUndo').onclick=undoOne;$('planDel').onclick=e=>{showDel=!showDel;e.currentTarget.setAttribute('aria-pressed',showDel);draw()};
+ $('planExp').onclick=()=>{exportTreeEdits();$('planExp').textContent='已下載並複製';setTimeout(()=>$('planExp').textContent='匯出修改',2500)};
+ $('planQ').oninput=()=>{const q=query(),l=q?live().filter(o=>match(o,q)):[];if(l.length===1){sel=l[0];V.x=sel.x;V.z=sel.z;V.s=Math.max(V.s,9);clampV();panel();clear()}upd()};
+ function close(){planOn=false;$('plan').hidden=true;down=drag=pinch=null;pts.clear();clock.getDelta()}
+ $('planX').onclick=()=>{close();showPlants()};$('bPlan').onclick=()=>openPlan();
+ openPlan=id=>{if(walking)exitWalk(true);stopTour();treeEdit=null;clearTreeMarks();$('info').classList.remove('show');planOn=true;W.keys={};undo=[];hov=null;$('planQ').value='';$('plan').hidden=false;if(!base)base=shoot();size();sel=by.get(id)||null;
+  if(sel){V={s:Math.max(9,fitS()),x:sel.x,z:sel.z};clampV();panel();clear();draw()}else{fit();panel()}$('planX').focus({preventScroll:true})};
+ planKey=e=>{const inp=e.target.tagName==='INPUT';if(e.code==='Escape'){if(drag||down){down=drag=null;upd()}else if(sel)pick(null);else $('planX').click();return}if(inp)return;
+  if((e.ctrlKey||e.metaKey)&&e.code==='KeyZ'){e.preventDefault();undoOne();return}const a={ArrowUp:'n',ArrowDown:'s',ArrowLeft:'w',ArrowRight:'e',Delete:'del'}[e.code];if(a&&sel){e.preventDefault();if(a==='del'?!gone(sel):true)act(a)}};
+ addEventListener('resize',()=>{if(planOn){size();clampV();draw()}})}
 setLoad(100,'完成！');
 window.__view=(p,g)=>{fly=null;camera.position.set(...p);controls.target.set(...g);controls.update()};
 animate();
