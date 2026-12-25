@@ -299,10 +299,10 @@ grass.wrapS=grass.wrapT=THREE.RepeatWrapping;grass.repeat.set(70,70);
 // NSH: the whole north side (北棟 with its elevator tower and toilet building, the road, 車棚 and north fence) sits this far further north
 //   so the 西棟 kitchen annex fits at its 改善前 plan size (11.25 m + 3.85 m shed; the plans put 北棟 well clear of it)
 const NSH=-6.2;
-// SK: the yard, from the side wall of the central steps to the hand-print wall at the last 北棟 column (grid 18); SKW: the narrow light well west of the steps
-const SK={x0:1.02,x1:27.7,z0:-18+NSH,z1:-11.4+NSH,y:-1.8},SKW={x0:-28.13,x1:-5.52,z0:-18+NSH,z1:-15.83+NSH};
+// SKS: the light well under the blue canopy along the courtyard face of 南棟. SK: the yard, from the side wall of the central steps to the hand-print wall at the last 北棟 column (grid 18); SKW: the narrow light well west of the steps
+const SK={x0:1.02,x1:27.7,z0:-18+NSH,z1:-11.4+NSH,y:-1.8},SKW={x0:-28.13,x1:-5.52,z0:-18+NSH,z1:-15.83+NSH},SKS={x0:-15.55,x1:20.8,z0:14.02,z1:16};
 function holedPlane(x0,x1,z0,z1,y,mat){const s=new THREE.Shape([new THREE.Vector2(x0,-z1),new THREE.Vector2(x1,-z1),new THREE.Vector2(x1,-z0),new THREE.Vector2(x0,-z0)]);
- for(const k of[SK,SKW])s.holes.push(new THREE.Path([new THREE.Vector2(k.x0,-k.z1),new THREE.Vector2(k.x0,-k.z0),new THREE.Vector2(k.x1,-k.z0),new THREE.Vector2(k.x1,-k.z1)]));
+ for(const k of[SK,SKW,SKS])s.holes.push(new THREE.Path([new THREE.Vector2(k.x0,-k.z1),new THREE.Vector2(k.x0,-k.z0),new THREE.Vector2(k.x1,-k.z0),new THREE.Vector2(k.x1,-k.z1)]));
  const g=new THREE.ShapeGeometry(s),uv=g.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,(uv.getX(i)-x0)/(x1-x0),(uv.getY(i)+z1)/(z1-z0));
  const m=new THREE.Mesh(g,mat);m.rotation.x=-Math.PI/2;m.position.y=y;m.receiveShadow=true;scene.add(m);return m}
 holedPlane(-800,800,-800,800,0,M('#ffffff',{map:grass}));
@@ -1538,7 +1538,7 @@ block({x0:SX0,x1:SXW,z0:SZ1-.2,z1:SZ1,h:13.35,s:facade(4,13.35,P=>{P.rect(0,0,4,
 }
 solar(SXW+1,SX1-2,SZN+.3,SZ1-.3,13.35);
 regB('south',{name:'南棟・興學樓',lx:9,ly:17,lz:21.5,cx:9,cz:21.5,h:13.35,view:{p:[10,20,-2],g:[10,6,25]},
- info:'依南棟 1F 平面圖與立面圖建模：3 層，軸線 14（西）→ 1（東）全長 57 公尺：西端樓梯 4 m（接共用走廊轉角樓塊）、4 間教室各 9 m（柱距 4.5 m）、樓梯 4 m、廁所 4 m、東端辦公室 9 m（緊鄰東棟）。深 11.5 公尺：北側（中庭）前走廊 3.5 m、教室 6 m、南側（建興南路 42 巷）後走廊 2 m。北面（中庭側）為開放走廊，白色小口磁磚女兒牆與軸線柱，女兒牆每 4.5 m 開間中央貼一片菱形磁磚：一樓藍、二樓紅、三樓灰綠；兩片落在柱軸上的通高圓孔牆板：綠色在西段（入口樓梯東邊第二根柱）、天藍色在東段（興學樓樓梯西邊第二根柱），每層一個灰框圓孔可看進走廊；1F 地坪 GL+1.45，下方為地下室高窗（米白窗框、藍色窗簾、上緣褐色洗石子），整排藍色鐵皮雨遮以黑色細柱撐在窗外的排水溝邊；東段樓梯間為「興學樓」：樓梯塔略凸出走廊並高出屋頂，二樓欄牆上為紅色立體字「興學樓」、下方掛太陽能投光燈，三樓欄牆貼灰綠菱形，一樓由中庭走彩色三角馬賽克階梯（最下一階寫「103 ★ 46 HAPPY」）經斜面水泥側牆與不鏽鋼扶手上到 1F 走廊，可看見樓梯間內往上的梯段與紅色「展演廳」布條；階梯東側為龍柏、草坪與修剪綠籬，前方為紅磚鋪面；東端最後一跨 1F 女兒牆開口，接折返式無障礙坡道往東棟穿堂與中庭；階梯西側到西段入口樓梯之間是草坡與小土丘，藍色牆板西邊的裸土丘上有大欖仁樹、綠色長頸恐龍與灰色三角龍雕塑，北接花紋連鎖磚廣場；北面入口樓梯在西段；南面 2F／3F 開放走廊與外凸陽台，白色二丁掛女兒牆與陽台繞一圈紅褐色細線，紅色封簷板，冷氣與彩色落水管；1F 由西端樓梯間到舊南側門之間也是 2 m 開放走廊（窗牆退到教室線、黃色壁柱、樓板邊不鏽鋼雙橫桿欄杆、盆栽與木椅），軸線柱一路落到 1F，舊南側門以東 1F 為封閉大窗；西端樓梯間臨街 2F／3F 為白色鐵格柵窗，1F 為白牆與帶不鏽鋼扶手、盆栽的青苔混凝土矮台，下方白色橫條板牆，前方是幼兒園小遊戲區（溜滑梯、攀爬架、藍色沙桌），彩色立柱加彩色橫桿欄杆、白色庭園燈與行道樹；樓梯間以東前方為約 2 公尺寬的地下室採光井，斜面遮雨棚由 1F 走廊樓板邊斜降到外緣花崗石矮牆，牆上為密排的彩色木板條欄杆（藍、天藍、綠、黃、粉紅、紅、青），外側即人行道，東段樓梯間為舊南側門（黑色拱形鐵門、綠色鐵捲門），門東側為白色花台扶桑花綠籬（紅、黃花）；東端緊鄰東棟南端山牆：白色二丁掛牆上有彩色「復興國小」與綠色「Fu Shing」字樣、底部彩虹漩渦馬賽克壁畫與爬藤，旁邊東棟後走廊端部為白色鐵格柵。樓高 360 cm，女兒牆 110 cm，總高約 13.35 公尺。室內依南棟 1F～3F 平面配置圖隔間：4 間 9 m 教室、興學樓樓梯、廁所與東端 9 m 辦公室，教室兩門與廁所門開向前走廊（中庭側），黑板裝在東面牆、課桌椅面向東，可用步行模式走進教室。',rooms:[]});
+ info:'依南棟 1F 平面圖與立面圖建模：3 層，軸線 14（西）→ 1（東）全長 57 公尺：西端樓梯 4 m（接共用走廊轉角樓塊）、4 間教室各 9 m（柱距 4.5 m）、樓梯 4 m、廁所 4 m、東端辦公室 9 m（緊鄰東棟）。深 11.5 公尺：北側（中庭）前走廊 3.5 m、教室 6 m、南側（建興南路 42 巷）後走廊 2 m。北面（中庭側）為開放走廊，白色小口磁磚女兒牆與軸線柱，女兒牆每 4.5 m 開間中央貼一片菱形磁磚：一樓藍、二樓紅、三樓灰綠；兩片落在柱軸上的通高圓孔牆板：綠色在西段（入口樓梯東邊第二根柱）、天藍色在東段（興學樓樓梯西邊第二根柱），每層一個灰框圓孔可看進走廊；1F 地坪 GL+1.45，下方地下室窗外是一條約 2 公尺寬的下沉採光溝：米白雙層橫拉窗、藍色窗簾、軸線上白磁磚壁柱、上緣褐色洗石子（綠、藍牆板往下延伸到窗頂），溝內有水泥階邊與排水溝，外緣是米黃馬賽克矮牆，牆上黑色細柱撐起整排約 2 公尺寬的灰色鐵皮雨遮（亮藍色封邊），外側立灰色排水立管；東段樓梯間為「興學樓」：樓梯塔略凸出走廊並高出屋頂，二樓欄牆上為紅色立體字「興學樓」、下方掛太陽能投光燈，三樓欄牆貼灰綠菱形，一樓由中庭走彩色三角馬賽克階梯（最下一階寫「103 ★ 46 HAPPY」）經斜面水泥側牆與不鏽鋼扶手上到 1F 走廊，可看見樓梯間內往上的梯段與紅色「展演廳」布條；階梯東側為龍柏、草坪與修剪綠籬，前方為紅磚鋪面；東端最後一跨 1F 女兒牆開口，接折返式無障礙坡道往東棟穿堂與中庭；階梯西側到西段入口樓梯之間是起伏的草坡土丘，沿採光溝矮牆種一排桂花，藍、綠牆板之間的裸土丘上有大欖仁樹（樹根外露）、綠色長頸恐龍與灰色三角龍雕塑，北接花紋連鎖磚廣場；北面入口樓梯在西段；南面 2F／3F 開放走廊與外凸陽台，白色二丁掛女兒牆與陽台繞一圈紅褐色細線，紅色封簷板，冷氣與彩色落水管；1F 由西端樓梯間到舊南側門之間也是 2 m 開放走廊（窗牆退到教室線、黃色壁柱、樓板邊不鏽鋼雙橫桿欄杆、盆栽與木椅），軸線柱一路落到 1F，舊南側門以東 1F 為封閉大窗；西端樓梯間臨街 2F／3F 為白色鐵格柵窗，1F 為白牆與帶不鏽鋼扶手、盆栽的青苔混凝土矮台，下方白色橫條板牆，前方是幼兒園小遊戲區（溜滑梯、攀爬架、藍色沙桌），彩色立柱加彩色橫桿欄杆、白色庭園燈與行道樹；樓梯間以東前方為約 2 公尺寬的地下室採光井，斜面遮雨棚由 1F 走廊樓板邊斜降到外緣花崗石矮牆，牆上為密排的彩色木板條欄杆（藍、天藍、綠、黃、粉紅、紅、青），外側即人行道，東段樓梯間為舊南側門（黑色拱形鐵門、綠色鐵捲門），門東側為白色花台扶桑花綠籬（紅、黃花）；東端緊鄰東棟南端山牆：白色二丁掛牆上有彩色「復興國小」與綠色「Fu Shing」字樣、底部彩虹漩渦馬賽克壁畫與爬藤，旁邊東棟後走廊端部為白色鐵格柵。樓高 360 cm，女兒牆 110 cm，總高約 13.35 公尺。室內依南棟 1F～3F 平面配置圖隔間：4 間 9 m 教室、興學樓樓梯、廁所與東端 9 m 辦公室，教室兩門與廁所門開向前走廊（中庭側），黑板裝在東面牆、課桌椅面向東，可用步行模式走進教室。',rooms:[]});
 rooms('south',[0,0,-1],SZ0,sFL,[[1,'青發幼辦公室',-10.7],[1,'課照4 (73)',-1.7],[1,'課照3 (72)',7.3],[1,'會議室 (40)',16.3],[1,'教務處 (12)',33.3],
  [2,'活動室／閱讀室',-10.7],[2,'303 (79)',-1.7],[2,'302 (78)',7.3],[2,'301 (77)',16.3],[2,'社會一／課照6 (76)',33.3],
  [3,'活動室',-10.7],[3,'604 (85)',-1.7],[3,'603 (83)',7.3],[3,'602 (82)',16.3],[3,'601 (81)',33.3],[1,'樓梯',-17.2],[1,'樓梯',22.8],[1,'廁所',26.8]]);
@@ -2365,10 +2365,10 @@ box(.18,.4,.18,trunkM,-25,.2,16.4,false)}
     g.fillStyle='rgba(176,110,100,.75)';g.fillRect(84,84,88,88);g.strokeStyle='#e4e1da';g.lineWidth=10;g.strokeRect(50,50,156,156)});
    t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(1,2);plane(4.4,zb-7.2,M('#ffffff',{map:t}),-13.2+DX,(zb+7.2)/2,.055);
    const cu=M('#a6a39c');cb(-15.55+DX,-15.4+DX,0,.15,8.4,zb,cu);cb(-11.0+DX,-10.85+DX,0,.15,7.2,zb,cu);
-   const dirt=canvasTex(128,128,(g,w,h)=>{g.fillStyle='#a8977c';g.fillRect(0,0,w,h);for(let i=0;i<900;i++){g.fillStyle=Math.random()<.35?`hsl(${80+Math.random()*30},30%,${35+Math.random()*12}%)`:`hsl(32,${15+Math.random()*12}%,${50+Math.random()*14}%)`;g.fillRect(Math.random()*w,Math.random()*h,2,2)}});
-   const dm=M('#ffffff',{map:dirt,roughness:1});plane(6.45,ZF-7.2,dm,-11.82,(ZF+7.2)/2,.05);
-   const md=new THREE.Mesh(new THREE.SphereGeometry(1,20,8,0,Math.PI*2,0,Math.PI/2),dm);md.scale.set(2.9,.75,3.2);md.position.set(-11.4,0,11.8);md.receiveShadow=true;scene.add(md);
-   const rt=M('#6a5038');for(const [a,b] of[[[-13.6,.35,9.4],[-10.4,.7,9.9]],[[-13.8,.25,11.6],[-10.9,.72,12.0]],[[-12.8,.45,13.8],[-9.6,.55,13.2]]])bar(a,b,.07,rt);
+   const dirt=canvasTex(128,128,(g,w,h)=>{g.fillStyle='#a8977c';g.fillRect(0,0,w,h);for(let i=0;i<900;i++){g.fillStyle=Math.random()<.5?`hsl(${76+Math.random()*22},32%,${35+Math.random()*16}%)`:`hsl(35,${20+Math.random()*12}%,${50+Math.random()*14}%)`;g.fillRect(Math.random()*w,Math.random()*h,2,2)}});
+   const dm=M('#ffffff',{map:dirt,roughness:1});plane(6.45,SKS.z0-7.2,dm,-11.82,(SKS.z0+7.2)/2,.05);
+   const md=new THREE.Mesh(new THREE.SphereGeometry(1,20,8,0,Math.PI*2,0,Math.PI/2),dm);md.scale.set(2.9,.75,2.5);md.position.set(-11.4,0,11.0);md.receiveShadow=true;scene.add(md);
+   const rt=M('#6a5038');for(const [a,b] of[[[-13.6,.35,9.4],[-10.4,.7,9.9]],[[-13.8,.25,11.6],[-10.9,.72,12.0]],[[-12.8,.35,12.6],[-9.8,.4,12.3]]])bar(a,b,.07,rt);
    // mesh fence with plant name tags on the garden side
    const fp=M('#8a6a4f'),mesh=new THREE.MeshStandardMaterial({color:'#3a3f3a',transparent:true,opacity:.35,side:THREE.DoubleSide}),tag=M('#f4f6ef');
    for(let z=8.6;z<=zb-.3;z+=1.0){bar([-15.75+DX,0,z],[-15.75+DX,1.1,z],.025,fp);if(((z*10)|0)%2===0){const tg=new THREE.Mesh(new THREE.PlaneGeometry(.3,.22),tag);tg.rotation.y=Math.PI/2;tg.position.set(-15.72+DX,.7,z+.3);scene.add(tg)}}
@@ -2377,8 +2377,7 @@ box(.18,.4,.18,trunkM,-25,.2,16.4,false)}
   //   white-tile parapets with a diamond at every 4.5 m bay centre: blue on 1F, red on 2F, grey-green on 3F; two full-height
   //   round-hole panels sitting on the column axes – green on axis -6.2 (two bays east of the entrance stair), sky blue on
   //   axis 11.8 (two bays west of the 興學樓 stair) – each with three round openings (one per floor, grey rims) looking into
-  //   the corridor; under the 1F a continuous blue sheet-metal canopy on thin black posts over the tall basement windows
-  //   (2×2 cream frames, blue curtains, brown speckled stucco above) and a narrow gutter with a tiled curb
+  //   the corridor; below the 1F the blue canopy over the basement light well (next block)
   {const rimM=M('#a9a7a1',{roughness:.9}),rimI=M('#9d9b95',{roughness:.9,side:THREE.DoubleSide});
    const holedPanel=(xc,col)=>{const W=2.8,y0=1.42,y1=11.9,sh=new THREE.Shape();sh.moveTo(-W/2,y0);sh.lineTo(W/2,y0);sh.lineTo(W/2,y1);sh.lineTo(-W/2,y1);sh.closePath();
     for(const f of sFL){const h=new THREE.Path();h.absarc(0,f+2.05,.74,0,Math.PI*2,true);sh.holes.push(h)}
@@ -2392,19 +2391,53 @@ box(.18,.4,.18,trunkM,-25,.2,16.4,false)}
    const dc=['#2f86d6','#e0233a','#86a596'];
    for(let k=0;k<8;k++)for(let f=0;f<3;f++)rd(SXW+2.25+k*4.5,sFL[f]+.58,SZ0-.03,dc[f],.55);
    for(const x of[SEX1+2,SEX1+6.25,SEX1+10.75])for(const f of[1,2])rd(x,sFL[f]+.58,SZ0-.03,dc[f],.55);
-   // basement windows (texture: one 4.5 m bay with the tiled pilaster on its axis)
-   const bw=canvasTex(450,120,(g,w,h)=>{g.fillStyle='#a28c70';g.fillRect(0,0,w,h);for(let i=0;i<1600;i++){const v=Math.random();g.fillStyle=v<.4?'#7d6a54':v<.75?'#bba68a':'#d8ccb6';g.fillRect(Math.random()*w,Math.random()*h,1.5,1.5)}
-     g.fillStyle='#e9e6de';g.fillRect(0,0,44,h);g.strokeStyle='#c9c5bb';g.lineWidth=1;for(let y=0;y<h;y+=9){g.beginPath();g.moveTo(0,y);g.lineTo(44,y);g.stroke()}for(let x=0;x<44;x+=9){g.beginPath();g.moveTo(x,0);g.lineTo(x,h);g.stroke()}
-     for(const x0 of[58,250]){g.fillStyle='#e6e0cc';g.fillRect(x0,8,180,98);
-      for(let c=0;c<2;c++)for(let r=0;r<2;r++){const px=x0+5+c*87,py=12+r*47;g.fillStyle='#41616a';g.fillRect(px,py,83,43);
-       for(let s=0;s<83;s+=7){g.fillStyle=(s/7)%2?'#5f98a6':'#4d8594';g.fillRect(px+s,py+2,5,41)}g.fillStyle='rgba(255,255,255,.18)';g.fillRect(px,py,83,8)}}
-     g.fillStyle='#8d7a62';g.fillRect(0,106,w,14)});
-   bw.wrapS=THREE.RepeatWrapping;bw.repeat.set(8,1);
-   {const p=new THREE.Mesh(new THREE.PlaneGeometry(36,1.2),new THREE.MeshStandardMaterial({map:bw,roughness:.6}));p.rotation.y=Math.PI;p.position.set(SXW+18,.62,SZ0-.012);scene.add(p)}
-   const cnp=M('#2f74bd',{roughness:.55,metalness:.25}),pst=M('#26292c',{metalness:.4});
-   regS(cb(XS1,SEX0,1.38,1.43,SZ0-.82,SZ0,M('#9fb4c8',{roughness:.6})));cb(XS1,SEX0,1.16,1.43,SZ0-.86,SZ0-.78,cnp);
-   for(let x=SXW+1.1;x<SEX0-.3;x+=2.25)cb(x-.03,x+.03,0,1.16,SZ0-.83,SZ0-.77,pst);
-   cb(XS1,SEX0,.005,.03,SZ0-.78,SZ0,M('#6f6c66',{roughness:1}));regS(tbS(XS1,SEX0,0,.3,SZ0-.95,SZ0-.78));
+  }
+  // ======== basement light well + blue canopy along the courtyard face (photos 2026-12), from the entrance stair planter to the 興學樓
+  //   steps: the basement rooms look out through tall cream windows (each bay two pairs of sliding lights, upper sash over a lower one,
+  //   blue curtains half drawn) between white-tile pilasters on the axes; above the windows a band of brown washed pebbles – the green and
+  //   blue panels run down over it to the window heads. The windows go ~0.9 m below the lawn into a narrow well: concrete ledges, a gutter,
+  //   a strip of silt with ferns, and a low curb faced with cream mosaic that stands just proud of the grass. Thin black posts on the curb
+  //   carry the sheet-metal canopy (black battens underneath, grey sheets on top, bright blue fascia level with the 1F floor, 2 m deep from the wall); grey downpipes stand outside
+  {const {x0:X0,x1:X1,z0:ZC}=SKS,Y=-.92,L=X1-X0,xm=(X0+X1)/2,WT=.7,zP=ZC+.13,YF=1.07,V=(x,y,z)=>[x,y,z];
+   const rep=(t,rx,ry)=>{t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx,ry);return t},lit=(t,e,o={})=>new THREE.MeshStandardMaterial({map:t,roughness:.9,emissive:'#ffffff',emissiveMap:t,emissiveIntensity:e,...o});
+   const many=(m,B,c=false)=>{const im=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),m,B.length),q=new THREE.Object3D();B.forEach(([a,b,c0,d,e,f],i)=>{q.position.set((a+b)/2,(c0+d)/2,(e+f)/2);q.scale.set(b-a,d-c0,f-e);q.updateMatrix();im.setMatrixAt(i,q.matrix)});im.castShadow=c;im.receiveShadow=true;im.userData.noCol=true;scene.add(im);return im};
+   // washed-pebble band
+   const peb=canvasTex(256,64,(g,w,h)=>{g.fillStyle='#9a8d78';g.fillRect(0,0,w,h);for(let i=0;i<3600;i++){const v=Math.random();g.fillStyle=v<.35?'#6b6152':v<.7?'#b5a78e':v<.9?'#857a68':'#d9cfbb';g.fillRect(Math.random()*w,Math.random()*h,1.6,1.6)}});
+   regS(cb(X0,X1,WT,1.38,SZ0-.06,SZ0,lit(rep(peb,L/2.4,1.2),.16)));
+   // rooms behind the glass: two bays per tile – dark room, white column with children's drawings, curtains drawn differently
+   const S=112,H=WT-Y,wt=canvasTex(1008,Math.round(H*S),(g,w,h)=>{g.fillStyle='#22282a';g.fillRect(0,0,w,h);g.fillStyle='#8d7440';g.fillRect(0,h*.86,w,h*.14);g.fillStyle='rgba(120,130,130,.35)';g.fillRect(0,h*.06,w,h*.05);
+     g.fillStyle='#b9bfc2';g.fillRect(330,0,44,h*.84);g.fillStyle='#8f979b';g.fillRect(318,0,12,h*.84);for(const [x,y] of[[338,h*.38],[338,h*.56]]){g.fillStyle='#b5713a';g.fillRect(x,y,26,30);g.fillStyle='#f1efe8';g.fillRect(x+4,y+4,18,22);g.fillStyle='#222';g.fillRect(x+8,y+11,4,4);g.fillRect(x+15,y+11,4,4)}
+     const cur=(a,b)=>{for(let x=a;x<b;x+=9){const gr=g.createLinearGradient(x,0,x+9,0);gr.addColorStop(0,'#3f7484');gr.addColorStop(.5,'#7db4bf');gr.addColorStop(1,'#4b8393');g.fillStyle=gr;g.fillRect(x,0,Math.min(9,b-x),h*.95)}};
+     cur(30,190);cur(425,475);cur(535,625);cur(700,735);cur(890,975);
+     const gl=g.createLinearGradient(0,0,0,h);gl.addColorStop(0,'rgba(150,180,120,.30)');gl.addColorStop(.18,'rgba(210,215,190,.16)');gl.addColorStop(.24,'rgba(0,0,0,0)');g.fillStyle=gl;g.fillRect(0,0,w,h)});
+   {const m=new THREE.Mesh(new THREE.PlaneGeometry(36,H),lit(rep(wt,4,1),.3,{roughness:.35}));m.geometry.attributes.uv.array.forEach((v,i,a)=>{if(i%2===0)a[i]=1-v});m.material.side=THREE.DoubleSide;m.rotation.y=Math.PI;m.position.set(SXW+18,(Y+WT)/2,SZ0-.012);scene.add(m)}
+   // window frames and tiled pilasters
+   {const F=[],a=SZ0-.075,b=SZ0-.01;for(let k=0;k<8;k++){const x0=SXW+k*4.5+.3,x1=x0+3.9,w=(x1-x0)/4;
+     for(let c=0;c<=4;c++){const x=x0+c*w,t=c===2?.05:.032;F.push([x-t,x+t,Y,WT,a-(c%2?.015:0),b])}
+     for(const [y,t] of[[Y+.03,.035],[Y+.33,.018],[Y+.65,.055],[Y+1.12,.018],[WT-.03,.035]])F.push([x0,x1,y-t,y+t,a,b])}
+    many(M('#eeebe0',{roughness:.5,emissive:'#4a4943'}),F)}
+   const pil=canvasTex(64,64,(g,w,h)=>{g.fillStyle='#a59d8f';g.fillRect(0,0,w,h);for(let r=0;r<4;r++)for(let c=0;c<4;c++){g.fillStyle=`hsl(34,12%,${88+Math.random()*5}%)`;g.fillRect(c*16+1,r*16+1,14,14)}});// square tiles
+   SAX.slice(0,9).forEach((x,i)=>{const p=i===2||i===6,a=i?x-.3:X0,b=i===8?X1:x+.3;const y1=p?WT:1.37;box(b-a,y1-Y,.12,lit(rep(pil.clone(),(b-a)/.42,(y1-Y)/.42),.12),(a+b)/2,(Y+y1)/2,SZ0-.06)});
+   for(const [x,c] of[[SXW+9,'#62b052'],[SXW+27,'#9fd2f0']])cb(x-1.4,x+1.4,WT+.02,1.37,SZ0-.16,SZ0,M(c,{roughness:.85}));
+   // the well: sill, ledges, gutter, silt, end walls
+   const cT=()=>canvasTex(256,64,(g,w,h)=>{g.fillStyle='#b9afa0';g.fillRect(0,0,w,h);for(let i=0;i<900;i++){g.fillStyle=`hsla(32,${10+Math.random()*14}%,${40+Math.random()*36}%,.35)`;g.beginPath();g.arc(Math.random()*w,Math.random()*h,1+Math.random()*5,0,7);g.fill()}}),led=lit(rep(cT(),L/3,1),.1),silt=lit(rep(canvasTex(128,128,(g,w,h)=>{g.fillStyle='#8f7f68';g.fillRect(0,0,w,h);for(let i=0;i<1100;i++){g.fillStyle=`hsl(${28+Math.random()*10},${14+Math.random()*16}%,${36+Math.random()*24}%)`;g.fillRect(Math.random()*w,Math.random()*h,2,2)}}),L/2,.4),.08);
+   const zs=[[SZ0-.10,SZ0+.02,Y+.01],[SZ0-.6,SZ0-.14,Y-.03],[SZ0-.85,SZ0-.6,Y-.14],[SZ0-1.1,SZ0-.85,Y+.05]];
+   regS(cb(X0,X1,Y-.3,Y-.16,ZC,SZ0,led));for(const [a,b,y] of zs)regS(cb(X0,X1,Y-.2,y,a,b,led));
+   {const za=ZC+.26,zb=SZ0-1.1,y0=-.4,y1=Y+.02,m=plane(L,Math.hypot(zb-za,y0-y1),silt,xm,(za+zb)/2,(y0+y1)/2);m.rotation.x=-Math.PI/2+Math.atan2(y0-y1,zb-za);regS(m)}
+   const ew=M('#a7a49c',{roughness:1});cb(X0-.12,X0,Y-.3,1.16,ZC,SZ0,ew);cb(X1,X1+.12,Y-.3,0,ZC,SZ0,ew);
+   // low curb: cream mosaic on the faces and the top
+   {const mo=mkTile(44,38,80,'#a0957a'),C=(rx,ry)=>lit(rep(mo.clone(),rx,ry),.16),sd=C(L/.26,1.45/.2),tp=C(L/.26,.26/.2);
+    const m=new THREE.Mesh(new THREE.BoxGeometry(L,1.45,.26),[sd,sd,tp,sd,sd,sd]);m.position.set(xm,.27-1.45/2,zP);m.castShadow=m.receiveShadow=true;scene.add(m);regS(m)}
+   // canopy: deck falling slightly to the lawn, battens, fascia, posts
+   const blue=M('#3a8ddb',{roughness:.5,emissive:'#1d63b4',emissiveIntensity:.55}),blk=M('#2a2c2f',{metalness:.35,roughness:.6}),zf=SZ0-2.0+.03,dl=SZ0-zf,deckM=M('#8d9396',{roughness:.7,metalness:.15,emissive:'#33373a'});// 2.0 m from the wall face to the outer face of the fascia: 19 wall tiles (10 cm + joint), solved from the tile grid in the photo of the west end; falls 14 cm outward, joints every 0.88 m
+   {const d=box(L,.035,Math.hypot(dl,.14),deckM,xm,1.335,(SZ0+zf)/2);d.rotation.x=-Math.atan2(.14,dl);regS(d);for(let x=X0+.88;x<X1-.3;x+=.88){const c=box(.05,.012,dl,M('#7b8184',{roughness:.6}),x,1.358,(SZ0+zf)/2,false,true);c.rotation.x=d.rotation.x}}// grey sheets with joint strips
+   regS(cb(X0,X1,YF,1.29,zf-.03,zf+.03,blue));
+   {const B=[[X0,X1,1.373,1.38,zf+.03,SZ0-.01]],Q=[],a=Math.atan2(.14,dl);for(let x=X0+.3;x<X1;x+=.6)B.push([x-.02,x+.02,1.33,1.373,zf+.03,SZ0-.06]);for(const z of[zf+.08,zP,SZ0-1.2,SZ0-.6,SZ0-.12])B.push([X0,X1,1.28,1.33,z-.025,z+.025]);
+    const u=many(blk,B,true),y=1.4,z=SZ0;u.rotation.x=-a;u.position.set(0,y-(y*Math.cos(a)+z*Math.sin(a)),z-(z*Math.cos(a)-y*Math.sin(a)));// battens follow the fall of the deck
+    for(let i=0;i<9;i++){const x=i===8?X1-.3:SXW+.45+i*4.5;Q.push([x-.032,x+.032,.27,1.18,zP-.032,zP+.032]);Q.push([x-.06,x+.06,.27,.285,zP-.06,zP+.06])}many(blk,Q,true)}
+   for(const x of[9.0,-.6,-9.0,-13.3]){const z=zf-.1,g=M('#b4b8b6',{roughness:.6});bar(V(x,.2,z),V(x,1.12,z),.055,g);bar(V(x,1.12,z),V(x,1.2,zf),.055,g);bar(V(x,.24,z),V(x,.13,z-.17),.06,g);cb(x-.075,x+.075,.62,.65,z-.07,zf+.03,g)}// grey downpipes with an open elbow on the grass
+   // ferns and weeds in the silt
+   {const fm=[M('#5c8f42',{side:THREE.DoubleSide}),M('#7aa653',{side:THREE.DoubleSide})];for(const [x,n,s] of[[14.6,5,.22],[12.4,4,.18],[7.8,7,.34],[6.9,5,.26],[3.1,6,.3],[-1.9,5,.24],[-7.4,6,.3],[-11.2,5,.24]])for(let k=0;k<n;k++){const l=new THREE.Mesh(new THREE.PlaneGeometry(s*1.6,s*.35),fm[k%2]);l.geometry.translate(s*.8,0,0);l.rotation.set(-Math.PI/2,0,0);const q=new THREE.Group();q.add(l);l.rotation.y=-.55;q.rotation.y=k/n*6.283;q.position.set(x,-.52,ZC+.5);l.userData.noCol=true;scene.add(q)}}
   }
   // ======== 興學樓 stair bay (axes 20.8–24.8, the east stair, photos 2026-12): the stair tower stands a little proud of the corridor
   //   front – two white-tile piers from the ground to just above the roof with a thin cap, a white-tile band at the top, slab bands
@@ -2460,42 +2493,68 @@ box(.18,.4,.18,trunkM,-25,.2,16.4,false)}
     bar([gx0,3.42,zg-.03],[gx1,2.77,zg-.03],.02,bk);bar([gx0,2.93,zg-.03],[gx1,2.43,zg-.03],.02,bk)}
    // west of the steps: planting bed behind a low concrete wall curving back from the cheek wall; east: shrubs along the wall, cypress in a big pot
    const grn=M('#4d8c3b',{flatShading:true}),gr2=M('#5fa046',{flatShading:true}),leafy=(L)=>{for(const [x,y,z,r,q] of L){const l=new THREE.Mesh(new THREE.IcosahedronGeometry(r,1),q?gr2:grn);l.scale.y=.85;l.position.set(x,y,z);l.castShadow=true;l.userData.noCol=true;scene.add(l)}};
-   {const bx=xi0-1.75,z0=zF+.45,z1=SZ0-1.0,R=.8,sh=new THREE.Shape();sh.moveTo(xi0,-z0);sh.lineTo(bx+R,-z0);sh.absarc(bx+R,-z0-R,R,Math.PI/2,Math.PI,false);sh.lineTo(bx,-z1);sh.lineTo(xi0,-z1);sh.closePath();
+   {const bx=xi0-1.75,z0=zF+.45,z1=SKS.z0-.02,R=.8,sh=new THREE.Shape();sh.moveTo(xi0,-z0);sh.lineTo(bx+R,-z0);sh.absarc(bx+R,-z0-R,R,Math.PI/2,Math.PI,false);sh.lineTo(bx,-z1);sh.lineTo(xi0,-z1);sh.closePath();
     const o=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:.78,bevelEnabled:false,curveSegments:10}),chk);o.rotation.x=-Math.PI/2;o.castShadow=o.receiveShadow=true;scene.add(o);regS(o);
-    leafy([[xi0-.45,1.05,z0+.55,.42,1],[xi0-1.05,1.0,z0+.7,.45,0],[xi0-.5,1.25,z0+1.25,.5,1],[xi0-1.2,1.05,z0+1.45,.42,0],[xi0-.6,1.35,z0+1.85,.45,0]])}
+    leafy([[xi0-.45,1.05,z0+.55,.42,1],[xi0-1.05,1.0,z0+.7,.45,0],[xi0-.45,1.2,z0+.8,.42,1],[xi0-1.15,1.0,z0+.75,.4,0]])}
    leafy([[xi1+.4,.5,zF+1.0,.42,1],[xi1+.42,.75,zF+1.65,.45,1],[xi1+.45,1.0,zF+2.25,.45,0]]);
    {const px=X1+.35,pz=zF+.25,pt=new THREE.Mesh(new THREE.CylinderGeometry(.42,.32,.45,16),M('#a9a49a',{roughness:.9}));pt.position.set(px,.27,pz);pt.castShadow=pt.receiveShadow=true;scene.add(pt);
     const cyp=new THREE.Mesh(new THREE.ConeGeometry(.52,3.6,9),M('#2f5f2c',{flatShading:true}));cyp.position.set(px,.45+1.75,pz);cyp.castShadow=true;scene.add(cyp)}
    // east of the steps: red pavers here; the lawn, hedge and accessible ramp up to the 東棟 corner are built in 「無障礙坡道」
    const rp=canvasTex(128,128,(g,w,h)=>{g.fillStyle='#7d4a3c';g.fillRect(0,0,w,h);for(let y=0;y<h;y+=8)for(let x=(y/8%2)*8;x<w;x+=16){g.fillStyle=`hsl(${8+Math.random()*10},${30+Math.random()*12}%,${36+Math.random()*10}%)`;g.fillRect(x+1,y+1,14,6)}});
    rp.wrapS=rp.wrapT=THREE.RepeatWrapping;rp.repeat.set((EX0-19)/2,1.85);plane(EX0-19,3.7,M('#ffffff',{map:rp,roughness:.95}),(19+EX0)/2,SZ0-3.9,.057)}
-  // ======== the strip between the courtyard paving and the basement windows (photos): a low lawn bank rising toward the canopy,
-  //   a grass mound in front of the green panel, a bare-earth mound with exposed roots, a big tropical almond (欖仁) and two
-  //   dinosaur sculptures (a green long-necked sauropod facing east, a small grey triceratops) west of the blue panel
-  {const zA=10.4,zB=SZ0-.95,yB=.28,dm=M('#ffffff',{map:canvasTex(128,128,(g,w,h)=>{g.fillStyle='#a8977c';g.fillRect(0,0,w,h);for(let i=0;i<900;i++){g.fillStyle=Math.random()<.3?`hsl(${80+Math.random()*30},30%,${35+Math.random()*12}%)`:`hsl(32,${15+Math.random()*12}%,${50+Math.random()*14}%)`;g.fillRect(Math.random()*w,Math.random()*h,2,2)}}),roughness:1}),
-    gm=M('#5c9a44',{map:grass,roughness:1}),L=Math.hypot(zB-zA,yB),ang=Math.atan2(yB,zB-zA);
-   for(const [a,b,m] of[[-8.6,3.6,gm],[3.6,14.6,dm],[14.6,SEX0+.44,gm]]){const p=plane(b-a,L,m,(a+b)/2,(zA+zB)/2,yB/2+.055);p.rotation.x=-Math.PI/2-ang;regS(p)}
-   cb(-8.6,SEX0+.45,0,.12,zA-.15,zA,M('#a6a39c'));
-   const mound=(x,z,sx,sy,sz,m)=>{const md=new THREE.Mesh(new THREE.SphereGeometry(1,24,8,0,Math.PI*2,0,Math.PI/2),m);md.scale.set(sx,sy,sz);md.position.set(x,.05,z);md.receiveShadow=true;scene.add(md);regS(md)};
-   mound(-6.2,13.0,4.6,1.0,2.4,gm);mound(-.6,13.3,2.6,.55,1.9,gm);mound(9.2,13.1,5.0,.8,2.4,dm);mound(17.2,13.4,3.4,.45,1.8,gm);
-   const rt=M('#6a5038');for(const [a,b] of[[[8.2,.4,12.0],[11.2,.7,12.6]],[[11.6,.5,11.4],[13.6,.3,12.2]],[[10.4,.6,13.4],[12.8,.45,14.1]]])bar(a,b,.07,rt);
-   // tropical almond: straight trunk, tiers of flat spreading foliage
-   {const x=11.2,z=12.3,tk=M('#5a4330');bar([x,0,z],[x,4.6,z],.22,tk);bar([x,2.6,z],[x+1.8,3.6,z-.6],.1,tk);bar([x,3.2,z],[x-1.6,4.2,z+.4],.1,tk);
-    const lm=[M('#2f6b2c',{flatShading:true}),M('#3b7d32',{flatShading:true}),M('#4a8a3a',{flatShading:true})];
-    for(const [y,r,dx,dz] of[[3.9,3.2,.6,-.3],[5.0,2.8,-.4,.3],[6.0,2.1,.2,0],[6.8,1.3,0,.1]]){const c=new THREE.Mesh(new THREE.IcosahedronGeometry(1,1),lm[(y*3|0)%3]);c.scale.set(r,.55,r*.9);c.position.set(x+dx,y,z+dz);c.castShadow=true;scene.add(c)}}
+  // ======== lawn between the courtyard paving and the light well (photos 2026-12): rolling grass mounds worn to bare earth, highest in front of the
+  //   green panel, a long bare one around the big tropical almond (欖仁), dipping between them and running out flat along the light-well
+  //   curb, where a broken row of thin-stemmed osmanthus shrubs grows; a concrete kerb toward the paving that swings back to the foot of the
+  //   興學樓 steps. The almond stands between the two panels with its roots spread over the mound, two dinosaur sculptures beside it
+  //   (a green long-necked sauropod facing east, a small grey triceratops)
+  {const xA=-8.6,xB=SEX0+.42,zA=6.4,zB=SKS.z0,MD=[[12.6,10.3,3.4,1.6,.72],[6.2,10.5,2.9,1.6,.55],[-4.6,10.4,3.6,1.7,1.0],[17.6,10.8,1.9,1.4,.3]],sm=(a,b,v)=>{const t=Math.min(1,Math.max(0,(v-a)/(b-a)));return t*t*(3-2*t)};
+   const eastX=z=>z<9?20.9+(z-zA)*.03:20.98+sm(9,12,z)*(xB-20.98);// east edge: kerb swinging to the foot of the steps
+   const gh=(x,z)=>{let h=0;for(const [a,b,c,d,e] of MD)h+=e*Math.exp(-(((x-a)/c)**2)-(((z-b)/d)**2));return .075+h*sm(zA,zA+1.6,z)*sm(zB,zB-1.5,z)*sm(xA,xA+1.6,x)*sm(xB,xB-2,x)};
+   // painted ground: grass, bare earth on the tops of the mounds, round the trunks and along the shaded curb, fallen leaves
+   const W=xB-xA,D=zB-zA,ps=48,gt=canvasTex(Math.round(W*ps),Math.round(D*ps),(g,w,h)=>{const N=(x,z)=>Math.sin(x*2.1+z*1.3)*.5+Math.sin(x*.9-z*2.7+1)*.5+Math.sin(x*5.3+z*4.1)*.35;
+     g.fillStyle='#7c9150';g.fillRect(0,0,w,h);
+     for(let i=0;i<62000;i++){const u=Math.random()*w,v=Math.random()*h,x=xA+u/ps,z=zA+v/ps,b=Math.exp(-(((x-9)/6)**2)-(((z-9.6)/2.6)**2))*1.5+Math.exp(-(((x+4)/2.6)**2)-(((z-9.8)/1.5)**2))*.8+(z>zB-1?.75:0)*(x<16?1:.4)+sm(xA+3.5,xA,x)*.7+N(x,z)*.32,e=Math.random()*.5+.35<b;
+      g.fillStyle=e?`hsl(${33+Math.random()*7},${20+Math.random()*12}%,${50+Math.random()*16}%)`:`hsl(${76+Math.random()*22},${30+Math.random()*18}%,${32+Math.random()*20}%)`;g.fillRect(u,v,e?5:2.5,e?4:5)}
+     for(let i=0;i<260;i++){g.fillStyle=['#a5623a','#8a4a2e','#c08a52','#6f4630'][i&3];g.beginPath();g.ellipse(Math.random()*w,Math.random()*h,3.4,1.9,Math.random()*3,0,7);g.fill()}});
+   {const nx=96,nz=30,p=[],uv=[],ix=[];for(let j=0;j<=nz;j++)for(let i=0;i<=nx;i++){const z=zA+D*j/nz,x=xA+(eastX(z)-xA)*i/nx;p.push(x,gh(x,z),z);uv.push((x-xA)/W,1-(z-zA)/D);if(i<nx&&j<nz){const a=j*(nx+1)+i;ix.push(a,a+nx+1,a+1,a+1,a+nx+1,a+nx+2)}}
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(ix);g.computeVertexNormals();
+    const m=new THREE.Mesh(g,M('#ffffff',{map:gt,roughness:1}));m.receiveShadow=true;scene.add(m);regS(m)}
+   {const k=M('#a6a39c');cb(xA,eastX(zA)+.07,0,.14,zA-.15,zA,k);cb(xA-.12,xA,0,.14,zA-.15,7.3,k);
+    for(let z=zA;z<12.29;z+=.7){const z2=Math.min(z+.7,12.3),a=eastX(z),b=eastX(z2),m=box(.14,.14,Math.hypot(z2-z,b-a)+.03,k,(a+b)/2,.07,(z+z2)/2);m.rotation.y=Math.atan2(b-a,z2-z)}}
+   // tropical almond: buttressed double trunk leaning apart, long level limbs, flat rosettes of olive leaves with a few turned red
+   {const x=6.0,z=9.6,y=gh(6,9.6)-.1,tk=M('#4f3d31',{roughness:1}),rt=M('#7d6a55',{roughness:1});
+    let sd=7;const rn=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};
+    bar([x,y-.2,z],[x+.02,y+.95,z],.34,tk);{const b=new THREE.Mesh(new THREE.SphereGeometry(.36,12,8),tk);b.position.set(x+.02,y+.93,z);b.castShadow=true;scene.add(b)}bar([x,y+.8,z],[x+.95,y+3.5,z+.2],.2,tk);bar([x,y+.8,z],[x-.12,y+3.1,z-.1],.19,tk);
+    for(let k=0;k<11;k++){const a=k/11*6.283+rn()*.3,l=1.3+rn()*1.9;let q=[x+Math.cos(a)*.25,y+.42,z+Math.sin(a)*.25];for(let i=1;i<=4;i++){const t=i/4,b=a+Math.sin(i*1.7+k)*.22,px=x+Math.cos(b)*l*t,pz=z+Math.sin(b)*l*t*.8,n=[px,gh(px,pz)+.05-.06*t,pz];bar(q,n,.13*(1-t*.72),rt);q=n}}
+    const lf=['#6d8434','#7f9440','#566f2b','#8c9c4c','#65742f'].map(c=>M(c,{flatShading:true})),red=M('#b2482c',{flatShading:true}),LV=[[],[],[],[],[]],RD=[];
+    for(let k=0;k<13;k++){const up=k>7,a=k*2.4+.3,r=up?2.4+rn()*1.3:3.8+rn()*1.6,s=k%2?[x+.95,y+3.4,z+.2]:[x-.12,y+3.0,z-.1],tp=[x+Math.cos(a)*r,(up?5.9:3.9)+rn()*.9,z+Math.sin(a)*r*.78],m=[(s[0]+tp[0])/2,(s[1]+tp[1])/2+.15,(s[2]+tp[2])/2];
+     bar(s,m,.1,tk);bar(m,tp,.055,tk);
+     for(let i=0;i<9;i++){const t=.35+rn()*.75,px=s[0]+(tp[0]-s[0])*t+(rn()-.5)*1.7,pz=s[2]+(tp[2]-s[2])*t+(rn()-.5)*1.7,py=s[1]+(tp[1]-s[1])*t+.25+rn()*.6,b=.5+rn()*.5;LV[(rn()*5)|0].push([px,py,pz,b])}
+     for(let i=0;i<3;i++)RD.push([tp[0]+(rn()-.5)*2,tp[1]+rn()*.4,tp[2]+(rn()-.5)*2,.13])}
+    for(let i=0;i<26;i++){const a=rn()*6.283,r=rn()*3.0;LV[i%5].push([x+.3+Math.cos(a)*r,5.6+rn()*1.9-r*.25,z+Math.sin(a)*r*.8,.6+rn()*.5])}
+    const lg=new THREE.IcosahedronGeometry(1,1),q=new THREE.Object3D(),put=(L,m)=>{const im=new THREE.InstancedMesh(lg,m,L.length);L.forEach(([a,b,c,r],i)=>{q.position.set(a,b,c);q.scale.set(r,r*.42,r);q.rotation.set(rn()*.4-.2,rn()*6,rn()*.4-.2);q.updateMatrix();im.setMatrixAt(i,q.matrix)});im.castShadow=true;im.receiveShadow=true;im.userData.noCol=true;scene.add(im)};
+    LV.forEach((L,i)=>put(L,lf[i]));put(RD,red)}
+   // osmanthus row along the curb: several thin stems, open leafy heads just reaching the canopy; dense at both ends, gaps in the middle
+   {let sd=11;const rn=()=>{sd=(sd*16807)%2147483647;return sd/2147483647},st=M('#6b5a48'),G=[M('#4f7f3a',{flatShading:true}),M('#648f45',{flatShading:true}),M('#7da254',{flatShading:true})],HD=[[],[],[]],sh=(x,s=1)=>{const z=SKS.z0-.42-rn()*.12;
+      for(let k=0;k<4;k++){const a=k*1.6+rn();bar([x+Math.cos(a)*.05,.05,z],[x+Math.cos(a)*.3*s,.78*s,z+Math.sin(a)*.16],.016,st)}
+      for(let k=0;k<11;k++)HD[(rn()*3)|0].push([x+(rn()-.5)*.95*s,(.72+rn()*.6)*s,z+(rn()-.5)*.42,.17+rn()*.13])};
+    for(let x=19.0;x>14.6;x-=.86)sh(x,1.02);for(const x of[8.2,2.2,-3.1])sh(x,.82);for(let x=-5.4;x>-13.9;x-=.95)sh(x,.98);
+    const lg=new THREE.IcosahedronGeometry(1,0),q=new THREE.Object3D();
+    HD[0].push(...[[-14.6,.45,13.4,.55],[-14.75,.8,13.35,.5]]);HD[1].push([-14.3,.75,13.3,.48],[-14.9,.4,13.15,.45]);// clipped round bush at the west end
+    HD.forEach((L,i)=>{const im=new THREE.InstancedMesh(lg,G[i],L.length);L.forEach(([a,b,c,r],k)=>{q.position.set(a,b,c);q.scale.set(r,r*.85,r);q.rotation.set(rn()*3,rn()*3,0);q.updateMatrix();im.setMatrixAt(k,q.matrix)});im.castShadow=im.receiveShadow=true;im.userData.noCol=true;scene.add(im)})}
    // sauropod (green, weathered) facing east
    {const g=new THREE.Group(),dg=M('#5d8457',{roughness:.7}),el=(r,sx,sy,sz,x,y,z)=>{const m=new THREE.Mesh(new THREE.SphereGeometry(r,14,10),dg);m.scale.set(sx,sy,sz);m.position.set(x,y,z);m.castShadow=true;g.add(m)};
     el(1,.95,.6,.5,0,1.35,0);for(const [lx,lz] of[[.5,.28],[.5,-.28],[-.45,.28],[-.45,-.28]]){const l=new THREE.Mesh(new THREE.CylinderGeometry(.12,.14,1.0,8),dg);l.position.set(lx,.55,lz);l.castShadow=true;g.add(l)}
     const nk=new THREE.Mesh(new THREE.CylinderGeometry(.11,.2,1.9,8),dg);nk.position.set(.95,2.25,0);nk.rotation.z=-.32;nk.castShadow=true;g.add(nk);
     el(1,.32,.15,.15,1.4,3.15,0);
     const tl=new THREE.Mesh(new THREE.ConeGeometry(.2,1.8,8),dg);tl.position.set(-1.55,.95,0);tl.rotation.z=Math.PI/2+.45;tl.castShadow=true;g.add(tl);
-    g.position.set(9.0,.55,13.9);g.rotation.y=-.15;scene.add(g);g.traverse(o=>{if(o.isMesh)regS(o)})}
+    g.position.set(3.9,gh(3.9,12.2)-.06,12.2);g.rotation.y=-.1;scene.add(g);g.traverse(o=>{if(o.isMesh)regS(o)})}
    // small grey triceratops by the almond's roots
    {const g=new THREE.Group(),tg=M('#8f918b',{roughness:.8}),el=(r,sx,sy,sz,x,y,z)=>{const m=new THREE.Mesh(new THREE.SphereGeometry(r,12,8),tg);m.scale.set(sx,sy,sz);m.position.set(x,y,z);m.castShadow=true;g.add(m)};
     el(1,.62,.34,.34,0,.48,0);el(.22,1,1,1,.62,.45,0);for(const [lx,lz] of[[.35,.2],[.35,-.2],[-.3,.2],[-.3,-.2]]){const l=new THREE.Mesh(new THREE.CylinderGeometry(.07,.08,.3,6),tg);l.position.set(lx,.15,lz);g.add(l)}
     const fr=new THREE.Mesh(new THREE.CylinderGeometry(.34,.34,.05,16),tg);fr.position.set(.5,.68,0);fr.rotation.z=Math.PI/2+.5;g.add(fr);
     for(const [hy,hz,hl] of[[.62,.1,.32],[.62,-.1,.32],[.46,0,.16]]){const h=new THREE.Mesh(new THREE.ConeGeometry(.035,hl,6),M('#d9d6cc'));h.position.set(.82+hl/2,hy,hz);h.rotation.z=-Math.PI/2+.25;g.add(h)}
-    g.position.set(10.4,.2,12.9);g.rotation.y=.9;scene.add(g)}}}
+    g.position.set(4.9,gh(4.9,10.5)-.05,10.5);g.rotation.y=.9;scene.add(g)}}}
  // ======== SOUTH side (street, 建興南路42巷): balconies along grid A, grids 2–8
  const SX0=KG[1],RBS=[[-44.6,-41.9],[-36.2,-33.2]];
  tb(SX0,KXT,0,1.2,KZS,KZB);
@@ -3172,6 +3231,7 @@ tree(-15.9,30.55,.95);// …but one right by the fence in front of 南棟's west
 //   清冊的 WGS84 經緯度以相似轉換對到地圖座標（比例 1.046、旋轉 12°：校舍格線並非正南北）：控制點 = 照片建模的楓香、印度紫檀、
 //   苦楝、欖仁、校門大王椰子與可可椰子；檢核 = 18 棵菲島福木正好平行建興南路圍牆內 3～4 m、北側一排印度紫檀／蘭嶼肉桂沿北圍牆。
 //   GPS 誤差約 ±5 m：已依照片建模的樹（m=1）沿用原模型，只加上清冊資料；其餘依樹種以低多邊形模型重建（花色為花期示意）。
+//   南棟北側草坪的欖仁、黃金風鈴木、樟樹、竹柏依 2026-12 實景照片交會定位，並依照片縮小後三棵的樹形。
 //   每棵樹可點選查看樹種、原生別、編號、狀態與安全風險；「校園植物」面板列出樹種統計並可標示同種樹木。
 setLoad(70,'正在依樹木調查清冊種植校園樹木…');
 const TREE_SRC='樹木調查資料清冊（2026-12-21）';
@@ -3256,7 +3316,7 @@ const TREE_DB=[
 ["0083","134614-442319",120.4858643,22.6600696,-32.7,-44.0,"正常","無","無風險","否","",0],
 ["0083","134614-442330",120.48613,22.6600096,-3.4,-43.2,"正常","無","無風險","否","",0],
 ["0083","134614-442334",120.486094,22.6600259,-7.5,-44.2,"正常","無","無風險","否","",0],
-["0091","134614-442252",120.4862458,22.6595421,20.0,7.2,"正常","無","無風險","否","",0],
+["0091","134614-442252",120.4862458,22.6595421,18.6,7.9,"正常","無","無風險","否","",0,0.62],
 ["0116","134614-442007",120.4856946,22.6600874,-57.6,-40.2,"正常","無","無風險","否","",0],
 ["0125","134614-442281",120.4855518,22.6593307,-47.9,46.6,"正常","無","無風險","否","",0],
 ["0160","134614-441990",120.48571,22.6600869,-54.4,-41.6,"正常","無","無風險","否","",1],
@@ -3297,7 +3357,7 @@ const TREE_DB=[
 ["0250","134614-442072",120.4854204,22.6601797,-82.0,-46.6,"正常","無","無風險","否","",0],
 ["0250","134614-442074",120.4853775,22.6601933,-86.9,-47.2,"正常","無","無風險","否","",0],
 ["0250","134614-442092",120.4862452,22.6596884,16.3,-8.4,"正常","無","無風險","否","",0],
-["0250","134614-442230",120.4860862,22.6595334,3.5,11.7,"正常","無","無風險","否","",0],
+["0250","134614-442230",120.4860862,22.6595334,-.4,10.4,"正常","無","無風險","否","",0,0.6],
 ["0255","134614-442100",120.4862063,22.6596958,6.8,-9.6,"正常","無","無風險","否","",0],
 ["0255","134614-442123",120.4859367,22.6597837,-18.3,-13.3,"正常","無","無風險","否","",0],
 ["0261","134614-441981",120.4856349,22.6598988,-55.2,-24.6,"正常","無","無風險","否","",0],
@@ -3318,7 +3378,7 @@ const TREE_DB=[
 ["0312","134614-442141",120.4848424,22.6599718,-137.8,-10.2,"正常","無","無風險","否","",0],
 ["0312","134614-442144",120.4857999,22.6597998,-33.0,-12.1,"正常","無","無風險","否","",0],
 ["0312","134614-442211",120.485926,22.6595724,-14.3,10.9,"正常","無","無風險","否","",0],
-["0312","134614-442263",120.486227,22.6595322,18.3,8.7,"正常","無","無風險","否","",0],
+["0312","134614-442263",120.486227,22.6595322,16.6,10.0,"正常","無","無風險","否","",0,0.5],
 ["0314","134614-441997",120.485699,22.6600994,-57.4,-45.6,"正常","無","無風險","否","",0],
 ["0314","134614-442004",120.4868889,22.6596921,74.0,-14.5,"正常","無","無風險","否","",0],
 ["0314","134614-442029",120.4868996,22.6599446,79.1,-53.0,"正常","無","無風險","否","",0],
@@ -3343,7 +3403,7 @@ const TREE_DB=[
 ["0358","134614-442251",120.484896,22.6594198,-118.9,51.1,"正常","無","無風險","否","",0],
 ["0358","134614-442257",120.484904,22.6594013,-117.6,53.0,"正常","無","無風險","否","",0],
 ["0373","134614-442025",120.4868406,22.6598369,75.5,-39.5,"傾斜","無","無風險","否","",0],
-["0373","134614-442247",120.4861928,22.6595495,11.2,12.3,"正常","無","無風險","否","",1],
+["0373","134614-442247",120.4861928,22.6595495,6.0,9.6,"正常","無","無風險","否","",1],
 ["0381","134614-839658",120.4865328,22.6592825,60.4,28.3,"正常","無","無風險","否","",0],
 ["0492","134614-442031",120.4855458,22.660133,-67.8,-44.1,"正常","無","無風險","否","",0],
 ["0492","134614-442323",120.4859555,22.660043,-22.5,-43.0,"正常","無","無風險","否","",0],
