@@ -299,9 +299,10 @@ grass.wrapS=grass.wrapT=THREE.RepeatWrapping;grass.repeat.set(70,70);
 // NSH: the whole north side (北棟 with its elevator tower and toilet building, the road, 車棚 and north fence) sits this far further north
 //   so the 西棟 kitchen annex fits at its 改善前 plan size (11.25 m + 3.85 m shed; the plans put 北棟 well clear of it)
 const NSH=-6.2;
-const SK={x0:1.6,x1:24.0,z0:-18+NSH,z1:-11.4+NSH,y:-1.6};
+// SK: the yard, from the side wall of the central steps to the hand-print wall at the last 北棟 column (grid 18); SKW: the narrow light well west of the steps
+const SK={x0:1.02,x1:27.7,z0:-18+NSH,z1:-11.4+NSH,y:-1.8},SKW={x0:-28.13,x1:-5.52,z0:-18+NSH,z1:-15.83+NSH};
 function holedPlane(x0,x1,z0,z1,y,mat){const s=new THREE.Shape([new THREE.Vector2(x0,-z1),new THREE.Vector2(x1,-z1),new THREE.Vector2(x1,-z0),new THREE.Vector2(x0,-z0)]);
- s.holes.push(new THREE.Path([new THREE.Vector2(SK.x0,-SK.z1),new THREE.Vector2(SK.x0,-SK.z0),new THREE.Vector2(SK.x1,-SK.z0),new THREE.Vector2(SK.x1,-SK.z1)]));
+ for(const k of[SK,SKW])s.holes.push(new THREE.Path([new THREE.Vector2(k.x0,-k.z1),new THREE.Vector2(k.x0,-k.z0),new THREE.Vector2(k.x1,-k.z0),new THREE.Vector2(k.x1,-k.z1)]));
  const g=new THREE.ShapeGeometry(s),uv=g.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,(uv.getX(i)-x0)/(x1-x0),(uv.getY(i)+z1)/(z1-z0));
  const m=new THREE.Mesh(g,mat);m.rotation.x=-Math.PI/2;m.position.y=y;m.receiveShadow=true;scene.add(m);return m}
 holedPlane(-800,800,-800,800,0,M('#ffffff',{map:grass}));
@@ -419,8 +420,8 @@ const nFL=[1.55,5.15,8.75];
 //      yellow U-shaped planters at every planter bay (all 3 floors), white fins with 3 round holes (grids 4–5, 7–8, 15–16),
 //      blue panel with a round hole (5–6, 2F–3F), plain white wall panel (6–7), two vertical banners (9–10, 13–14),
 //      red 「愛悅樓」 panel with a planted round opening over the central entrance stair (11–12),
-//      1F raised +1.55; west of the central stair a silver curved light-well cover at grade, east of it a sunken basement yard with canopy,
-//      slope, curb railing and two north–south basement stairs with canopies (photos of the 北棟 front)
+//      1F raised +1.55; a silver canopy with a rolled edge runs along the whole front just under the 1F floor: west of the central stair over a
+//      narrow light well behind a curb with railing, east of it over a sunken basement yard with slope, curb railing and two north–south basement stairs with canopies (photos of the 北棟 front)
 const NZW=NZ1-2.5;// recessed classroom wall line (front corridor C–B 250 cm)
 const northFront=facade(69.5,13.4,P=>{
  P.rect(0,0,69.5,1.55,'#d6d0c4');P.rect(0,12.05,69.5,1.35,'#ece4d2');
@@ -458,7 +459,7 @@ const yellowM=M('#f2c811',{roughness:.7});
  // corridor edge: low tiled curb + steel rail on each floor
  const wRail=M('#eeeeea',{metalness:.2,roughness:.4});// photos: white 2-bar pipe railings between the columns
  // 1F: open where the central entrance stair (grid 11–12) and the west steps (grid 5–6) arrive
- const gaps1F=[[ax[8]+.5,ax[9]-.5],[ax[3]-2.35,ax[3]-.35]].sort((a,b)=>a[0]-b[0]);
+ const gaps1F=[[ax[8]+.3,ax[9]-.3],[ax[3]-2.35,ax[3]-.35]].sort((a,b)=>a[0]-b[0]);
  for(const y of nFL){const segs=[];let s0=NMX;if(y<2)for(const [g0,g1] of gaps1F){segs.push([s0,g0]);s0=g1}segs.push([s0,XE]);
   for(const [a,b] of segs){const l=b-a,m=(a+b)/2;box(l,.28,.14,TF(l/1.6,.2),m,y+.14,NZ1-.12,false);box(l,.06,.06,wRail,m,y+1.0,NZ1-.12,false);box(l,.06,.06,wRail,m,y+.65,NZ1-.12,false);
    for(let x=a+.05;x<b;x+=1.5)box(.04,.72,.04,wRail,x,y+.64,NZ1-.12,false);box(.04,.72,.04,wRail,b-.05,y+.64,NZ1-.12,false)}}
@@ -502,84 +503,145 @@ const yellowM=M('#f2c811',{roughness:.7});
    const tm=new THREE.Mesh(new THREE.PlaneGeometry(3.4,.85),new THREE.MeshBasicMaterial({map:tt,transparent:true}));tm.position.set(xc,y0+h-.85,NZ1+.51);scene.add(tm);
    const lamp=box(.35,.12,.25,M('#ddd'),xc-.2,y0-.2,NZ1+.2,false)}
  });
- // ---- west of the central stair (photos from the west steps): only a long silver curved light-well cover just above grade, a low
- //      concrete curb and a grey 3-bar pipe railing on its outer edge – no sunken yard and no slope on this side
- const cvM=M('#c4c8cc',{metalness:.55,roughness:.35}),rib=M('#8e9398',{metalness:.5}),curbM=M('#b3b0a8',{roughness:.95}),gRail=M('#a9b2b8',{metalness:.45,roughness:.4});
- const CW=1.9,czc=NZ1+.15+CW/2;
+ // ==== the canopies and basement entrances along the courtyard front (photos 2026-12) ====
+ // textures, all in metres (repeat set per surface)
+ const RT=(w,h,wm,hm,draw)=>{const t=canvasTex(w,h,draw);return(rx,ry,o={})=>{const c=t.clone();c.wrapS=c.wrapT=THREE.RepeatWrapping;c.repeat.set(rx/wm,ry/hm);c.needsUpdate=true;return new THREE.MeshStandardMaterial({map:c,roughness:.9,...o})}};
+ const bond=(mortar,col)=>(g,w,h)=>{g.fillStyle=mortar;g.fillRect(0,0,w,h);const bw=w/4,bh=h/8;for(let r=0;r<8;r++)for(let c=-1;c<4;c++){g.fillStyle=col();const x=c*bw+(r%2)*bw/2;g.fillRect(x+1,r*bh+1,bw-2,bh-2);if(c<0)g.fillRect(x+w+1,r*bh+1,bw-2,bh-2)}};
+ const gDark=M('#3a2a24'),noseM=M('#8b877e'),STF=6.7;// STF: how far the central steps reach out from the front
+ const rnd=(a,b)=>a+Math.random()*(b-a);
+ const brickT=RT(256,160,.92,.56,bond('#a9a7a2',()=>`hsl(${rnd(200,230)},${rnd(3,7)}%,${rnd(27,36)}%)`));// dark grey brick
+ const capT=RT(256,128,.96,.48,bond('#8d8069',()=>`hsl(44,${rnd(16,30)}%,${rnd(80,90)}%)`));// cream brick tiles on the curb
+ const oldBrickT=RT(256,160,.92,.56,bond('#2b2827',()=>`hsl(${rnd(0,16)},${rnd(6,20)}%,${rnd(20,36)}%)`));// red-black brick, inner face of the hand-print wall
+ const pebT=RT(256,256,.9,.9,(g,w,h)=>{g.fillStyle='#6d675d';g.fillRect(0,0,w,h);const C=['#b9ab92','#8c8172','#d3c8b2','#5a544c','#a08d70','#77706a'];for(let i=0;i<2600;i++){g.fillStyle=C[(Math.random()*6)|0];g.beginPath();g.ellipse(Math.random()*w,Math.random()*h,rnd(1.2,2.8),rnd(1,2.1),Math.random()*3,0,7);g.fill()}});
+ const concT=RT(256,256,3,3,(g,w,h)=>{g.fillStyle='#b3b0a9';g.fillRect(0,0,w,h);for(let i=0;i<900;i++){const d=Math.random()<.5;g.fillStyle=d?`rgba(80,78,72,${rnd(.03,.09)})`:`rgba(225,222,214,${rnd(.04,.12)})`;g.fillRect(Math.random()*w,Math.random()*h,rnd(1,5),rnd(4,34))}});
+ const gTileT=RT(128,128,.8,.8,(g,w,h)=>{g.fillStyle='#a3a795';g.fillRect(0,0,w,h);for(let i=0;i<8;i++)for(let j=0;j<8;j++){g.fillStyle=`hsl(${rnd(140,165)},${rnd(7,12)}%,${rnd(45,52)}%)`;g.fillRect(i*16+1,j*16+1,14.5,14.5)}});
+ const dTileT=RT(128,128,.8,.8,(g,w,h)=>{g.fillStyle='#3a403d';g.fillRect(0,0,w,h);for(let i=0;i<8;i++)for(let j=0;j<8;j++){g.fillStyle=`hsl(${rnd(140,175)},${rnd(6,11)}%,${rnd(30,38)}%)`;g.fillRect(i*16+1,j*16+1,14.5,14.5)}});
+ const wTileT=RT(128,128,1.2,1.2,(g,w,h)=>{g.fillStyle='#a9a294';g.fillRect(0,0,w,h);for(let i=0;i<4;i++)for(let j=0;j<4;j++){g.fillStyle=`hsl(40,${rnd(14,22)}%,${rnd(81,87)}%)`;g.fillRect(i*32+1,j*32+1,30,30)}});
+ // small square members (rods), drawn as one instanced box per material
+ const RODS=new Map(),V3=(x,y,z)=>new THREE.Vector3(x,y,z);
+ const rod=(a,b,w,h,mt)=>{let l=RODS.get(mt);if(!l)RODS.set(mt,l=[]);l.push([a,b,w,h])};
+ const flushRods=()=>{const q=new THREE.Object3D();for(const [mt,l] of RODS){const im=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),mt,l.length);l.forEach(([a,b,w,h],i)=>{q.position.copy(a).add(b).multiplyScalar(.5);q.lookAt(b);q.scale.set(w,h,a.distanceTo(b));q.updateMatrix();im.setMatrixAt(i,q.matrix)});im.castShadow=im.receiveShadow=true;scene.add(im)}RODS.clear()};
+ const pipe=(a,b,r,mt)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,a.distanceTo(b),8),mt);m.position.copy(a).add(b).multiplyScalar(.5);m.lookAt(b);m.rotateX(Math.PI/2);m.castShadow=true;scene.add(m);return m};
+ // bent sheet: rows of points (one row per seam), crisp folds between rows and smooth across; silver on top, a second skin seen from below
+ const silver=new THREE.MeshStandardMaterial({color:'#c3c4c4',metalness:.35,roughness:.42}),under=new THREE.MeshStandardMaterial({color:'#e6e3dc',roughness:.8,side:THREE.BackSide,emissive:'#a8a499',emissiveIntensity:.55}),
+  seamM=M('#8f8f8c',{metalness:.4,roughness:.5}),frm=M('#b8b0a2',{metalness:.15,roughness:.5,emissive:'#3a362f'});
+ const sheet=(rows,under2)=>{const pos=[],idx=[],n=rows[0].length;for(let k=0;k<rows.length-1;k++){const o=pos.length/3;for(const r of[rows[k],rows[k+1]])for(const p of r)pos.push(p.x,p.y,p.z);for(let i=0;i<n-1;i++)idx.push(o+i,o+n+i,o+i+1,o+i+1,o+n+i,o+n+i+1)}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();
+  if(g.attributes.normal.getY(0)<0){for(let i=0;i<idx.length;i+=3){const t=idx[i];idx[i]=idx[i+1];idx[i+1]=t}g.setIndex(idx);g.computeVertexNormals()}
+  g.setAttribute('uv',new THREE.Float32BufferAttribute(new Float32Array(pos.length/3*2),2));
+  const m=new THREE.Mesh(g,silver);m.castShadow=m.receiveShadow=true;scene.add(m);const u=new THREE.Mesh(g,under2||under);u.receiveShadow=true;u.position.y=-.012;scene.add(u);return reg(m)};
+ // long canopy over the basement front, x0→x1: flat sheet from the wall, quarter-round nose on the outer edge with a gutter bar under it
+ const CY=1.22,CF=1.95,NR=.42;// top, flat depth, nose radius
+ const longRoof=(x0,x1,CF)=>{const n=Math.max(1,Math.round((x1-x0)/1.15)),cs=[[.02,0],[CF,0]];for(let k=1;k<=7;k++){const a=k/7*Math.PI/2;cs.push([CF+NR*Math.sin(a),-NR*(1-Math.cos(a))])}
+  const at=(x,e=0)=>cs.map(([d,y])=>V3(x,CY+y+e,NZ1+d));sheet([at(x0),at(x1)]);
+  for(let i=0;i<=n;i++){const r=at(x0+(x1-x0)*i/n,.006);for(let k=0;k<r.length-1;k++)rod(r[k],r[k+1],.028,.022,seamM);if(i%2===0)rod(V3(r[0].x,CY-.07,NZ1+.05),V3(r[0].x,CY-.07,NZ1+CF+.1),.05,.07,frm)}
+  const ze=NZ1+CF+NR-.03;rod(V3(x0,CY-NR-.04,ze),V3(x1,CY-NR-.04,ze),.07,.1,frm);return ze};
+ const washM=concT(1,1,{color:'#dedad2'}),gRail=M('#93a3ac',{metalness:.3,roughness:.5}),curbM=concT(1,1,{color:'#c9c5b8'});
+ // ---- west of the central stair: the canopy covers a narrow light well; low weathered concrete curb with a grey railing (round posts, three flat
+ //      bars) on its outer edge and beige drain elbows coming through it
+ {const {x0:c0,x1:c1,z1:zw}=SKW,cl=c1-c0,cm=(c0+c1)/2,zr=NZ1+2.3,Y=SK.y,dk=M('#6f6d67',{roughness:.95});
+  longRoof(c0,c1,1.5);
+  box(cl,.1,zw-NZ1,dk,cm,Y-.05,(NZ1+zw)/2,false,true);box(cl,-Y,.06,gTileT(cl,-Y),cm,Y/2,NZ1+.03,false,true);
+  box(cl,1.2,.26,M('#3d3c3a',{roughness:1}),cm,.55,NZ1+.15,false,true);// the wall under the canopy lies in deep shade
+  box(cl,-Y+.42,.26,concT(cl,2.2,{color:'#c4c0b2'}),cm,(Y+.42)/2,zr,true,true);for(const x of[c0-.05,c1+.05])box(.1,-Y,zw-NZ1,dk,x,Y/2,(NZ1+zw)/2,false,true);
+  const n=Math.round(cl/1.25);for(let i=0;i<=n;i++){const x=c0+.1+(cl-.2)*i/n;pipe(V3(x,.42,zr),V3(x,1.4,zr),.03,gRail)}
+  for(const y of[.72,1.05,1.39])rod(V3(c0+.05,y,zr),V3(c1-.05,y,zr),.06,.016,gRail);
+  const pv=M('#c7b6a0');for(const t of[.18,.42,.62]){const x=c0+cl*t;pipe(V3(x,.46,zr-.12),V3(x,.46,zr+.2),.05,pv);pipe(V3(x,.46,zr+.2),V3(x,.05,zr+.2),.05,pv)}
+ }
  const st0=ax[8],st1=ax[9];// central stair bay
- {const c0=ax[3]+.15,c1=st0+.2,cl=c1-c0,zr=NZ1+.15+CW+.14;
-  const cv=new THREE.Mesh(new THREE.CylinderGeometry(1,1,cl,24,1,true,-Math.PI/2,Math.PI),cvM);cv.rotation.z=Math.PI/2;cv.scale.set(.42,1,CW/2);cv.position.set((c0+c1)/2,.5,czc);cv.castShadow=true;scene.add(cv);
-  for(let x=c0+.6;x<c1;x+=1.2){const r=new THREE.Mesh(new THREE.TorusGeometry(1,.03,4,16,Math.PI),rib);r.scale.set(CW/2,.42,1);r.rotation.y=Math.PI/2;r.position.set(x,.5,czc);scene.add(r)}
-  box(cl,.5,.28,curbM,(c0+c1)/2,.25,zr,true,true);box(cl,.5,.15,curbM,(c0+c1)/2,.25,NZ1+.08,false,true);
-  for(let x=c0+.3;x<c1;x+=1.6)box(.07,1.05,.04,gRail,x,1.02,zr,false);for(const y of[.72,1.08,1.48])box(cl,.055,.055,gRail,(c0+c1)/2,y,zr,false)}
- // ---- east of the central stair (photos from the courtyard and from the 東棟 3F): a sunken basement yard (floor GL-1.6) in front of the
- //      basement rooms (grey-green small tiles, white louvered doors). A silver canopy with a rolled bullnose edge hangs off the 1F wall under
- //      the yellow planters, on stainless posts; outside it a concrete slope rises from the yard floor to grade, capped by a white-tile curb with
- //      a stainless railing. At each end a straight north–south stair goes down north from a tiled landing at grade (west: beside the central
- //      steps; east: against the hand-print tile wall), each under one canopy rounded over the landing and sloping down to the long canopy.
- {const X0=SK.x0,X1=SK.x1,Y=SK.y,Z0=NZ1,ZO=SK.z1,ZS0=NZ1+2.5,ZS1=NZ1+4.0,ZW=NZ1+4.2,L=X1-X0,xm=(X0+X1)/2;
-  const silver=new THREE.MeshStandardMaterial({color:'#cfd3d6',metalness:.5,roughness:.3,side:THREE.DoubleSide}),conc=M('#b4b1aa',{roughness:.95}),conc2=M('#9d9a93',{roughness:.95}),
-   ss=M('#c3c7cb',{metalness:.7,roughness:.3}),gbrick=M('#6f7276',{roughness:.9}),rust=M('#7a4a33',{roughness:.7,metalness:.3});
-  const rail=(xa,ya,za,xb,yb,zb,posts=true)=>{const a=new THREE.Vector3(xa,ya,za),b=new THREE.Vector3(xb,yb,zb),l=a.distanceTo(b);
-   const r=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,l,8),ss);r.position.copy(a).add(b).multiplyScalar(.5);r.lookAt(b);r.rotateX(Math.PI/2);scene.add(r);
-   if(posts){const np=Math.max(1,Math.round(l/1.2));for(let i=0;i<=np;i++){const p=a.clone().lerp(b,i/np);box(.035,.9,.035,ss,p.x,p.y-.45,p.z,false)}}};
-  // yard floor with drain gratings, end walls
-  box(L,.1,ZO-Z0,conc,xm,Y-.05,(Z0+ZO)/2,false,true);
-  for(let x=X0+4;x<X1-4;x+=.9)box(.6,.02,.32,rust,x,Y+.01,NZ1+2.75,false,true);
-  for(const x of[X0-.1,X1+.1])box(.2,-Y,ZO-Z0,conc,x,Y/2,(Z0+ZO)/2);
-  // basement front wall under the 1F corridor: grey-green small tiles, white tile pilasters on the grid lines, louvered doors / windows
-  {const H=1.25-Y,bf=canvasTex(1024,Math.round(1024*H/L),(g,w,h)=>{const S=w/L;
-    g.fillStyle='#8f9c95';g.fillRect(0,0,w,h);g.strokeStyle='rgba(55,66,61,.45)';g.lineWidth=1;for(let x=0;x<w;x+=5){g.beginPath();g.moveTo(x,0);g.lineTo(x,h);g.stroke()}for(let y=0;y<h;y+=5){g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke()}
-    for(let i=0;i<ax.length-1;i++){const a=ax[i],b=ax[i+1];if(b<X0+1||a>X1-1)continue;const c=(a+b)/2-X0;
-     if(i%3===1){g.fillStyle='#f0efea';g.fillRect((c-.9)*S,h-2.4*S,1.8*S,1.5*S);g.fillStyle='#55626a';for(const [dx,dy] of[[-.8,-2.3],[.05,-2.3],[-.8,-1.6],[.05,-1.6]])g.fillRect((c+dx)*S,h+dy*S,.75*S,.6*S)}
-     else{const dw=i%3?2.3:1.9,dh=2.35;g.fillStyle='#f2f1ec';g.fillRect((c-dw/2)*S,h-dh*S,dw*S,dh*S);g.strokeStyle='#b8b7b1';g.lineWidth=1.2;for(let y=h-dh*S+5;y<h-2;y+=4){g.beginPath();g.moveTo((c-dw/2)*S+3,y);g.lineTo((c+dw/2)*S-3,y);g.stroke()}
-      g.fillStyle='#a3a29c';g.fillRect(c*S-1,h-dh*S,2,dh*S);g.fillStyle='#6b6a66';g.fillRect((c-.12)*S,h-1.15*S,.06*S,.25*S)}}
-    ax.forEach(gx=>{if(gx<X0-.3||gx>X1+.3)return;g.fillStyle='#ecebe6';g.fillRect((gx-X0-.3)*S,0,.6*S,h);g.strokeStyle='rgba(150,150,145,.6)';for(let y=0;y<h;y+=6){g.beginPath();g.moveTo((gx-X0-.3)*S,y);g.lineTo((gx-X0+.3)*S,y);g.stroke()}})});
-   const bw=new THREE.Mesh(new THREE.PlaneGeometry(L,H),new THREE.MeshStandardMaterial({map:bf,roughness:.8}));bw.position.set(xm,Y+H/2,Z0+.03);bw.receiveShadow=true;scene.add(bw)}
-  // long silver canopy: flat sheet off the wall + rolled bullnose on the outer edge, seams, stainless posts down to the yard floor, white downpipes
-  const CY=1.22,CD=2.3;
-  reg(box(L,.05,CD,silver,xm,CY,Z0+CD/2));
-  {const c=new THREE.Mesh(new THREE.CylinderGeometry(.3,.3,L,16,1,true,-Math.PI/2,Math.PI),silver);c.rotation.z=Math.PI/2;c.position.set(xm,CY-.27,Z0+CD);c.castShadow=true;scene.add(c)}
-  for(let x=X0+.5;x<X1;x+=1.0)box(.03,.03,CD,M('#a9adb1',{metalness:.5}),x,CY+.04,Z0+CD/2,false);
-  box(L,.08,.08,M('#a9adb1',{metalness:.5}),xm,CY-.6,Z0+CD-.05,false);
-  const px=[X0+.4,...ax.filter(x=>x>X0+1.5&&x<X1-1.5),X1-.4];
-  px.forEach((x,i)=>{box(.08,CY-.6-Y,.08,ss,x,(Y+CY-.6)/2,Z0+CD-.05);if(i%2)box(.1,CY-.4-Y,.1,M('#eeeeea'),x+.18,(Y+CY-.4)/2,Z0+CD-.1,false)});
-  // two basement stairs (photos): straight flights running NORTH–SOUTH, entered from a tiled landing at grade on the south and going down
-  // northward into the yard – the west one right beside the central entrance steps, the east one against the hand-print tile wall; grey
-  // brick cheek wall toward the slope, stainless handrails both sides, and one canopy per stair: silver sheet on top / white translucent panels
-  // on a steel frame underneath, rounded at the high south end over the landing, sloping down north to meet the long canopy's edge
-  const SW=1.5,n=11,tr=.32,run=n*tr,stM=M('#9f9d96',{roughness:.9}),SL0=X0+SW+.2,SL1=X1-SW-.2;
-  // concrete slope between the stairs (lower and upper strip), white-tile curb + stainless railing on top
-  const sl=(f0,f1,mat)=>{const za=ZW+f0*(ZO-ZW),zb=ZW+f1*(ZO-ZW),ya=Y*(1-f0),yb=Y*(1-f1),l=Math.hypot(zb-za,yb-ya);
-   const m=box(SL1-SL0,.2,l,mat,(SL0+SL1)/2,(ya+yb)/2-.1,(za+zb)/2);m.rotation.x=-Math.atan2(yb-ya,zb-za);return m};
-  sl(0,.3,conc2);reg(sl(.3,1,conc));
-  reg(box(SL1-SL0,.5,.3,TF((SL1-SL0)/1.6,.3),(SL0+SL1)/2,.2,ZO+.15));rail(SL0,1.0,ZO+.15,SL1,1.0,ZO+.15);
-  rail(X0-.05,.9,Z0+.3,X0-.05,.9,ZO);// edge of the strip beside the central steps
-  const hoodM=new THREE.MeshStandardMaterial({color:'#dfe3e6',metalness:.4,roughness:.35,transparent:true,opacity:.95,side:THREE.DoubleSide}),frm=M('#8c9196',{metalness:.6,roughness:.35});
-  const zB=NZ1+2.75,yB=.95,zT=ZO+.6,yT=2.85,hy=z=>yB+(yT-yB)*(z-zB)/(zT-zB);
-  const flight=(sx0)=>{const sx1=sx0+SW,xc=(sx0+sx1)/2;
-   for(let k=0;k<n;k++){const yt=Y*(k+1)/(n+1);box(SW,yt-Y,tr,stM,xc,(yt+Y)/2,ZO-(k+.5)*tr,false,true)}
-   const cx=sx0===X0?sx1:sx0-.2;// cheek wall on the slope side
-   {const sh=new THREE.Shape();sh.moveTo(0,Y);sh.lineTo(run+.3,Y);sh.lineTo(run+.3,Y+.5);sh.lineTo(run,Y+.5);sh.lineTo(0,.45);sh.lineTo(0,Y);
-    const m=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:.2,bevelEnabled:false}),gbrick);m.rotation.y=Math.PI/2;m.position.set(cx,0,ZO);m.castShadow=m.receiveShadow=true;scene.add(m);reg(m)}
-   for(const xr of[sx0+.08,sx1-.08])rail(xr,.9,ZO,xr,Y+.9+.13,ZO-run);
-   box(SW+.6,.08,1.3,M('#e8e4d8'),xc,.04,ZO+.65,false,true);// tiled landing at grade
-   // canopy: rounded lip at the south end, straight slope down to the north, frame bars across, side rails, posts
-   const pts=[];for(let k=0;k<=6;k++){const a=k/6*Math.PI/2;pts.push([ZO+.6+.4*Math.cos(a),2.45+.4*Math.sin(a)])}pts.push([zB,yB]);
-   const hw=SW+.5;
-   for(let k=0;k<pts.length-1;k++){const [za,ya]=pts[k],[zb,yb]=pts[k+1],l=Math.hypot(zb-za,yb-ya);const s=box(hw,.03,l,hoodM,xc,(ya+yb)/2,(za+zb)/2,true,false);s.rotation.x=-Math.atan2(yb-ya,zb-za)}
-   for(let z=zB+.1;z<zT;z+=.9)box(hw,.05,.05,frm,xc,hy(z)-.04,z,false);for(const [z,y] of pts.slice(0,6))box(hw,.05,.05,frm,xc,y-.04,z,false);
-   for(const dx of[-hw/2,hw/2]){const a=new THREE.Vector3(xc+dx,yB-.03,zB),b=new THREE.Vector3(xc+dx,yT-.03,zT),l=a.distanceTo(b);const r=new THREE.Mesh(new THREE.BoxGeometry(.05,.07,l),frm);r.position.copy(a).add(b).multiplyScalar(.5);r.lookAt(b);scene.add(r)}
-   for(const dx of[-SW/2-.1,SW/2+.1]){box(.06,2.45,.06,ss,xc+dx,1.225,ZO+.95,false);const zm=ZO-run*.55,y0=Y*(run*.55/run);box(.06,hy(zm)-y0,.06,ss,xc+dx,(hy(zm)+y0)/2,zm,false)}
-   const cam=box(.12,.12,.2,M('#f2f2f2'),xc+.3,2.55,ZO+1.0,false)};
-  flight(X0);flight(X1-SW);
-  // hand-print tile wall closing the yard's east end, running north–south beside the east stair and its landing
-  {const ht=canvasTex(256,96,(g,w,h)=>{g.fillStyle='#6d5a4f';g.fillRect(0,0,w,h);const C=['#3b6fb5','#2f8f6b','#d9a23a','#c2463d','#7a5aa8','#e2e2dc','#4aa3c8'];
-    for(let y=0;y<h;y+=12)for(let x=(y/12%2)*8;x<w;x+=16){g.fillStyle=`hsl(${20+Math.random()*12},${15+Math.random()*10}%,${32+Math.random()*12}%)`;g.fillRect(x+.5,y+.5,15,11)}
-    for(let i=0;i<55;i++){const x=Math.random()*w,y=12+Math.random()*(h-20);g.fillStyle=C[(Math.random()*C.length)|0];g.fillRect(x-6,y-6,12,12);g.fillStyle='rgba(30,30,30,.55)';g.beginPath();g.ellipse(x,y+1,2.6,3,0,0,7);g.fill();for(let f=0;f<4;f++)g.fillRect(x-3+f*1.8,y-5,1,3.5)}});
-   const hm=new THREE.MeshStandardMaterial({map:ht,roughness:.9}),wz0=Z0,wz1=ZO+1.3;reg(box(.32,1.35,wz1-wz0,hm,X1+.36,.675,(wz0+wz1)/2));box(.4,.06,wz1-wz0+.05,M('#8b5a46'),X1+.36,1.38,(wz0+wz1)/2,false)}
-  // orange cones beside the west stair's landing (photo)
-  for(const [x,z] of[[X0+SW+.9,ZO+1.0],[X0+SW+1.6,ZO+1.3]]){const c=new THREE.Mesh(new THREE.ConeGeometry(.17,.55,12),M('#ff6a1a'));c.position.set(x,.28,z);scene.add(c);box(.34,.04,.34,M('#222'),x,.02,z,false)}
+ // ---- east of the central stair: sunken yard in front of the basement rooms. The slope climbs from the canopy posts to grade in two concrete
+ //      strips parted by a pebble band, up to a dark brick curb capped with cream tiles and a low stainless rail. At each end a straight stair goes
+ //      down north from a tiled landing; its canopy is flat over the landing, folds down with the stair and ends flat under the edge of the long
+ //      canopy, with the quarter-round nose always toward the slope and the flat edge toward the steps / the hand-print wall.
+ {const X0=SK.x0,X1=SK.x1,Y=SK.y,Z0=NZ1,ZO=SK.z1,ZF=NZ1+2.72,L=X1-X0,xm=(X0+X1)/2;
+  const ss=M('#c9c8c4',{metalness:.65,roughness:.28}),post=M('#a8a296',{metalness:.45,roughness:.4}),grate=M('#8a5a48',{roughness:.8}),grM=M('#9aa3ae',{roughness:.95});
+  box(L,.1,ZO-Z0,concT(L,6.6,{color:'#cfc6b6'}),xm,Y-.05,(Z0+ZO)/2,false,true);// silty floor
+  for(let x=X0+2.6;x<X1-2.2;x+=.62)if(Math.sin(x*7.3)>-.75){const g=box(.5,.03,.34,grate,x,Y+.015,ZF-.62,false,true);g.rotation.y=Math.sin(x*31)*.09;for(let k=-2;k<=2;k++)rod(V3(x+k*.09,Y+.035,ZF-.76),V3(x+k*.09,Y+.035,ZF-.48),.03,.006,gDark)}
+  box(.2,-Y,ZO-Z0,concT(6.6,1.8,{color:'#e2e0da'}),X0-.1,Y/2,(Z0+ZO)/2);// under the side wall of the central steps
+  box(.04,2.1,2.0,M('#15161a'),X0+.02,Y+1.05,Z0+1.15,false);// dark store below the landing of the central steps
+  // basement front under the 1F corridor: grey-green tiles, louvred shutters over a tiled dado, a double door, a roller shutter, a window bay
+  {const H=CY-Y,S=76,bf=canvasTex(2048,Math.round(H*S),(g,w,h)=>{const R=(x,y,ww,hh,c)=>{g.fillStyle=c;g.fillRect((x-X0)*S,h-(y+hh)*S,ww*S,hh*S)};
+    g.fillStyle='#8b978e';g.fillRect(0,0,w,h);g.strokeStyle='rgba(190,192,170,.55)';g.lineWidth=1;for(let x=0;x<w;x+=7.6){g.beginPath();g.moveTo(x,0);g.lineTo(x,h);g.stroke()}for(let y=0;y<h;y+=7.6){g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke()}
+    const louv=(x,y,ww,hh)=>{R(x,y,ww,hh,'#efeee8');for(let k=.1;k<hh-.04;k+=.095)R(x+.05,y+k,ww-.1,.018,'#8f8c84')};
+    const pane=(x,y,ww,hh)=>{R(x,y,ww,hh,'#ece9e0');for(const i of[0,1])for(const j of[0,1])R(x+.07+i*(ww-.07)/2,y+.07+j*(hh-.07)/2,(ww-.07)/2-.07,(hh-.07)/2-.07,'#2c3236')};
+    for(let i=9;i<15;i++){const a=ax[i]+.32,b=ax[i+1]-.32,W=b-a;
+     if(i===9){pane(a+1.7,.95,1.8,1.35)}
+     else if(i===10){R(a,0,W,2.45,'#8a857b');for(let k=.08;k<2.4;k+=.1)R(a,k,W,.022,'#5e5a53');R(a+W/2-.1,.95,.2,.08,'#ddd')}// roller shutter
+     else if(i===11){R(a+.5,0,W-1,2.45,'#e8e6df');R(a+.6,.55,.95,1.8,'#efeee8');louv(a+.6,.75,.95,1.6);louv(a+1.6,.75,.85,1.6);R(a+2.5,.05,.75,2.3,'#101214');R(a+.6,0,2.65,.62,'#6b5d52')}// double door, one leaf open, flood boards
+     else if(i===14){R(a+.05,0,.75,2.4,'#e4e1d8');R(a+.12,0,.6,.85,'#5c4c41');pane(a+.85,.85,1.5,1.5)}
+     else{const pw=(W-.1)/3;for(let k=0;k<3;k++)louv(a+.05+k*pw,.95,pw-.06,1.45)}}});
+   const bw=new THREE.Mesh(new THREE.PlaneGeometry(L,H),new THREE.MeshStandardMaterial({map:bf,roughness:.85}));bf.repeat.set(L*S/2048,1);bw.position.set(xm,Y+H/2,Z0+.03);bw.receiveShadow=true;scene.add(bw);
+   for(let i=9;i<15;i++){const a=i===9?X0:ax[i]+.3,b=Math.min(ax[i+1]-.3,X1);box(b-a,.1,.42,curbM,(a+b)/2,Y+.05,Z0+.23,false,true);if(i===12||i===13)box(b-a,.9,.14,gTileT(b-a,.9),(a+b)/2,Y+.45,Z0+.1,false,true)}
+   for(let i=10;i<15;i++)reg(box(.66,H-.06,.42,dTileT(.66,H),ax[i],Y+H/2-.03,Z0+.21));
+   for(const dx of[-.55,.35]){const x=ax[11]+2.2+dx;rod(V3(x,Y+.62,Z0+.2),V3(x,Y+.02,Z0+.75),.04,.04,post)}}// struts of the flood boards
+  // long canopy, posts on the pebble strip, white downpipes with an elbow under the gutter
+  const ze=longRoof(X0,X1,CF),yG=CY-NR-.09;
+  {const px=[X0+1.95];for(let i=9;i<14;i++)px.push(ax[i]+3.0);
+   px.forEach((x,i)=>{box(.1,yG-Y,.1,post,x,(Y+yG)/2,ze);if(i%2){const w=M('#eceae4');pipe(V3(x+.13,Y+.05,ze),V3(x+.13,yG-.42,ze),.045,w);pipe(V3(x+.13,yG-.42,ze),V3(x+.05,yG-.22,ze-.05),.045,w);pipe(V3(x+.05,yG-.22,ze-.05),V3(x+.05,yG,ze-.05),.045,w)}})}
+  // stairs: treads, cheek wall, handrails, landing, canopy; sd=+1 when the slope lies east of the stair (west stair), -1 when it lies west (east stair)
+  const SW=1.55,CKW=.28,n=11,tr=.335,LH=.16,rs=(LH-Y)/(n+1),run=n*tr,stM=concT(1.5,.35,{color:'#c9c4b8'}),SL0=X0+SW+CKW,SL1=X1-SW-CKW;
+  // the slope between the two stairs, foot → top
+  const sl=(f0,f1,mat,up=0,t=.2)=>{const za=ZF+f0*(ZO-ZF),zb=ZF+f1*(ZO-ZF),ya=Y*(1-f0)+up,yb=Y*(1-f1)+up,l=Math.hypot(zb-za,yb-ya);const m=box(SL1-SL0,t,l,mat,(SL0+SL1)/2,(ya+yb)/2-t/2,(za+zb)/2,false,true);m.rotation.x=-Math.atan2(yb-ya,zb-za);return reg(m)};
+  const SLL=SL1-SL0;sl(0,1,concT(SLL,4,{color:'#d6d3cc'}));sl(-.02,.075,pebT(SLL,.45,{color:'#a9a39a'}),.05,.25);sl(.36,.45,pebT(SLL,.4),.07,.27);
+  // brick curb with cream tile cap and a low stainless rail on short posts with round flanges
+  {const x0=SL0,x1=SL1,l=x1-x0,xc=(x0+x1)/2,zc=ZO+.17;reg(box(l,.95,.34,brickT(l,.95),xc,-.03,zc));box(l,.05,.36,capT(l,.36),xc,.47,zc,true,true);
+   pipe(V3(x0+.1,.9,zc),V3(x1-.1,.9,zc),.032,ss);const k=Math.round(l/.95);for(let i=0;i<=k;i++){const x=x0+.12+(l-.24)*i/k;rod(V3(x,.49,zc),V3(x,.9,zc),.03,.03,ss);rod(V3(x,.495,zc),V3(x,.515,zc),.1,.1,ss)}}
+  const stair=(sx0,sd)=>{const sx1=sx0+SW,xc=(sx0+sx1)/2,xs=sd>0?sx1:sx0,xw=sd>0?sx0:sx1,ck=xs+sd*CKW/2;// xs: slope side, xw: wall side
+   for(let k=0;k<n;k++){const yt=LH-(k+1)*rs;box(SW,yt-Y+.02,tr+.02,stM,xc,(yt+Y)/2-.01,ZO-(k+.5)*tr,false,true);box(SW,.02,.05,noseM,xc,yt+.004,ZO-k*tr-.03,false,true)}
+   // cheek wall: dark brick following the stair, pebble coping, pier with a pebble cap beside the landing
+   const yc=z=>LH+.3+(z-ZO)/run*(LH-Y),zE=ZO-run-.1;
+   {const sh=new THREE.Shape([new THREE.Vector2(ZO,Y),new THREE.Vector2(ZO,yc(ZO)),new THREE.Vector2(zE,yc(zE)),new THREE.Vector2(zE,Y)].map(v=>new THREE.Vector2(-v.x,v.y)));
+    const g=new THREE.ExtrudeGeometry(sh,{depth:CKW,bevelEnabled:false}),m=new THREE.Mesh(g,brickT(1,1));m.rotation.y=Math.PI/2;m.position.set(ck-CKW/2,0,0);m.castShadow=m.receiveShadow=true;scene.add(m);reg(m);
+    const l=Math.hypot(run+.1,yc(ZO)-yc(zE)),c=box(CKW+.06,.1,l,pebT(CKW,l),ck,(yc(ZO)+yc(zE))/2+.04,(ZO+zE)/2,true,true);c.rotation.x=-Math.atan2(yc(ZO)-yc(zE),ZO-zE);
+    reg(box(CKW+.06,.95,.5,brickT(.5,.95),ck,.0,ZO+.22));box(CKW+.14,.17,.58,pebT(.4,.58),ck,.55,ZO+.22)}
+   // double stainless handrails: over the coping on the slope side, on the wall on the other; level over the landing end with a drop post
+   for(const [x,b] of[[ck,1],[xw+(sd>0?.09:-.09),0]])for(const h of[b?.32:.62,b?.55:.88]){const a=V3(x,yc(ZO)+h-(b?0:.3)+.05,ZO-.05),c=V3(x,yc(zE)+h-(b?0:.3)+.05,zE);pipe(a,c,.024,ss);
+     if(h>.5){const e=V3(x,a.y+.04,ZO+.62);pipe(a,e,.024,ss);pipe(e,V3(x,b?.63:LH,ZO+.62),.02,ss);for(let i=0;i<=4;i++){const p=a.clone().lerp(c,.04+i*.23);rod(p,V3(x,yc(p.z)+(b?.06:-.3-rs),p.z),.028,.028,ss)}}}
+   // cream-tiled landing one step above grade, outer corner cut off
+   {const x0=xw,x1=xs+sd*(CKW+.5),D=1.5,p=[[x0,0],[xs,0],[xs,.5],[x1,.5],[x1,D-.35],[x1-sd*.35,D],[x0,D]].map(([x,z])=>new THREE.Vector2(x,-(ZO+z)));
+    const g=new THREE.ExtrudeGeometry(new THREE.Shape(p),{depth:LH,bevelEnabled:false}),m=new THREE.Mesh(g,wTileT(1,1));m.rotation.x=-Math.PI/2;m.castShadow=m.receiveShadow=true;scene.add(m);reg(m)}
+   // flood gate folded back against the pier
+   box(.04,.62,.8,M('#a7a59d',{metalness:.2,roughness:.5}),xs-sd*.04,LH+.06,ZO-.42);box(.09,1.0,.09,M('#b9b8b2',{metalness:.5}),xw+sd*.06,LH+.45,ZO+.03);
+   // canopy: stations along the stair × (flat + quarter-round nose)
+   const zA=NZ1+CF+NR+.02,W=SW+.12,q=[[zA,.93],[zA+.95,.93],[ZO-.55,2.62],[ZO+1.35,2.62]],NS=.5;
+   const cs=[[-.1,0],[W-.12,0]];for(let k=1;k<=7;k++){const a=k/7*Math.PI/2;cs.push([W-.12+NS*Math.sin(a),-NS*(1-Math.cos(a))])}
+   const at=(z,y)=>cs.map(([d,e])=>V3(xw+sd*d,y+e,z)),rows=q.map(([z,y])=>at(z,y));sheet(rows);
+   const stn=[];[1,4,2].forEach((m,i)=>{for(let k=0;k<m;k++){const t=k/m;stn.push([q[i][0]+(q[i+1][0]-q[i][0])*t,q[i][1]+(q[i+1][1]-q[i][1])*t])}});stn.push(q[3]);
+   for(const [z,y] of stn){const r=at(z,y);for(let k=0;k<r.length-1;k++){rod(r[k].clone().setY(r[k].y+.01),r[k+1].clone().setY(r[k+1].y+.01),.045,.03,seamM);rod(r[k].clone().setY(r[k].y-.05),r[k+1].clone().setY(r[k+1].y-.05),.05,.06,frm)}}
+   for(let i=0;i<3;i++)for(const [d,e,w] of[[-.08,-.05,.09],[W*.36,-.05,.05],[W*.72,-.05,.05],[W-.12+NS-.02,-NS-.03,.1]])rod(V3(xw+sd*d,q[i][1]+e,q[i][0]),V3(xw+sd*d,q[i+1][1]+e,q[i+1][0]),.05,w,frm);
+   // posts: two tall ones at the landing, one half way on the pebble band, a pair at the foot
+   const xn=xw+sd*(W-.12+NS-.06),yN=(z)=>{for(let i=0;i<3;i++)if(z<=q[i+1][0])return q[i][1]+(q[i+1][1]-q[i][1])*(z-q[i][0])/(q[i+1][0]-q[i][0]);return q[3][1]};
+   pipe(V3(xw+sd*.12,LH,ZO+.95),V3(xw+sd*.12,2.6,ZO+.95),.05,ss);pipe(V3(xn,.48,ZO+.17),V3(xn,2.62-NS,ZO+.17),.05,ss);
+   {const z=ZF+.41*(ZO-ZF);pipe(V3(xn,Y*.59,z),V3(xn,yN(z)-NS,z),.042,ss)}
+   for(const x of[xn-sd*.02,xw+sd*.1])pipe(V3(x,Y,zA+.45),V3(x,.93-(x===xw+sd*.1?.05:NS),zA+.45),.038,ss);
+   // security camera and floodlight under the high end
+   box(.1,.1,.2,M('#f2f2f2'),xw+sd*.25,2.42,ZO+1.3,false);rod(V3(xw+sd*.25,2.47,ZO+1.25),V3(xw+sd*.25,2.6,ZO+1.25),.04,.04,frm)};
+  stair(X0,1);stair(X1-SW,-1);
+  // wall closing the east end: grey-painted retaining wall, dark brick above it; the outer (east) face carries the children's hand-print tiles
+  {const wz0=Z0+.3,wz1=ZO+.12,wl=wz1-wz0,WH=1.5;
+   const ht=canvasTex(1024,232,(g,w,h)=>{g.fillStyle='#4b4744';g.fillRect(0,0,w,h);const s=h/8,P=['#28406e','#4a5a78','#8d8a7e','#5a4a3e','#2d5a5a','#77604a','#3a3a42'],F=['#e9e4d4','#d8b04a','#c9503f','#4aa3c8','#7fae5b','#d98bb0','#b9c6dc'];
+     for(let r=0;r<8;r++)for(let c=0;c*s<w;c++){const x=c*s,y=r*s;if(Math.random()<.42){for(let k=0;k<4;k++){g.fillStyle=`hsl(${rnd(0,20)},${rnd(6,16)}%,${rnd(22,34)}%)`;g.fillRect(x+1+(k%2)*3,y+k*s/4+1,s-4,s/4-2)}continue}
+      g.fillStyle=P[(Math.random()*7)|0];g.fillRect(x+1,y+1,s-2,s-2);g.save();g.translate(x+s/2,y+s*.6);g.rotate(rnd(-.5,.5));g.fillStyle=F[(Math.random()*7)|0];g.beginPath();g.ellipse(0,0,s*.15,s*.17,0,0,7);g.fill();for(let f=0;f<4;f++){g.save();g.rotate(-.42+f*.28);g.fillRect(-s*.03,-s*.4,s*.06,s*.3);g.restore()}g.rotate(1.15);g.fillRect(-s*.03,-s*.3,s*.06,s*.26);g.restore()}});
+   const hm=new THREE.MeshStandardMaterial({map:ht,roughness:.85}),bk=oldBrickT(wl,WH),dk=oldBrickT(.3,WH),m=new THREE.Mesh(new THREE.BoxGeometry(.3,WH,wl),[hm,bk,dk,dk,dk,dk]);m.position.set(X1+.15,WH/2,(wz0+wz1)/2);m.castShadow=m.receiveShadow=true;scene.add(m);reg(m);
+   box(.36,.07,wl+.04,M('#3b3735'),X1+.15,WH+.03,(wz0+wz1)/2);
+   box(.1,-Y+.3,ZO-Z0,concT(6.6,2.1,{color:'#c3ccda'}),X1-.0,(Y+.3)/2,(Z0+ZO)/2,false,true);
+   const ps=canvasTex(128,80,(g,w,h)=>{g.fillStyle='#2f86c4';g.fillRect(0,0,w,h);g.fillStyle='#e9eef2';g.fillRect(5,14,w-10,h-20);g.fillStyle='#8aa0ae';for(let i=0;i<2;i++)g.fillRect(9+i*56,20,50,32);g.fillStyle='#fff';g.fillRect(20,4,88,6)});
+   const pm=new THREE.Mesh(new THREE.PlaneGeometry(.75,.47),new THREE.MeshStandardMaterial({map:ps}));pm.rotation.y=-Math.PI/2;pm.position.set(X1-.02,1.0,ZO-.35);scene.add(pm)}
+  // traffic cones beside the west landing
+  for(const [x,z,c] of[[SL0+.15,ZO+1.05,'#ee4a24'],[SL0+.75,ZO+1.3,'#c98a55']]){const y=x<SL0+.4?LH:.05,k=new THREE.Mesh(new THREE.ConeGeometry(.16,.72,16),M(c));k.position.set(x,y+.4,z);k.castShadow=true;scene.add(k);box(.4,.06,.4,M('#26262a'),x,y+.03,z)}
+  // ground along the curb (photos): worn grass, then a row of dark stone slabs, then the pavers; a concrete patch and yellowish pavers by the east landing
+  {const gx0=SL0+1.1,gx1=SL1-3.4,l=gx1-gx0,z0=ZO+.34,d=1.15;
+   const gt=canvasTex(2048,128,(g,w,h)=>{g.fillStyle='rgba(118,110,94,.62)';g.fillRect(0,0,w,h);for(let i=0;i<15000;i++){const x=Math.random()*w,y=Math.random()*h,b=Math.sin(x*.0105)+Math.sin(x*.0285+1)*.6;if(b+rnd(-1,1.3)<-.5)continue;g.fillStyle=Math.random()<.22?'rgba(150,138,112,.75)':`hsla(${rnd(76,104)},${rnd(28,46)}%,${rnd(28,44)}%,.9)`;g.fillRect(x,y,rnd(2,5),rnd(2,5))}});
+   plane(l,d,new THREE.MeshStandardMaterial({map:gt,transparent:true,roughness:1,depthWrite:false}),(gx0+gx1)/2,z0+d/2,.058);
+   const sm=M('#5c5b5a',{roughness:.95});for(let x=gx0;x<SL1-.4;x+=.62)box(.56,.02,.34,sm,x+.28,.052,z0+d+.2,false,true);
+   plane(1.7,d,concT(1.7,d,{color:'#c6c2ba'}),SL1-2.5,z0+d/2,.057);
+   const yb=RT(128,128,.5,.5,(g,w,h)=>{g.fillStyle='#6a6040';g.fillRect(0,0,w,h);for(let i=0;i<4;i++)for(let j=0;j<4;j++){g.fillStyle=`hsl(${rnd(42,50)},${rnd(22,34)}%,${rnd(50,60)}%)`;g.fillRect(i*32+2,j*32+2,28,28)}});plane(1.1,d,yb(1.1,d),SL1-1.1,z0+d/2,.057)}
+  // foot of the central steps: weathered concrete apron, a strip with steel cover plates, a light patch in front of the west landing
+  {const a0=st0-.1,a1=X0+SW+.9,zq=NZ1+STF;
+   const at=RT(512,128,8,1.6,(g,w,h)=>{g.fillStyle='#86837d';g.fillRect(0,0,w,h);for(let i=0;i<46;i++){g.fillStyle=`rgba(190,184,176,${rnd(.12,.4)})`;g.beginPath();g.ellipse(Math.random()*w,Math.random()*h,rnd(8,50),rnd(3,14),0,0,7);g.fill()}for(let i=0;i<900;i++){g.fillStyle=`rgba(50,48,46,${rnd(.05,.25)})`;g.fillRect(Math.random()*w,Math.random()*h,2,2)}});
+   plane(X0-a0,1.35,at(X0-a0,1.35),(a0+X0)/2,zq+.675,.056);box(X0-a0+.3,.03,.32,concT(6,.32,{color:'#aaa69d'}),(a0+X0)/2+.15,.05,zq+1.5,false,true);
+   const pl=M('#aeb6ba',{metalness:.45,roughness:.5});for(const [x,w] of[[a0+.7,1.3],[a0+3.2,1.0],[a0+4.9,1.0]])box(w,.012,.3,pl,x,.07,zq+1.5,false,true);
+   const p=new THREE.Shape([[X0-.1,zq+.3],[X0+.02,ZO+1.5],[a1+.4,ZO+1.5],[a1+1.3,ZO+1.9],[a1+1.1,ZO+2.75],[X0-.6,ZO+2.8],[X0-1.1,ZO+2.2],[X0-.7,ZO+1.2]].map(([x,z])=>new THREE.Vector2(x,-z))),m=new THREE.Mesh(new THREE.ShapeGeometry(p),concT(1,1,{color:'#dad6cd'}));m.rotation.x=-Math.PI/2;m.position.y=.06;m.receiveShadow=true;scene.add(m)}
  }
  // sunken basement service yard at grids 3–5 (low concrete wall + steel gate, photo 005)
  {const x0=ax[0]+.2,x1=ax[2]+.3;plane(x1-x0,2.3,M('#55524e'),(x0+x1)/2,NZ1+1.2,.03);box(x1-x0-1.6,.9,.22,M('#b7b2a8'),(x0+x1)/2+.8,.45,NZ1+2.4);
@@ -590,14 +652,18 @@ const yellowM=M('#f2c811',{roughness:.7});
   for(let k=0;k<n;k++){const h=1.55*(k+1)/(n+1),d=run-k*tr,zb=zFront-run;// each step runs from the landing out to its nosing: rises from south (grade) to north (landing)
    box(w,h,d,stM,xc,h/2,zb+d/2,false,true);box(w-.02,.02,.04,M('#8d877b'),xc,h+.01,zb+d-.02,false)}
   const sh=new THREE.Shape();sh.moveTo(0,0);sh.lineTo(zFront-NZ1,0);sh.lineTo(zFront-NZ1,.45);sh.lineTo(landD,1.55+.45);sh.lineTo(0,1.55+.45);sh.lineTo(0,0);
+  // side walls + blue-grey pipe rails (photos): three bars on flat posts, level beside the landing and sloping with the steps, ends running past the last post
   for(const xs of[x0-.22,x1]){const m=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:.22,bevelEnabled:false}),wallM);m.rotation.y=-Math.PI/2;m.position.set(xs+.22,0,NZ1);m.castShadow=m.receiveShadow=true;scene.add(m);reg(m);
-   const xr=xs+.11,a=new THREE.Vector3(xr,.45+.9,zFront-.1),b=new THREE.Vector3(xr,1.55+.45+.9,NZ1+landD),L2=a.distanceTo(b);
-   const r=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,L2,8),steel);r.position.copy(a).add(b).multiplyScalar(.5);r.lookAt(b);r.rotateX(Math.PI/2);scene.add(r);
-   const r2=box(.05,.05,landD,steel,xr,1.55+.45+.9,NZ1+landD/2,false);
-   for(let k=0;k<=4;k++){const p=a.clone().lerp(b,k/4);box(.04,.9,.04,steel,xr,p.y-.45,p.z,false)}}};
- const cheek=M('#e6e2da',{roughness:.9});
- steps(st0+.5,st1-.5,NZ1+4.9,3.1,9,cheek);// central entrance stair under 愛悅樓
- steps(ax[3]-2.35,ax[3]-.35,NZ1+4.3,2.8,8,cheek);// west steps (grid 5–6, beside the basement skylight)
+   const xr=xs+.11,zk=NZ1+landD,ze=zFront-.25,yw=z=>z<=zk?2:2-1.55*(z-zk)/(zFront-zk);
+   for(const h of[.28,.54,.82]){pipe(V3(xr,2+h,NZ1+.28),V3(xr,2+h,zk),.03,gRail);pipe(V3(xr,2+h,zk),V3(xr,yw(ze+.2)+h,ze+.2),.03,gRail)}
+   const n1=Math.max(1,Math.round((landD-.3)/1.15)),n2=Math.max(2,Math.round((ze-zk)/1.1));
+   for(let k=0;k<n1;k++){const z=NZ1+.5+(landD-.5)*k/n1;rod(V3(xr,2,z),V3(xr,2.84,z),.02,.09,gRail)}
+   for(let k=0;k<=n2;k++){const z=zk+(ze-zk)*k/n2;rod(V3(xr,yw(z)-.03,z),V3(xr,yw(z)+.84,z),.02,.09,gRail)}}};
+ steps(st0+.2,st1-.2,NZ1+STF,3.3,9,washM);// central entrance stair under 愛悅樓: washed stone, a 3.4 m deep landing in front of the columns
+ steps(ax[3]-2.35,ax[3]-.35,NZ1+4.3,2.8,8,concT(1,1,{color:'#e4e8ea'}));// west steps (grid 5–6, beside the basement skylight), pale blue-grey side walls
+ {const pc=M('#a5532f'),lf=[M('#5b8f3a',{flatShading:true}),M('#7aa84a',{flatShading:true})];[0,1,2].forEach(k=>{const p=new THREE.Mesh(new THREE.CylinderGeometry(.15,.11,.26,12),pc);p.position.set(ax[3]-.6,1.68,NZ1+.45+k*.42);scene.add(p);const b=new THREE.Mesh(new THREE.IcosahedronGeometry(.24+k*.04,0),lf[k%2]);b.position.set(ax[3]-.6,2.0,NZ1+.45+k*.42);b.castShadow=true;b.userData.noCol=true;scene.add(b)});// potted plants on their landing
+  box(.3,1.0,1.5,oldBrickT(1.5,1,{color:'#d8cfc8'}),ax[3]-2.95,.5,NZ1+3.9)}// low brick wall beyond the steps
+ flushRods();
  // small hipped skylight roof over the basement stair (grid 5–6, photo 005)
  {const xs=ax[2]+1.35;box(1.9,1.1,1.6,M('#c9c5bc'),xs,.55,NZ1+1.0);box(1.5,.8,.04,M('#33373b'),xs,.5,NZ1+1.81,false);
   const rf=new THREE.Mesh(new THREE.ConeGeometry(1.45,.55,4),M('#b9bcbf',{metalness:.3}));rf.rotation.y=Math.PI/4;rf.scale.set(1,1,.85);rf.position.set(xs,1.38,NZ1+1.0);rf.castShadow=true;scene.add(rf)}
@@ -831,7 +897,7 @@ var NWALK=[];
 }
 regB('north',{name:'北棟・愛悅樓',lx:-5,ly:17,lz:-24.5+NSH,face:'s',cx:-5,cz:-24.5+NSH,h:13.4,
  view:{p:[-5,20,12+NSH],g:[-5,7,-24+NSH]},
- info:'依北棟正向、背向、側向立面圖與 1～3F 平面圖建模：地上 3 層（1F 地坪 +155、每層 360 cm），軸線 1–19 全長約 89.8 公尺、深約 13 公尺、高約 13.4 公尺。中央 11–12 軸為貫通前後走廊的開放樓梯間：中間是雙向（剪刀式）樓梯，兩側各留走道；東、西兩道直跑梯並排、方向相反，每層都是「梯段＋中段全寬休息平台＋梯段」：東道由前走廊側往北上到上一層後走廊側，西道由後走廊側往南上到上一層前走廊側，所以前走廊與後走廊都能直接上樓與下樓（前側：東道上、西道下；後側：西道上、東道下），兩道梯段交錯成 X 形；兩道之間為磨石子實心斜牆配木扶手，外側與樓梯孔四周為白色雙橫管欄杆，一樓兩道梯段下方是捲門儲藏空間（前側在西道下、後側在東道下），漫遊模式可從一樓走到三樓。正面朝中庭，依正向立面圖（加布幕）與實景照片立體建模：2.5 m 開放式前走廊退縮在白色馬賽克磁磚柱列後方，每個花台開間三層都有黃色凹字形花台（凹口裝三道灰色橫向護欄），走廊欄杆為白色雙橫管；4–5、7–8、15–16 軸為三個圓孔的白色鰭牆（4–5 軸圓孔內緣漆綠、7–8 軸漆紅），5–6 軸為藍色圓孔牆板，6–7 軸為素面白牆；9–10、13–14 軸掛「適性樂學・關懷有愛・多元永續」與「屏東市復興國民小學 Welcome to FSPS」直式布幕；11–12 軸中央大階梯上方為紅色「愛悅樓」圓孔牆板（圓孔內種植栽）。一樓高於地面 155 cm。中央大階梯以西只有貼近地面的銀色弧形採光雨遮，外緣為水泥矮牆與灰色三橫桿欄杆，並有西側小階梯與地下室天窗小屋頂；中央大階梯以東為下沉的地下室前庭（地坪約 GL−1.6 m，灰綠色小磁磚牆與白色百葉門），一樓花台下方懸挑圓弧捲邊的銀色遮雨棚並以不鏽鋼柱支撐，雨棚外側為由前庭地坪升至地面的水泥斜坡，坡頂為白色磁磚矮牆與不鏽鋼欄杆；前庭兩端各有一座南北向直跑樓梯，由南側地面的磁磚平台往北下到地下室（西端緊鄰中央大階梯，東端靠手印磁磚牆），兩側為灰磚側牆與不鏽鋼扶手，每座樓梯上方各有一座雨棚：頂面銀色、底面白色透明板與鋼架，南端平台上方為圓弧收頭，向北斜降接到長雨棚外緣；西端為廁所大樓：淺灰色分割牆板，西面西南角漆紅、藍、黃蒙德里安色塊，南面為高窗帶，西側立面為帶 V 形缺口的圓拱山牆、紅褐色拱頂並立有氣象桿，後走廊由中間門洞向西下階梯；後走廊西端（2–3 軸）一樓有兩條通往地面的樓梯：往北側為緊貼樓梯量體外側、向東下到道路的直跑梯（綠色欄杆，頂端平台面對漆綠的廁所大樓東牆）；往南側為由後走廊南緣向南下到廁所大樓與教室之間露天小院的直跑梯，緊貼教室西牆，西側為乳白色斜頂側牆配綠色管欄杆，小院上方各層後走廊南緣為乳白色矮牆與綠色欄杆；一樓第一段上行梯段靠走廊側為白色小口磁磚斜牆，頂端開一個小方孔；西面為白色牆板與細黑分割線，門洞左右二、三樓各有白框菱形格柵窗，散布小圓孔，西北角種有苦楝。廁所大樓南側、緊貼北棟西端（前走廊端）的是白色小口磁磚電梯塔：頂端小窗、鏽色電梯門朝西，北側為較低的實心磁磚量體（平面圖此處沒有樓梯）；電梯塔東側（2–3 軸）為電梯前的開放走廊，與前走廊柱列齊平：白色小口磁磚外牆，南面每層一個大方形開口與一道窄縫，旁有白色落水管，西面每層亦開方口，內有磁磚樓板與日光燈；高出屋頂的電梯塔南面掛有廣播喇叭與監視器；一樓前方為綠色透明雨棚，四角鋼柱支撐，連到西棟北側增建；電梯門前到西棟北側廚房增建之間覆蓋圓弧捲邊的銀色雨遮，前緣與廚房西北角柱對齊，設不鏽鋼柱與欄杆，雨遮下放置課桌椅，後方小院有鐵櫃。電梯塔與廚房前方至跑道邊為柏油鋪面與排水溝蓋。東端連接廊通往東棟。室內依壹～參層平面圖隔間：軸線 3–5、5–7、7–9、9–11、12–14、14–16、16–18 各一間 9 m 教室，每開間東端有門通前走廊，黑板裝在東面牆、課桌椅面向東，可用步行模式走進教室。',
+ info:'依北棟正向、背向、側向立面圖與 1～3F 平面圖建模：地上 3 層（1F 地坪 +155、每層 360 cm），軸線 1–19 全長約 89.8 公尺、深約 13 公尺、高約 13.4 公尺。中央 11–12 軸為貫通前後走廊的開放樓梯間：中間是雙向（剪刀式）樓梯，兩側各留走道；東、西兩道直跑梯並排、方向相反，每層都是「梯段＋中段全寬休息平台＋梯段」：東道由前走廊側往北上到上一層後走廊側，西道由後走廊側往南上到上一層前走廊側，所以前走廊與後走廊都能直接上樓與下樓（前側：東道上、西道下；後側：西道上、東道下），兩道梯段交錯成 X 形；兩道之間為磨石子實心斜牆配木扶手，外側與樓梯孔四周為白色雙橫管欄杆，一樓兩道梯段下方是捲門儲藏空間（前側在西道下、後側在東道下），漫遊模式可從一樓走到三樓。正面朝中庭，依正向立面圖（加布幕）與實景照片立體建模：2.5 m 開放式前走廊退縮在白色馬賽克磁磚柱列後方，每個花台開間三層都有黃色凹字形花台（凹口裝三道灰色橫向護欄），走廊欄杆為白色雙橫管；4–5、7–8、15–16 軸為三個圓孔的白色鰭牆（4–5 軸圓孔內緣漆綠、7–8 軸漆紅），5–6 軸為藍色圓孔牆板，6–7 軸為素面白牆；9–10、13–14 軸掛「適性樂學・關懷有愛・多元永續」與「屏東市復興國民小學 Welcome to FSPS」直式布幕；11–12 軸中央大階梯上方為紅色「愛悅樓」圓孔牆板（圓孔內種植栽）。一樓高於地面 155 cm。中央大階梯為洗石子側牆與灰藍色三橫桿欄杆，階前有舊水泥鋪面與鋼蓋板。一樓地坪下方沿整個正面懸挑一道圓弧收邊的銀色遮雨棚：大階梯以西，雨棚下是狹長採光井，外緣為斑駁水泥矮牆、灰色三橫桿欄杆與排水彎管，並有西側小階梯與地下室天窗小屋頂；大階梯以東為下沉的地下室前庭（地坪約 GL−1.8 m，灰綠色小磁磚牆、深色磁磚柱、白色百葉窗、雙開門與鐵捲門），雨棚以不鏽鋼柱支撐，柱外以兩段水泥斜坡與抿石子分隔帶升至地面，坡頂為深灰磚矮牆、米色磚壓頂與不鏽鋼矮欄杆，牆外是稀疏草帶與石板。前庭兩端各有一座地下室入口：由墊高一階、切角的磁磚平台往北直下，斜坡側為深灰磚側牆與抿石子壓頂，配雙道不鏽鋼扶手；入口雨棚在平台上方為水平段，隨樓梯折下，末端再轉平接到長雨棚下緣，靠斜坡側為圓弧捲邊，底面為白板與鋼架。西側入口緊鄰中央大階梯，東側入口靠 18 軸的磚牆，牆的東面貼滿學生手印磁磚；西端為廁所大樓：淺灰色分割牆板，西面西南角漆紅、藍、黃蒙德里安色塊，南面為高窗帶，西側立面為帶 V 形缺口的圓拱山牆、紅褐色拱頂並立有氣象桿，後走廊由中間門洞向西下階梯；後走廊西端（2–3 軸）一樓有兩條通往地面的樓梯：往北側為緊貼樓梯量體外側、向東下到道路的直跑梯（綠色欄杆，頂端平台面對漆綠的廁所大樓東牆）；往南側為由後走廊南緣向南下到廁所大樓與教室之間露天小院的直跑梯，緊貼教室西牆，西側為乳白色斜頂側牆配綠色管欄杆，小院上方各層後走廊南緣為乳白色矮牆與綠色欄杆；一樓第一段上行梯段靠走廊側為白色小口磁磚斜牆，頂端開一個小方孔；西面為白色牆板與細黑分割線，門洞左右二、三樓各有白框菱形格柵窗，散布小圓孔，西北角種有苦楝。廁所大樓南側、緊貼北棟西端（前走廊端）的是白色小口磁磚電梯塔：頂端小窗、鏽色電梯門朝西，北側為較低的實心磁磚量體（平面圖此處沒有樓梯）；電梯塔東側（2–3 軸）為電梯前的開放走廊，與前走廊柱列齊平：白色小口磁磚外牆，南面每層一個大方形開口與一道窄縫，旁有白色落水管，西面每層亦開方口，內有磁磚樓板與日光燈；高出屋頂的電梯塔南面掛有廣播喇叭與監視器；一樓前方為綠色透明雨棚，四角鋼柱支撐，連到西棟北側增建；電梯門前到西棟北側廚房增建之間覆蓋圓弧捲邊的銀色雨遮，前緣與廚房西北角柱對齊，設不鏽鋼柱與欄杆，雨遮下放置課桌椅，後方小院有鐵櫃。電梯塔與廚房前方至跑道邊為柏油鋪面與排水溝蓋。東端連接廊通往東棟。室內依壹～參層平面圖隔間：軸線 3–5、5–7、7–9、9–11、12–14、14–16、16–18 各一間 9 m 教室，每開間東端有門通前走廊，黑板裝在東面牆、課桌椅面向東，可用步行模式走進教室。',
  rooms:[]});
 const nSlots=[NMX+4.5,NMX+13.5,NMX+22.5,NMX+31.5,NMX+42.5+.25,NMX+51.5+.5,NMX+60.5+.5];
 const nRooms=[['103 (57)','102 (56)','101 (55)','204 (53)','203 (52)','202 (51)','201 (50)'],['英語一 (65)','英語二 (63)','社會二 (62)','404 (61)','403 (60)','402 (59)','401 (58)'],['美術 (64)','輔導 (71)','社會一 (70)','504 (69)','503 (68)','502 (67)','501 (66)']];
@@ -2652,14 +2718,14 @@ tree(-15.9,30.55,.95);// …but one right by the fence in front of 南棟's west
  pv.wrapS=pv.wrapT=THREE.RepeatWrapping;pv.repeat.set(1/MOD,1/MOD);pv.offset.set((38.6/MOD)%1,(-ZW0/MOD)%1);
  const pvM=M('#ffffff',{map:pv,roughness:.95});
  // walkway + paths in one sheet, leaving out the sunken yard, the red plaza and the 新棟 garden / 南棟 lawns
- polyPlane([[-36.4,NZ1+2.2],[1.6,NZ1+2.2],[1.6,SK.z1],[SK.x1+.36,SK.z1],[SK.x1+.36,ZN-.1],[EX0,ZN-.1],[EX0,7.8],[25.25,7.8],[25.25,10.25],[-8.6,10.25],[-8.6,7.15],[WX1,7.15],[WX1,ZW0],[-36.4,ZW0]],pvM,.047);
+ polyPlane([[-36.4,NZ1+2.2],[SK.x0,NZ1+2.2],[SK.x0,SK.z1],[SK.x1+.3,SK.z1],[SK.x1+.3,ZN-.1],[EX0,ZN-.1],[EX0,7.8],[25.25,7.8],[25.25,10.25],[-8.6,10.25],[-8.6,7.15],[WX1,7.15],[WX1,ZW0],[-36.4,ZW0]],pvM,.047);
  // red brick plaza east of the 興學樓 steps, out to the walkway
  {const t=canvasTex(128,128,(g,w,h)=>{g.fillStyle='#6f3f35';g.fillRect(0,0,w,h);for(let y=0;y<h;y+=8)for(let x=(y/8%2)*8;x<w;x+=16){g.fillStyle=`hsl(${6+Math.random()*10},${28+Math.random()*12}%,${38+Math.random()*10}%)`;g.fillRect(x+1,y+1,14,6)}});
   t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set((EX0-25.25)/2,3.15/2);plane(EX0-25.25,3.15,M('#ffffff',{map:t,roughness:.95}),(25.25+EX0)/2,7.8+3.15/2,.048);
   box(EX0-25.25,.12,.14,curbM,(25.25+EX0)/2,.06,7.8,false,true);box(.14,.12,2.45,curbM,25.25,.06,9.02,false,true)}
  // concrete plaza in the corner by the hand-print wall and 東棟
  {const t=canvasTex(256,256,(g,w,h)=>{g.fillStyle='#bdbab2';g.fillRect(0,0,w,h);for(let i=0;i<1500;i++){g.fillStyle=`rgba(${Math.random()<.5?90:240},${Math.random()<.5?90:240},90,.06)`;g.fillRect(Math.random()*w,Math.random()*h,3,3)}g.strokeStyle='#8f8c85';g.lineWidth=2;g.strokeRect(1,1,w-2,h-2);g.beginPath();g.moveTo(w/2,0);g.lineTo(w/2,h);g.moveTo(0,h/2);g.lineTo(w,h/2);g.stroke()});
-  t.wrapS=t.wrapT=THREE.RepeatWrapping;const x0=SK.x1+.36,d=ZN-.1-NZ1;t.repeat.set((EX0-x0)/5,d/5);plane(EX0-x0,d,M('#ffffff',{map:t,roughness:.95}),(x0+EX0)/2,(NZ1+ZN-.1)/2,.049);
+  t.wrapS=t.wrapT=THREE.RepeatWrapping;const x0=SK.x1+.3,d=ZN-.1-NZ1;t.repeat.set((EX0-x0)/5,d/5);plane(EX0-x0,d,M('#ffffff',{map:t,roughness:.95}),(x0+EX0)/2,(NZ1+ZN-.1)/2,.049);
   for(let x=x0;x<EX0;x+=.5)plane(.5,.12,M(((x*2)|0)%2?'#a4483a':'#b9b6ad'),x+.25,ZN-.16,.052)}// red / grey tile edge along the playground (photo)
  // ---- lawns with concrete curbs
  const gM=M('#5c9a44',{map:grass,roughness:1});
