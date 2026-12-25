@@ -72,7 +72,27 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-of
 .hs{width:52px;height:52px;margin:-26px 0 0 -26px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.88);color:#14532d;font-size:26px;font-weight:900;line-height:52px;box-shadow:0 2px 10px rgba(0,0,0,.5);position:relative;cursor:pointer}
 .hs span{position:absolute;left:50%;top:58px;transform:translateX(-50%);background:rgba(0,0,0,.72);color:#fff;font-size:13px;font-weight:500;line-height:1.5;padding:2px 8px;border-radius:6px;white-space:nowrap}
 #panoFail{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:80px 24px;line-height:1.7;background:#0b0f0d}#panoFail a{color:#8fe0b0}
-body.walking #side{display:none}
+body.walking #side,body.walking #floors,body.walking #navi,body.walking #tourBar{display:none}
+#bMore{display:none}#more{display:contents}
+#floors{position:fixed;left:224px;bottom:84px;z-index:5;display:flex;flex-direction:column;overflow:hidden;height:150px}
+#floors button{flex:1;min-width:52px;border:0;border-bottom:1px solid var(--line);background:none;font-size:14px}#floors button:last-child{border-bottom:0}#floors button.on{background:var(--g2);font-weight:700}
+#navi{position:fixed;left:288px;bottom:84px;z-index:5;display:flex;flex-direction:column;overflow:hidden;height:150px}
+#navi button{flex:1;width:58px;border:0;background:none;font-size:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}#navi i{font-style:normal;font-size:11px;color:#bfe8cf}
+#navi #bNorth{flex:1.4;border-bottom:1px solid var(--line)}#navi button.on{background:var(--g2);font-weight:700}
+#panoDir{position:absolute;right:12px;top:66px;z-index:2;display:flex;align-items:center;gap:6px;padding:4px 12px 4px 6px;border-radius:24px;background:rgba(0,0,0,.55);font-size:14px;pointer-events:none}
+#share{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.6);display:grid;place-items:center}#share[hidden]{display:none}
+#share>div{position:relative;width:min(320px,calc(100vw - 32px));box-sizing:border-box;padding:18px;background:rgba(12,32,22,.97);text-align:center;color:#fff}
+#share .x{position:absolute;right:8px;top:8px;width:44px;height:44px;border:0;background:none;color:#fff;font-size:24px}
+#share h3{margin:0 36px 12px;font-size:18px}#share canvas{width:220px;height:220px;image-rendering:pixelated;border-radius:8px}#share input{width:100%;box-sizing:border-box;margin:12px 0;padding:10px;border-radius:8px;border:1px solid var(--line);background:rgba(255,255,255,.08);color:#fff;font-size:13px}
+#share .tb{display:flex;gap:8px}#share .tb button{flex:1;min-height:44px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.1);color:#fff;font-size:14px}
+#tourBar{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:8;display:none;width:min(560px,calc(100vw - 24px));padding:12px 14px;box-sizing:border-box}
+#tourBar.show{display:block}
+#tourTxt{font-size:14px;line-height:1.55;max-height:24vh;overflow:auto}#tourTxt b{color:var(--acc);font-size:16px}
+#tourBar .tb{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+#tourBar .tb button{flex:1 0 auto;min-height:44px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.08);font-size:14px;white-space:nowrap}
+#tourBar #tPano{background:var(--acc);color:#1b1300;font-weight:700;border-color:var(--acc)}
+#walkGo{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:10;min-height:50px;padding:0 20px;border:2px solid #fff;border-radius:14px;background:var(--acc);color:#1b1300;font-weight:700;font-size:16px;width:max-content;max-width:calc(100vw - 24px)}
+#walkGo[hidden],body:not(.walking) #walkGo{display:none}
 #info{position:fixed;right:12px;bottom:84px;width:300px;max-height:52vh;overflow:auto;padding:14px;z-index:7;display:none}
 #info.show{display:block}
 #info .x{position:absolute;right:8px;top:6px;background:none;border:0;font-size:22px;width:36px;height:36px}
@@ -113,22 +133,29 @@ body.walking #walkHud{display:block}body.walking #tour,body.walking #info{displa
 body.walking #joy{display:block}body.walking #radar,body.walking #dash,body.walking #dashToggle,body.walking .room{display:none}
 @media (hover:none){#walkHud .kb{display:none}#walkHud .tc{display:block}}
 .walkb{background:#2e8b57!important;color:#fff!important}body.walking .walkb{background:#c0392b!important}
+@media(max-width:1180px){
+ #bMore{display:block}#more{display:none;position:absolute;right:0;bottom:calc(100% + 6px);width:min(340px,calc(100vw - 16px));padding:8px;box-sizing:border-box;gap:6px;flex-wrap:wrap;background:rgba(12,32,22,.97);border:1px solid var(--line);border-radius:14px}
+ #more.show{display:flex}#more>*{flex:1 0 auto}#tod button{flex:1}
+}
 @media(max-width:820px){
- body.walking #joy{bottom:200px}
+ body.walking #joy{bottom:40px}body.walking #bar{display:none}#walkGo{bottom:190px}
 
  #top{padding:8px 12px;max-width:calc(100vw - 80px)}
  #top h1{font-size:17px}#stats b{font-size:17px}#stats{gap:10px}
- #dash{display:none;top:auto;bottom:150px;width:calc(100vw - 24px);max-height:46vh}
+ #dash{display:none;top:auto;bottom:124px;width:calc(100vw - 24px);max-height:46vh}
  #dash.show{display:block}
  #dashToggle{display:block;position:fixed;right:12px;top:12px;z-index:6;min-height:44px;min-width:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel);padding:0 10px}
- #radar{width:130px;height:100px;bottom:150px}
- #info{left:12px;right:12px;width:auto;bottom:172px;max-height:44vh}
- #bar{gap:4px;padding:6px;bottom:8px}
+ #radar{width:130px;height:100px;bottom:124px}
+ #info{left:12px;right:12px;width:auto;bottom:124px;max-height:48vh}
+ #bar{gap:4px;padding:6px;bottom:8px;flex-wrap:nowrap}
+ #floors{left:8px;bottom:74px;flex-direction:row;height:44px}#floors button{border-bottom:0;border-right:1px solid var(--line);min-width:44px}#floors button:last-child{border-right:0}
+ #navi{left:auto;right:8px;bottom:74px;flex-direction:row;height:44px}#navi button{flex-direction:row}#navi #bNorth{flex:1;border-bottom:0;border-right:1px solid var(--line)}#navi svg{width:28px;height:28px}
+ #tourBar{top:auto;bottom:74px;z-index:9;padding:10px 12px}#tourTxt{max-height:17vh}#tourBar .tb{gap:4px;flex-wrap:nowrap}#tourBar .tb button{padding:0 5px;font-size:13px}
  #bar button{padding:0 9px;font-size:13px}
- #side{right:12px;width:auto;top:116px;bottom:172px;z-index:8;background:rgba(12,32,22,.96)}
- #hint{bottom:138px;font-size:11px}
+ #side{right:12px;width:auto;top:116px;bottom:124px;z-index:8;background:rgba(12,32,22,.96)}
+ #hint{bottom:124px;font-size:11px}
 }
-@media(max-width:520px){#radar{display:none}#hint{display:none}}
+@media(max-width:520px){#radar{display:none}#hint{display:none}#panoTop{flex-wrap:wrap}#panoTop h2{order:5;flex:1 0 100%}#panoBack{margin-right:auto}#panoDir{top:100px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -177,7 +204,7 @@ body.walking #joy{display:block}body.walking #radar,body.walking #dash,body.walk
 <aside id="info" class="glass"><button class="x" id="infoX" aria-label="關閉">×</button><div id="infoBody"></div></aside>
 <div id="walkHud" class="glass"><b id="wLoc">東棟 1F</b><div class="wf"><button data-f="0">東棟1F</button><button data-f="1">東棟2F</button><button data-f="2">東棟3F</button><button id="wNorth">北棟後樓梯</button><button id="wExit">離開</button></div><small class="kb">W A S D／方向鍵移動（走到樓梯就能上下樓）・拖曳畫面轉視角・Shift 加速・Esc 離開</small><small class="tc">左下搖桿移動・在畫面上滑動轉視角</small></div>
 <div id="joy" aria-label="移動搖桿"><div id="joyK"></div></div>
-<div id="hint">拖曳旋轉・滾輪或雙指縮放・點選建築與人物</div>
+<div id="hint">拖曳旋轉・滾輪或雙指縮放・點選建築與人物・連點兩下走到那裡</div>
 
 <aside id="side" class="glass" aria-label="地點與教室清單">
   <form id="search"><input id="q" type="search" placeholder="搜尋：501、圖書室、中庭…" aria-label="搜尋教室或 360 實景地點" autocomplete="off"><button type="button" id="sideX" aria-label="收起清單">×</button></form>
@@ -186,23 +213,33 @@ body.walking #joy{display:block}body.walking #radar,body.walking #dash,body.walk
 </aside>
 <div id="panoWrap" role="dialog" aria-label="360 度實景" hidden>
   <div id="pano"></div>
-  <div id="panoTop"><button id="panoBack">← 回 3D 地圖</button><h2 id="panoTitle"></h2><button id="panoSpin" aria-pressed="false">自動轉</button></div>
+  <div id="panoTop"><button id="panoBack">← 回 3D 地圖</button><h2 id="panoTitle"></h2><button id="panoShare">分享</button><button id="panoSpin" aria-pressed="false">自動轉</button></div>
+  <div id="panoDir" aria-live="off"><svg viewBox="-20 -20 40 40" width="40" height="40" aria-hidden="true"><use href="#dial"/></svg><span></span></div>
   <div id="panoNear"></div>
   <div id="panoFail" hidden></div>
 </div>
 
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><g id="dial"><path d="M0-17 5 0H-5z" fill="#ff5a45"/><path d="M0 17 5 0H-5z" fill="#e8efe9"/></g></defs></svg>
+<div id="share" role="dialog" aria-modal="true" aria-labelledby="shName" hidden><div class="glass"><button class="x" id="shX" aria-label="關閉">×</button><h3 id="shName"></h3><canvas id="shQR" width="10" height="10" role="img" aria-label="這個地點的 QR Code"></canvas><input id="shURL" readonly aria-label="這個地點的網址"><div class="tb"><button id="shCopy">複製網址</button><button id="shSave">下載 QR Code</button></div></div></div>
+<div id="navi" class="glass" role="group" aria-label="地圖方向"><button id="bNorth" aria-label="指北針，按一下轉回北方朝上"><svg viewBox="-20 -20 40 40" width="34" height="34" aria-hidden="true"><use href="#dial"/></svg><i>北</i></button><button id="bTop" aria-pressed="false">俯視</button></div>
+<div id="floors" class="glass" role="group" aria-label="樓層"><button data-fl="0" class="on" aria-pressed="true">全部</button><button data-fl="3" aria-pressed="false">3F</button><button data-fl="2" aria-pressed="false">2F</button><button data-fl="1" aria-pressed="false">1F</button></div>
+<div id="tourBar" class="glass" role="region" aria-label="導覽路線"><div id="tourTxt"></div><div class="tb"><button id="tPrev">‹ 上一站</button><button id="tPlay">暫停</button><button id="tNext">下一站 ›</button><button id="tPano">360° 實景</button><button id="tEnd">結束</button></div></div>
+<button id="walkGo" hidden></button>
 <nav id="bar" class="glass">
   <button class="main" id="bHome">回到全景</button>
   <button id="bList" aria-controls="side" aria-expanded="false">清單・搜尋</button>
-  <button id="bPins" class="on" aria-pressed="true">360 實景</button>
   <button id="bTour">導覽路線</button>
   <button id="bWalk" class="walkb" title="或在地圖上直接按 W A S D／方向鍵">步行模式</button>
+  <button id="bMore" aria-controls="more" aria-expanded="false">更多</button>
+  <div id="more">
+  <button id="bPins" class="on" aria-pressed="true">360 實景</button>
   <button id="bRooms" class="on">教室標籤</button>
   <button id="bPlants">校園植物</button>
   <div id="tod"><button data-t="0">晨</button><button data-t="1" class="on">晝</button><button data-t="2">夕</button><button data-t="3">夜</button></div>
   <button id="bBell">打鐘</button>
   <button id="bSound">音效：關</button>
   <button id="bPause">暫停動畫</button>
+  </div>
 </nav>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
@@ -252,6 +289,18 @@ sun.shadow.bias=-0.0004;sun.shadow.normalBias=0.4;
 scene.add(sun,sun.target);sun.target.position.set(-25,0,5);
 
 /* ---------- helpers ---------- */
+// floor view (全部／3F／2F／1F): inside each building's footprint everything above CUT_H over the chosen floor is cut away, so one looks down into its rooms.
+// Patched into every material, but only compiled in while a floor is chosen. Boxes: [x0,z0,x1,z1,[1F,2F,3F floor levels]]; the first match wins
+const CUT_H=2.5,CUT_BOX=[[36.9,-34.2,53.2,32.6,[1.25,5.45,9.05]],[28.2,-31,36.9,-22.4,[1.25,5.45,9.05]],[-53.5,-43,28.2,-22.4,[1.55,5.175,8.775]],[-53.5,-22.4,-36.4,18.9,[.25,3.95,7.7]],[-53.5,18.9,-18.9,35.5,[1.2,4.8,8.4]],[-27,14,-18.9,18.9,[1.2,4.8,8.4]],[-18.9,14.4,36.9,29.2,[1.45,5.05,8.65]]];
+let floorSel=0;const cutU={uCutBox:{value:CUT_BOX.map(b=>new THREE.Vector4(b[0],b[1],b[2],b[3]))},uCutY:{value:CUT_BOX.map(()=>99)},uCutCap:{value:new THREE.Color('#8a7b69')}};
+{const N=CUT_BOX.length,P=THREE.Material.prototype,on=m=>floorSel>0&&!m.userData.noCut;
+ P.customProgramCacheKey=function(){return on(this)?(this.userData.cap?'cutcap':'cut'):''};
+ P.onBeforeCompile=function(s){if(!on(this)||!s.vertexShader.includes('#include <project_vertex>'))return;Object.assign(s.uniforms,cutU);
+  s.vertexShader='varying vec3 vCutP;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n{vec4 q=vec4(transformed,1.);\n#ifdef USE_INSTANCING\nq=instanceMatrix*q;\n#endif\nvCutP=(modelMatrix*q).xyz;}');
+  s.fragmentShader=`varying vec3 vCutP;uniform vec4 uCutBox[${N}];uniform float uCutY[${N}];uniform vec3 uCutCap;\n`+s.fragmentShader.replace('#include <clipping_planes_fragment>',`#include <clipping_planes_fragment>
+   bool cutIn=false;for(int i=0;i<${N};i++){vec4 b=uCutBox[i];if(vCutP.x>b.x&&vCutP.z>b.y&&vCutP.x<b.z&&vCutP.z<b.w){cutIn=true;if(vCutP.y>uCutY[i])discard;break;}}`+(this.userData.cap?'\nif(!gl_FrontFacing&&!cutIn)discard;':''));
+  // the inside of a solid that has been cut open is painted one flat colour, which reads as the cut surface
+  if(this.userData.cap)s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>','if(!gl_FrontFacing)outgoingLight=uCutCap;\n#include <opaque_fragment>')}}
 const M=(c,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:.85,metalness:0,...o});
 function box(w,h,d,mat,x,y,z,cast=true,recv=true){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=cast;m.receiveShadow=recv;scene.add(m);return m}
 function plane(w,d,mat,x,z,y=0.02,rot=0){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,d),mat);m.rotation.x=-Math.PI/2;m.rotation.z=rot;m.position.set(x,y,z);m.receiveShadow=true;scene.add(m);return m}
@@ -3477,7 +3526,7 @@ TREE_DB.forEach(t=>{const e=treeEdits[t[1]];if(e&&!t[11]){t[4]=+e[0];t[5]=+e[1]}
  TREE_DB.forEach((t,i)=>{const sp=TREE_SP[t[0]];let h=sp[2]*(t[12]||1),pr=null;
   if(!t[11]){cur=i;h=plant(t,i);cur=-1;pr=plant.pr}else{const pr=new THREE.Mesh(new THREE.CylinderGeometry(Math.max(sp[3],.9)*.85,Math.max(sp[3],.9)*.85,h,8),new THREE.MeshBasicMaterial());pr.visible=false;pr.position.set(t[4],h/2,t[5]);pr.userData.tree=i;pr.userData.noCol=true;scene.add(pr);pickables.push(pr)}
   treeRecs.push({i,t,sp,h,pr})});
- for(const b of IB.values()){const im=new THREE.InstancedMesh(b.g,b.m,b.l.length);b.l.forEach((m,k)=>im.setMatrixAt(k,m));im.castShadow=b.col;im.receiveShadow=true;if(!b.col)im.userData.noCol=true;im.userData.treeMesh=true;scene.add(im);b.im=im}}
+ for(const b of IB.values()){const im=new THREE.InstancedMesh(b.g,b.m,b.l.length);b.l.forEach((m,k)=>im.setMatrixAt(k,m));im.castShadow=b.col;im.receiveShadow=true;if(!b.col)im.userData.noCol=true;im.userData.treeMesh=true;b.m.userData.noCut=true;scene.add(im);b.im=im}}
 // move one inventory tree to (x,z): shift its instances and pick proxy; walk-mode collision is rebuilt on next use
 function treeMove(i,x,z){const r=treeRecs[i];if(!r||r.t[11])return;const dx=x-r.t[4],dz=z-r.t[5],dy=groundH(x)-groundH(r.t[4]),T=new THREE.Matrix4().makeTranslation(dx,dy,dz),m=new THREE.Matrix4(),ims=new Set();
  for(const [b,k] of TREE_SLOTS[i]||[]){b.im.getMatrixAt(k,m);m.premultiply(T);b.im.setMatrixAt(k,m);ims.add(b.im)}
@@ -3608,12 +3657,17 @@ const birds=[];for(let i=0;i<6;i++){const g=new THREE.Group();const bm=M('#fffff
 
 /* ---------- interaction ---------- */
 setLoad(90,'正在連接儀表板與音效…');
-const ray=new THREE.Raycaster(),ptr=new THREE.Vector2();let downXY=null;
-renderer.domElement.addEventListener('pointerdown',e=>{downXY=[e.clientX,e.clientY];stopTour()});
+const ray=new THREE.Raycaster(),ptr=new THREE.Vector2();let downXY=null,lastTap=null;
+// point of the ground (or of the building in front of it) under the pointer, with the direction of the view
+function tapGround(){const pl=new THREE.Plane(new THREE.Vector3(0,1,0),0);let p=ray.ray.intersectPlane(pl,new THREE.Vector3());for(let k=0;k<4&&p;k++){pl.constant=-groundH(p.x);p=ray.ray.intersectPlane(pl,new THREE.Vector3())}
+ const o=ray.intersectObjects(occluders,false)[0];if(o&&(!p||o.distance<ray.ray.origin.distanceTo(p)-.5))p=o.point;return p&&Math.abs(p.x)<160&&Math.abs(p.z)<140?{x:p.x,z:p.z,dx:ray.ray.direction.x,dz:ray.ray.direction.z}:null}
+renderer.domElement.addEventListener('pointerdown',e=>{downXY=[e.clientX,e.clientY];pauseTour();toggleMore(false)});
 renderer.domElement.addEventListener('pointerup',e=>{if(!downXY)return;const d=Math.hypot(e.clientX-downXY[0],e.clientY-downXY[1]);downXY=null;if(d>6)return;
+ const now=performance.now();if(!walking&&!treeEdit&&lastTap&&now-lastTap.t<380&&Math.hypot(e.clientX-lastTap.x,e.clientY-lastTap.y)<30){const g=lastTap.g;lastTap=null;if(g){enterWalkAt(g);return}}
  ptr.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);ray.setFromCamera(ptr,camera);
  if(treeEdit&&!walking){const pl=new THREE.Plane(new THREE.Vector3(0,1,0),0);let p=ray.ray.intersectPlane(pl,new THREE.Vector3());for(let k=0;k<4&&p;k++){pl.constant=-groundH(p.x);p=ray.ray.intersectPlane(pl,new THREE.Vector3())}if(p)treeEditTo(+p.x.toFixed(2),+p.z.toFixed(2));return}
- if(!walking&&pinGroup.visible){const s=ray.intersectObjects(pinGroup.children,false).sort((a,b)=>b.object.renderOrder-a.object.renderOrder||a.distance-b.distance)[0];if(s){selectPano(s.object.userData.pano);return}}
+ lastTap=walking?null:{t:now,x:e.clientX,y:e.clientY,g:tapGround()};
+ if(!walking&&pinGroup.visible){const s=ray.intersectObjects(pinGroup.children.filter(o=>o.visible),false).sort((a,b)=>b.object.renderOrder-a.object.renderOrder||a.distance-b.distance)[0];if(s){lastTap=null;selectPano(s.object.userData.pano);return}}
  const hit=ray.intersectObjects(pickables,true)[0];if(!hit)return;const u=hit.object.userData;
  if(u.person)talk(u.person);else if(u.ball){blip(660)}else if(u.tree!==undefined&&!walking)showTree(u.tree);else if(u.building&&!walking)showBuilding(u.building)});
 function talk(p){p.jump=1;if(p.bubble){p.g.remove(p.bubble)}
@@ -3635,7 +3689,7 @@ function findRoom(q,exact,bid){q=q.trim().toLowerCase();if(!q)return;let found=n
  outer:for(const id in buildings){if(bid&&id!==bid)continue;for(const o of buildings[id].roomObjs){const r=o.userData.room.toLowerCase();if(exact?r===q:r.includes(q)){found=o;break outer}}}
  if(!found){$('tour').textContent='找不到「'+q+'」，試試 501、圖書室、校長室';$('tour').classList.add('show');setTimeout(()=>$('tour').classList.remove('show'),2600);return}
  goRoom(found)}
-function goRoom(found){if(lastHit)lastHit.element.classList.remove('hit');found.element.classList.add('hit');lastHit=found;document.body.classList.remove('hide-rooms');$('bRooms').classList.add('on');
+function goRoom(found){if(floorSel&&found.userData.floor!==floorSel)setFloor(found.userData.floor);if(lastHit)lastHit.element.classList.remove('hit');found.element.classList.add('hit');lastHit=found;document.body.classList.remove('hide-rooms');$('bRooms').classList.add('on');
  const b=buildings[found.userData.b],p=found.position.clone(),n=found.userData.n;
  flyTo(p.clone().add(new THREE.Vector3(n.x*24,10,n.z*24)),p);$('tour').innerHTML=`<b>${found.userData.room}</b>　位於 ${b.name} ${found.userData.floor} 樓`;$('tour').classList.add('show');setTimeout(()=>{if(!touring)$('tour').classList.remove('show')},4000);blip(880)}
 
@@ -3676,10 +3730,16 @@ const stops=[
  {n:'運動場',t:'PU 跑道環繞草坪足球場，同學們正在慢跑，儀表板即時統計圈數。',p:[-40,45,85],g:[-78,0,15]},
  {n:'司令台與球場',t:'司令台位於運動場西側，旁邊是籃球場與排球場，電子計分板顯示比賽比分。',p:[-88,24,45],g:[-115,2,8]},
  {n:'車棚與後門',t:'北側長車棚停放學生與教職員的腳踏車，西北角是通往建興南路 50 巷的後門。',p:[-20,16,-28+NSH],g:[-40,1,-44+NSH]}];
-let touring=false,tourI=0,tourTimer=null;
-function stopTour(){if(!touring)return;touring=false;clearTimeout(tourTimer);$('bTour').classList.remove('on');$('tour').classList.remove('show');$('bTour').textContent='導覽路線'}
-function tourStep(){if(!touring)return;const s=stops[tourI];flyTo(new THREE.Vector3(...s.p),new THREE.Vector3(...s.g),2.4);$('tour').innerHTML=`<b>${tourI+1}/${stops.length}　${s.n}</b><br>${s.t}`;$('tour').classList.add('show');blip(523+tourI*40);tourI=(tourI+1)%stops.length;tourTimer=setTimeout(tourStep,7000)}
-$('bTour').onclick=()=>{if(touring){stopTour();return}touring=true;tourI=0;$('bTour').classList.add('on');$('bTour').textContent='停止導覽';$('info').classList.remove('show');tourStep()};
+// each stop's 360 photo, in the order of stops
+const STOP360=['0-','1-','28-3f_','20-','27-1f_','24-1f_','14-_','18-','19-','16-_'];
+let touring=false,tourPlay=false,tourI=0,tourTimer=null;const TOUR_MS=10000;
+function stopTour(){if(!touring)return;touring=tourPlay=false;clearTimeout(tourTimer);$('bTour').classList.remove('on');$('tourBar').classList.remove('show');$('bTour').textContent='導覽路線'}
+function pauseTour(){if(!touring||!tourPlay)return;tourPlay=false;clearTimeout(tourTimer);$('tPlay').textContent='自動播放'}
+function playTour(){tourPlay=true;$('tPlay').textContent='暫停';clearTimeout(tourTimer);tourTimer=setTimeout(()=>tourGo(tourI+1),TOUR_MS)}
+function tourGo(i){if(!touring)return;tourI=(i+stops.length)%stops.length;const s=stops[tourI];flyTo(new THREE.Vector3(...s.p),new THREE.Vector3(...s.g),2.4);$('tourTxt').innerHTML=`<b>${tourI+1}/${stops.length}　${s.n}</b><br>${s.t}`;$('tourTxt').scrollTop=0;blip(523+tourI*40);if(tourPlay)playTour()}
+function startTour(){if(walking)exitWalk(true);setFloor(0);touring=true;$('bTour').classList.add('on');$('bTour').textContent='停止導覽';$('info').classList.remove('show');$('tour').classList.remove('show');if(narrow())toggleList(false);$('tourBar').classList.add('show');playTour();tourGo(0)}
+$('bTour').onclick=()=>touring?stopTour():startTour();$('tEnd').onclick=stopTour;
+$('tPrev').onclick=()=>tourGo(tourI-1);$('tNext').onclick=()=>tourGo(tourI+1);$('tPlay').onclick=()=>tourPlay?pauseTour():playTour();$('tPano').onclick=()=>openPano(STOP360[tourI]);
 $('bRooms').onclick=()=>{document.body.classList.toggle('hide-rooms');$('bRooms').classList.toggle('on')};
 $('dashToggle').onclick=()=>{const on=$('dash').classList.toggle('show');$('dashToggle').classList.toggle('on',on);$('dashToggle').textContent=on?'關閉儀表板':'儀表板'};
 
@@ -3712,11 +3772,11 @@ const PANOS=[
 ["29-3f_","東棟・眺望前庭（一）","e",49,2.6,3,9.05,1,0,0.034,0.18,1.337,[["1-",0.016,0.651]]],
 ["30-3f_","東棟・眺望前庭（二）","e",49,6.6,3,9.05,1,0,0,0,1.571,[]],
 ["44-3f_","東棟・東北方眺望中庭","e",38.8,-24,3,9.05,-1,0.3,0.151,0.111,1.337,[["20-",0.246,0.566]]],
-["43-2f__","圖書館大門","l",49,4.6,2,5.45,1,0,0,0,1.571,[["41-2f__",-0.055,0.387]]],
-["41-2f__","圖書室・櫃台","l",44.5,9,2,5.45,1,0,-0.003,0.041,1.337,[["42-2f__",-0.289,0.511],["40-2f__",-0.069,0.53],["39-2f__",-0.496,0.476]]],
-["39-2f__","圖書室・座椅區","l",44.5,24,2,5.45,1,0,-1.434,0.321,1.337,[["41-2f__",-1.431,0.677]]],
-["42-2f__","圖書室・討論區","l",44.5,19.5,2,5.45,1,0,3.049,0.272,1.337,[["41-2f__",3.085,0.65]]],
-["40-2f__","圖書室・閱覽區","l",44.5,14.5,2,5.45,1,0,-3.125,0.041,1.337,[["41-2f__",-3.1,0.501]]],
+["43-2f__","圖書館大門","l",49,10.5,2,5.45,1,0,0,0,1.571,[["41-2f__",-0.055,0.387]]],
+["41-2f__","圖書室・櫃台","l",44.5,14,2,5.45,1,0,-0.003,0.041,1.337,[["42-2f__",-0.289,0.511],["40-2f__",-0.069,0.53],["39-2f__",-0.496,0.476]]],
+["39-2f__","圖書室・座椅區","l",42.5,7.5,2,5.45,1,0,-1.434,0.321,1.337,[["41-2f__",-1.431,0.677]]],
+["42-2f__","圖書室・討論區","l",44.5,4,2,5.45,1,0,3.049,0.272,1.337,[["41-2f__",3.085,0.65]]],
+["40-2f__","圖書室・閱覽區","l",44.5,20,2,5.45,1,0,-3.125,0.041,1.337,[["41-2f__",-3.1,0.501]]],
 ["25-1f_","南棟・東側樓梯口走廊","s",22.8,17.2,1,1.45,0,-1,-0.272,0.186,1.337,[["26-_1f",0.43,0.551],["27-1f_",0.221,0.588]]],
 ["26-_1f","南棟・舊南側門","s",22.8,31,0,null,0,1,-3.02,0.2,1.337,[["25-1f_",3.057,0.57],["15-_",2.844,0.545],["13-1f_",-3.011,0.571]]],
 ["31-3f_","南棟・東側眺望中庭","s",19,17.2,3,8.65,0,-1,-0.071,0.052,1.337,[["20-",0.11,0.411]]],
@@ -3730,9 +3790,11 @@ const PANOS=[
 ["17-_","運動場旁・印度紫檀森林","f",-85,-42,0,null,0,1,0.151,0.166,1.337,[["18-",-0.004,0.44]]],
 ["18-","運動場草地中央","f",-78,15,0,null,0.4,1,0.035,0.11,1.337,[["19-",0.37,0.514],["17-_",-0.238,0.533],["24-1f_",0.08,0.543]]],
 ["19-","籃球場中央","f",-119,9,0,null,1,0.4,1.654,-0.004,1.337,[["18-",1.59,0.378]]],
-["14-_","幼兒園・大門遊戲場","k",-33,36.5,0,null,0.2,1,-2.398,0.14,1.337,[["15-_",-2.333,0.566]]],
+["14-_","幼兒園・大門遊戲場","k",-44,36.5,0,null,0.2,1,-2.398,0.14,1.337,[["15-_",-2.333,0.566]]],
 ["15-_","幼兒園・辦公室小門","k",-17.5,32,0,null,0.2,1,0.281,0.269,1.337,[["14-_",-0.141,0.685]]]
 ].map(a=>({id:a[0],name:a[1],grp:a[2],x:a[3],z:a[4],fl:a[5],y:a[6]===null?groundH(a[3]):a[6],from:[a[7],a[8]],yaw:a[9],pitch:a[10],fov:a[11],links:a[12]})),panoBy=Object.fromEntries(PANOS.map(p=>[p.id,p]));
+// compass bearing (0 = north, 90 = east) of yaw 0 in each photo, read off by laying the photo over the model as seen from the pin; good to about 10°
+const PNORTH={"0-":-84,"1-":-91,"4-_":-97,"5-_":79,"6-_":139,"3-_":-3,"8-_":-175,"7-_":-48,"10-_":-50,"9-_":-68,"2-_":73,"20-":1,"21-_":5,"22-_":0,"27-1f_":180,"24-1f_":187,"11-1f_":-88,"23-1f_":-83,"38-1f_":-91,"13-1f_":195,"35-2f_":-82,"29-3f_":89,"30-3f_":88,"44-3f_":-125,"43-2f__":-88,"41-2f__":2,"39-2f__":-6,"42-2f__":183,"40-2f__":0,"25-1f_":180,"26-_1f":180,"31-3f_":-5,"32-3f_":0,"37-3f__":-4,"33-3f_":25,"28-3f_":180,"34-2f_":88,"36-3f_":-90,"16-_":103,"17-_":-95,"18-":80,"19-":0,"14-_":159,"15-_":-24};for(const p of PANOS)p.north=PNORTH[p.id]*Math.PI/180;
 let panoOn=false,pinsOn=true,panoSel=null;const pinGroup=new THREE.Group();scene.add(pinGroup);
 {const tex=on=>canvasTex(128,160,(g,w,h)=>{g.clearRect(0,0,w,h);g.beginPath();g.moveTo(64,154);g.lineTo(34,104);g.arc(64,62,54,2.25,.89);g.closePath();g.fillStyle=on?'#f2b705':'#e4572e';g.fill();g.lineWidth=8;g.strokeStyle='#fff';g.stroke();
   g.fillStyle=on?'#1b1300':'#fff';g.font='900 42px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('360',64,64)});
@@ -3740,15 +3802,15 @@ let panoOn=false,pinsOn=true,panoSel=null;const pinGroup=new THREE.Group();scene
  for(const p of PANOS){const s=new THREE.Sprite(m0);s.center.set(.5,.04);s.position.set(p.x,p.y+(p.fl?1.2:.4),p.z);s.renderOrder=30;s.userData.pano=p.id;p.pin=s;pinGroup.add(s)}
  pinGroup.userData.paint=()=>{const k=innerWidth<=820?.034:.042;for(const p of PANOS){const on=p===panoSel;p.pin.material=on?m1:m0;p.pin.renderOrder=on?31:30;p.pin.scale.set(k*.8*(on?1.5:1),k*(on?1.5:1),1)}};pinGroup.userData.paint()}
 const panoPlace=p=>PGROUP[p.grp]+(p.fl?`・${p.fl}F`:'・戶外／地面'),panoTile=(p,yaw=p.yaw)=>P360+'tiles/'+p.id+'/1/'+(Math.abs(yaw)<.785?'f':Math.abs(yaw)>2.356?'b':yaw>0?'r':'l')+'/0/0.jpg';
-function selectPano(id){const p=panoBy[id];stopTour();clearTreeMarks();panoSel=p;pinGroup.userData.paint();if(!pinsOn)$('bPins').click();
- showInfo(`<h3>${p.name}</h3><p>${panoPlace(p)}</p><img class="shot" alt="${p.name}實景預覽" src="${panoTile(p)}" onerror="this.remove()"><button class="go" data-pano="${id}">進入 360° 實景</button>`+(p.links.length?`<div class="floor"><em>可前往</em><div class="rooms">${[...new Set(p.links.map(l=>l[0]))].map(t=>`<button data-spot="${t}">${panoBy[t].name}</button>`).join('')}</div></div>`:''));
+function selectPano(id){const p=panoBy[id];stopTour();if(floorSel&&Math.max(p.fl,1)!==floorSel)setFloor(Math.max(p.fl,1));clearTreeMarks();panoSel=p;pinGroup.userData.paint();if(!pinsOn)$('bPins').click();
+ showInfo(`<h3>${p.name}</h3><p>${panoPlace(p)}</p><img class="shot" alt="${p.name}實景預覽" src="${panoTile(p)}" onerror="this.remove()"><button class="go" data-pano="${id}">進入 360° 實景</button><button class="go" data-share="${id}" style="background:none;border:1px solid var(--line);color:inherit">分享網址與 QR Code</button>`+(p.links.length?`<div class="floor"><em>可前往</em><div class="rooms">${[...new Set(p.links.map(l=>l[0]))].map(t=>`<button data-spot="${t}">${panoBy[t].name}</button>`).join('')}</div></div>`:''));
  const t=p.pin.position.clone(),d=new THREE.Vector3(p.from[0],0,p.from[1]).normalize();flyTo(t.clone().addScaledVector(d,34).add(new THREE.Vector3(0,16,0)),narrow()?t.clone().setY(t.y-9):t);renderList()}
-$('infoBody').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.pano)openPano(b.dataset.pano);else if(b.dataset.spot)selectPano(b.dataset.spot)});
+$('infoBody').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.share)openShare(b.dataset.share);else if(b.dataset.pano)openPano(b.dataset.pano);else if(b.dataset.spot)selectPano(b.dataset.spot)});
 $('infoX').addEventListener('click',()=>{panoSel=null;pinGroup.userData.paint();renderList()});
 $('bPins').onclick=()=>{const on=pinsOn=!pinsOn;$('bPins').classList.toggle('on',on);$('bPins').setAttribute('aria-pressed',on)};
 // ---- list with search over rooms and 360 spots
 let listTab='p';const esc=s=>s.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';'),listRooms=()=>Object.entries(buildings).flatMap(([id,b])=>b.roomObjs.map((o,i)=>({o,k:id+':'+i,b})));
-function renderList(){const q=$('q').value.trim().toLowerCase(),ps=PANOS.filter(p=>(p.name+panoPlace(p)).toLowerCase().includes(q)),rs=listRooms().filter(r=>(r.o.userData.room+r.b.name+r.o.userData.floor+'f').toLowerCase().includes(q));let h='',g='';
+function renderList(){const q=$('q').value.trim().toLowerCase(),inFl=f=>q||!floorSel||Math.max(f,1)===floorSel,ps=PANOS.filter(p=>inFl(p.fl)&&(p.name+panoPlace(p)).toLowerCase().includes(q)),rs=listRooms().filter(r=>inFl(r.o.userData.floor)&&(r.o.userData.room+r.b.name+r.o.userData.floor+'f').toLowerCase().includes(q));let h='',g='';
  const spots=()=>{g='';for(const p of ps){if(p.grp!==g)h+=`<h4>${PGROUP[g=p.grp]}</h4>`;h+=`<button class="spot${p===panoSel?' on':''}" data-spot="${p.id}">${p.name}<i>${p.fl?p.fl+'F':''}</i></button>`}},rooms=()=>{g='';for(const r of rs){const n=r.b.name;if(n!==g)h+=`<h4>${g=n}</h4>`;h+=`<button data-room="${r.k}">${esc(r.o.userData.room)}<i>${r.o.userData.floor}F</i></button>`}};
  if(q){if(rs.length)rooms();if(ps.length){h+='<h4>── 360 實景 ──</h4>';spots()}}else listTab==='p'?spots():rooms();
  const L=$('list'),y=L.scrollTop;L.innerHTML=h||`<p>找不到「${esc($('q').value)}」，試試 501、圖書室、中庭。</p>`;L.scrollTop=y}
@@ -3761,28 +3823,85 @@ $('search').addEventListener('submit',e=>{e.preventDefault();$('q').blur();if($(
 document.querySelectorAll('#side .tabs button').forEach(b=>b.onclick=()=>{listTab=b.dataset.tab;$('q').value='';document.querySelectorAll('#side .tabs button').forEach(o=>o.setAttribute('aria-pressed',o===b));$('list').scrollTop=0;renderList()});
 $('sideX').onclick=()=>toggleList(false);$('bList').onclick=()=>{if(walking){exitWalk();toggleList(true)}else toggleList(!$('side').classList.contains('show'))};
 renderList();toggleList(!narrow()&&innerHeight>620);
+// ---- floor view: 0 = everything, 1–3 = cut the buildings open above that floor and keep only its labels and pins (outdoor pins go with 1F)
+const cutDepth=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking}),cutTop=()=>cutU.uCutY.value.forEach((_,i,a)=>{a[i]=floorSel?CUT_BOX[i][4][floorSel-1]+CUT_H:99});
+function setFloor(f){if(f===floorSel)return;const was=floorSel>0;floorSel=f;cutTop();
+ if(was!==f>0){const seen=new Set();scene.traverse(o=>{if(!o.isMesh||!o.material)return;const ms=Array.isArray(o.material)?o.material:[o.material];if(o.castShadow&&!ms[0].userData.noCut)o.customDepthMaterial=f?cutDepth:undefined;
+   for(const m of ms){if(seen.has(m)||m.userData.noCut)continue;seen.add(m);if(m.userData.side0===undefined)m.userData.side0=m.side;const cap=m.userData.side0===THREE.FrontSide&&!m.transparent;m.userData.cap=cap&&f>0;if(cap)m.side=f?THREE.DoubleSide:THREE.FrontSide;m.needsUpdate=true}});cutDepth.needsUpdate=true}
+ document.querySelectorAll('#floors button').forEach(b=>{const on=+b.dataset.fl===f;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
+ for(const p of PANOS)p.pin.visible=!f||Math.max(p.fl,1)===f;renderList()}
+document.querySelectorAll('#floors button').forEach(b=>b.onclick=()=>{pauseTour();setFloor(+b.dataset.fl)});
+// ---- walking: show the pins around you and offer the photo taken where you stand
+let walkNear=null,pinsWalk=false;
+function walkPins(){if(!walking){if(pinsWalk){pinsWalk=false;for(const p of PANOS)p.pin.visible=!floorSel||Math.max(p.fl,1)===floorSel}if(walkNear){walkNear=null;$('walkGo').hidden=true}return}
+ pinsWalk=true;let best=null,bd=4;for(const p of PANOS){const d=Math.hypot(p.x-W.pos.x,p.z-W.pos.z),lev=Math.abs(p.y-W.pos.y)<1.7;p.pin.visible=lev&&d<30&&d>1.2;if(lev&&d<bd){bd=d;best=p}}
+ if(best!==walkNear){walkNear=best;$('walkGo').hidden=!best;if(best)$('walkGo').textContent=`進入 360 實景：${best.name}${matchMedia('(hover:none)').matches?'':'（按 E）'}`}}
+$('walkGo').onclick=()=>{if(walkNear)openPano(walkNear.id,-W.yaw)};
+function toggleMore(on){$('more').classList.toggle('show',on);$('bMore').classList.toggle('on',on);$('bMore').setAttribute('aria-expanded',on)}
+$('bMore').onclick=()=>toggleMore(!$('more').classList.contains('show'));
+for(const b of['bPlants','bList','bTour','bWalk','bHome'])$(b).addEventListener('click',()=>toggleMore(false));
 // ---- viewer: Marzipano and the tiles are both served by fsps360, loaded on first use
 let mzLib=null,mzViewer=null,mzSpin=null,panoCur=null;const mzScenes={};
 const loadMz=()=>mzLib||(mzLib=new Promise((ok,no)=>{const s=document.createElement('script');s.src=P360+'vendor/marzipano.js';s.onload=ok;s.onerror=()=>{mzLib=null;s.remove();no()};document.head.appendChild(s)}));
 const canTile=p=>new Promise((ok,no)=>{const i=new Image();i.crossOrigin='anonymous';i.onload=ok;i.onerror=no;i.src=panoTile(p)});
-async function openPano(id){const p=panoBy[id];stopTour();panoOn=true;$('panoWrap').hidden=false;$('panoFail').hidden=true;$('panoTitle').textContent=p.name;$('panoBack').focus();
- try{if(!(history.state&&history.state.pano))history.pushState({pano:1},'')}catch(e){}
- try{await Promise.all([loadMz(),canTile(p)]);if(!panoOn)return;if(!mzViewer)mzViewer=new Marzipano.Viewer($('pano'),{controls:{mouseViewMode:'drag'}});mzViewer.updateSize();showPano(id)}
+async function openPano(id,brg){const p=panoBy[id];pauseTour();W.keys={};panoOn=true;$('panoWrap').hidden=false;$('panoFail').hidden=true;$('panoTitle').textContent=p.name;$('panoBack').focus();
+ try{if(!(history.state&&history.state.pano))history.pushState({pano:1},'',spotHash(p))}catch(e){}
+ try{await Promise.all([loadMz(),canTile(p)]);if(!panoOn)return;if(!mzViewer)mzViewer=new Marzipano.Viewer($('pano'),{controls:{mouseViewMode:'drag'}});mzViewer.updateSize();showPano(id,brg)}
  catch(e){$('panoNear').textContent='';$('panoFail').innerHTML=`<div>360° 照片暫時無法載入，請檢查網路後再試一次。<br><a href="${P360}" target="_blank" rel="noopener">開啟復興國小 360 網站 ↗</a></div>`;$('panoFail').hidden=false}}
-function showPano(id){const p=panoBy[id];let s=mzScenes[id];
+// brg = compass bearing in radians to look along; without it the photo opens on its own best view
+const spotNo=p=>p.id.split('-')[0],spotHash=p=>'#spot='+spotNo(p),spotURL=p=>location.href.split('#')[0]+spotHash(p),wrapA=a=>Math.atan2(Math.sin(a),Math.cos(a));
+const panoBrg=()=>panoCur&&mzScenes[panoCur]?mzScenes[panoCur].view.yaw()+panoBy[panoCur].north:null;
+function panoDial(){const b=panoBrg();if(b===null)return;$('panoDir').querySelector('svg').style.transform=`rotate(${-b}rad)`;$('panoDir').querySelector('span').textContent='面向'+['北','東北','東','東南','南','西南','西','西北'][(Math.round(b/Math.PI*4)%8+8)%8]}
+function showPano(id,brg){const p=panoBy[id];let s=mzScenes[id];
  if(!s){const M=Marzipano,src=M.ImageUrlSource.fromString(P360+'tiles/'+id+'/{z}/{f}/{y}/{x}.jpg',{cubeMapPreviewUrl:P360+'tiles/'+id+'/preview.jpg'}),geo=new M.CubeGeometry([{tileSize:256,size:256,fallbackOnly:true},{tileSize:512,size:512},{tileSize:512,size:1024},{tileSize:512,size:2048}]);
   const view=new M.RectilinearView({yaw:p.yaw,pitch:p.pitch,fov:p.fov},M.RectilinearView.limit.traditional(1376,100*Math.PI/180,120*Math.PI/180)),sc=mzViewer.createScene({source:src,geometry:geo,view,pinFirstLevel:true});
-  for(const [t,yaw,pitch] of p.links){const b=document.createElement('button');b.className='hs';b.innerHTML=`↑<span>${panoBy[t].name}</span>`;b.setAttribute('aria-label','前往'+panoBy[t].name);b.onclick=()=>showPano(t);sc.hotspotContainer().createHotspot(b,{yaw,pitch})}
-  s=mzScenes[id]={sc,view}}
- s.view.setParameters({yaw:p.yaw,pitch:p.pitch,fov:p.fov});s.sc.switchTo({transitionDuration:600});panoCur=id;$('panoTitle').textContent=p.name;if(mzSpin)mzViewer.startMovement(mzSpin);
+  for(const [t,yaw,pitch] of p.links){const b=document.createElement('button');b.className='hs';b.innerHTML=`↑<span>${panoBy[t].name}</span>`;b.setAttribute('aria-label','前往'+panoBy[t].name);b.onclick=()=>showPano(t,panoBrg());sc.hotspotContainer().createHotspot(b,{yaw,pitch})}
+  view.addEventListener('change',()=>{if(panoCur===id)panoDial()});s=mzScenes[id]={sc,view}}
+ s.view.setParameters(brg==null?{yaw:p.yaw,pitch:p.pitch,fov:p.fov}:{yaw:wrapA(brg-p.north),pitch:0,fov:p.fov});s.sc.switchTo({transitionDuration:600});panoCur=id;panoDial();try{history.replaceState({pano:1},'',spotHash(p))}catch(e){}$('panoTitle').textContent=p.name;if(mzSpin)mzViewer.startMovement(mzSpin);
  // nearest other spots, so that photos without arrows of their own are no dead ends
  $('panoNear').innerHTML='附近：'+PANOS.filter(o=>o!==p).map(o=>[Math.hypot(o.x-p.x,o.z-p.z,(o.y-p.y)*3),o]).sort((a,b)=>a[0]-b[0]).slice(0,5).map(a=>`<button data-spot="${a[1].id}">${a[1].name}${a[1].fl?' '+a[1].fl+'F':''}</button>`).join('');$('panoNear').scrollLeft=0;
- selectPano(id)}
-function hidePano(){if(!panoOn)return;panoOn=false;$('panoWrap').hidden=true;if(mzViewer)mzViewer.stopMovement()}
+ if(!walking&&!touring)selectPano(id)}
+function hidePano(){if(!panoOn)return;if(walking&&panoBrg()!==null)W.yaw=wrapA(-panoBrg());$('share').hidden=true;panoOn=false;panoCur=null;$('panoWrap').hidden=true;if(mzViewer)mzViewer.stopMovement()}
 function closePano(){if(history.state&&history.state.pano)history.back();else hidePano()}
-addEventListener('popstate',hidePano);
+// #spot=20 opens a photo, #room=501 flies to a room; also when the address is edited or the forward button is used
+function openHash(){let m;try{m=decodeURIComponent(location.hash).match(/^#(spot|room)=(.+)$/)}catch(e){}if(!m)return false;
+ if(m[1]==='spot'){const p=PANOS.find(p=>spotNo(p)===m[2]);if(!p)return false;history.replaceState({pano:1},'',spotHash(p));if(panoOn&&mzViewer)showPano(p.id);else openPano(p.id);return true}
+ hidePano();if(walking)exitWalk(true);$('q').value='';findRoom(m[2]);return true}
+addEventListener('popstate',()=>{if(!openHash())hidePano()});
 $('panoBack').onclick=closePano;$('panoNear').addEventListener('click',e=>{const b=e.target.closest('button');if(b)showPano(b.dataset.spot)});
 $('panoSpin').onclick=()=>{if(!mzViewer)return;if(mzSpin){mzViewer.stopMovement();mzSpin=null}else{mzSpin=Marzipano.autorotate({yawSpeed:.05,targetPitch:0,targetFov:Math.PI/2});mzViewer.startMovement(mzSpin)}$('panoSpin').setAttribute('aria-pressed',!!mzSpin)};
+
+// ---- share: address and QR code of a spot
+// QR encoder: byte mode, error correction M, versions 3–6 (up to 106 bytes); returns rows of 0/1, or null when the text is too long
+function qrCode(text){const by=[...new TextEncoder().encode(text)],V=[[3,1,44,26],[4,2,32,18],[5,2,43,24],[6,4,27,16]].find(v=>by.length+2<=v[1]*v[2]);if(!V)return null;const [ver,nb,nd,ne]=V,N=17+4*ver;
+ let bits='0100'+by.length.toString(2).padStart(8,'0')+by.map(b=>b.toString(2).padStart(8,'0')).join('')+'0000';const cw=bits.slice(0,bits.length&~7).match(/.{8}/g).map(b=>parseInt(b,2));for(let i=0;cw.length<nb*nd;i++)cw.push(i%2?17:236);
+ const ex=[],lg=[];for(let i=0,x=1;i<255;i++){ex[i]=x;lg[x]=i;x<<=1;if(x>255)x^=285}const mul=(a,b)=>a&&b?ex[(lg[a]+lg[b])%255]:0;
+ let g=[1];for(let i=0;i<ne;i++){const r=Array(g.length+1).fill(0);g.forEach((c,j)=>{r[j]^=c;r[j+1]^=mul(c,ex[i])});g=r}
+ const D=[],E=[];for(let b=0;b<nb;b++){const d=cw.slice(b*nd,b*nd+nd),r=[...d,...Array(ne).fill(0)];for(let i=0;i<nd;i++){const c=r[i];if(c)g.forEach((k,j)=>{r[i+j]^=mul(k,c)})}D.push(d);E.push(r.slice(nd))}
+ const out=[];for(let i=0;i<nd;i++)for(const d of D)out.push(d[i]);for(let i=0;i<ne;i++)for(const e of E)out.push(e[i]);const data=out.map(b=>b.toString(2).padStart(8,'0')).join('')+'0000000';
+ const m=Array.from({length:N},()=>Array(N).fill(-1)),set=(r,c,v)=>{if(r>=0&&c>=0&&r<N&&c<N)m[r][c]=+v};
+ for(const [r,c] of[[3,3],[3,N-4],[N-4,3]])for(let i=-4;i<5;i++)for(let j=-4;j<5;j++){const d=Math.max(Math.abs(i),Math.abs(j));set(r+i,c+j,d!==2&&d!==4)}
+ const al=N-7;for(let i=-2;i<3;i++)for(let j=-2;j<3;j++)set(al+i,al+j,Math.max(Math.abs(i),Math.abs(j))!==1);
+ for(let i=8;i<N-8;i++){m[6][i]=m[i][6]=+(i%2===0)}
+ // format information for level M, mask 0
+ let f=0;for(let i=0;i<10;i++)f=f<<1^((f>>9)*0x537);f=(0<<10|f)^0x5412;for(let i=0;i<15;i++){const v=f>>i&1;if(i<6)set(i,8,v);else if(i<8)set(i+1,8,v);else set(N-15+i,8,v);if(i<8)set(8,N-1-i,v);else if(i<9)set(8,7,v);else set(8,14-i,v)}set(N-8,8,1);
+ let k=0,up=true;for(let c=N-1;c>0;c-=2){if(c===6)c--;for(let i=0;i<N;i++){const r=up?N-1-i:i;for(const x of[c,c-1])if(m[r][x]<0)m[r][x]=+data[k++]^((r+x)%2===0)}up=!up}
+ return m}
+let shName='',shBack=null;
+function openShare(id){const p=panoBy[id],u=spotURL(p),q=qrCode(u),c=$('shQR');shName=p.name;shBack=document.activeElement;$('shName').textContent=p.name;$('shURL').value=u;$('shCopy').textContent='複製網址';c.hidden=$('shSave').hidden=!q;
+ if(q){const n=q.length,s=12,w=(n+8)*s;c.width=c.height=w;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,w,w);g.fillStyle='#000';q.forEach((r,y)=>r.forEach((v,x)=>{if(v)g.fillRect((x+4)*s,(y+4)*s,s,s)}))}
+ $('share').hidden=false;$('shCopy').focus()}
+function closeShare(){$('share').hidden=true;if(shBack)shBack.focus()}
+$('panoShare').onclick=()=>{if(panoCur)openShare(panoCur)};$('shX').onclick=closeShare;$('share').addEventListener('click',e=>{if(e.target===$('share'))closeShare()});
+$('shCopy').onclick=async()=>{let ok=true;try{await navigator.clipboard.writeText($('shURL').value)}catch(e){$('shURL').select();ok=document.execCommand('copy')}$('shCopy').textContent=ok?'已複製':'請手動複製'};
+$('shSave').onclick=()=>{const a=document.createElement('a');a.href=$('shQR').toDataURL('image/png');a.download=shName+' QR.png';a.click()};
+addEventListener('keydown',e=>{if($('share').hidden)return;if(e.code==='Escape')closeShare();e.stopImmediatePropagation()},true);
+// ---- compass, top view
+let dialA=null;function mapDial(){const a=controls.getAzimuthalAngle();if(Math.abs(a-dialA)<.004&&dialA!==null)return;dialA=a;$('bNorth').querySelector('svg').style.transform=`rotate(${a}rad)`}
+function setTop(on){topOn=on;$('bTop').classList.toggle('on',on);$('bTop').setAttribute('aria-pressed',on)}let topOn=false;
+$('bNorth').onclick=()=>{pauseTour();const t=controls.target,d=camera.position.clone().sub(t);flyTo(new THREE.Vector3(t.x,camera.position.y,t.z+Math.max(Math.hypot(d.x,d.z),.02)),t.clone(),.8)};
+$('bTop').onclick=()=>{pauseTour();const t=controls.target.clone(),d=camera.position.distanceTo(t);if(topOn){flyTo(new THREE.Vector3(t.x,t.y+d*.66,t.z+d*.75),t);setTop(false)}else{flyTo(new THREE.Vector3(t.x,t.y+Math.max(d,90),t.z+.02),t);setTop(true)}};
+controls.addEventListener('change',()=>{if(topOn&&!fly&&controls.getPolarAngle()>.15)setTop(false)});
 
 /* ---------- time of day ---------- */
 const TOD=[
@@ -3791,7 +3910,7 @@ const TOD=[
  {sky:'#f08a5d',sun:'#ff9a5a',si:1.6,sp:[-200,65,40],hi:.55,hc:'#ffc2a0',exp:1,night:.3},
  {sky:'#0b1430',sun:'#8aa8ff',si:.35,sp:[-80,150,-90],hi:.22,hc:'#334c88',exp:1.25,night:1}];
 let todI=1;
-function setTOD(i){todI=i;const t=TOD[i];scene.background.set(t.sky);scene.fog.color.set(t.sky);sun.color.set(t.sun);sun.intensity=t.si;sun.position.set(t.sp[0]-25,t.sp[1],t.sp[2]+5);hemi.intensity=t.hi;hemi.color.set(t.hc);renderer.toneMappingExposure=t.exp;
+function setTOD(i){todI=i;const t=TOD[i];cutU.uCutCap.value.set('#8a7b69').multiplyScalar(t.night?1-t.night*.75:1);scene.background.set(t.sky);scene.fog.color.set(t.sky);sun.color.set(t.sun);sun.intensity=t.si;sun.position.set(t.sp[0]-25,t.sp[1],t.sp[2]+5);hemi.intensity=t.hi;hemi.color.set(t.hc);renderer.toneMappingExposure=t.exp;
  litMats.forEach(m=>m.emissiveIntensity=t.night*1.4);lampMat.emissiveIntensity=t.night*3;nightLights.forEach(l=>l.intensity=t.night*1000);
  document.querySelectorAll('#tod button').forEach(b=>b.classList.toggle('on',+b.dataset.t===i))}
 document.querySelectorAll('#tod button').forEach(b=>b.onclick=()=>{setTOD(+b.dataset.t);blip(392+ +b.dataset.t*60)});
@@ -3893,12 +4012,12 @@ function freeSpot(x,z){const ok=(px,pz)=>{const g0=groundH(px);_wo.set(px,g0,pz)
 const WSTART=[[EXB+1.5,26.4,Math.PI/2],[EXB+1.5,26.4,Math.PI/2],[EXB+1.5,26.4,Math.PI/2]];
 function walkTo(f,x,m,yaw){W.pos.set(x,eFL[f],EZS-m);W.yaw=yaw;W.pitch=0;W.vy=0;$('wLoc').textContent=walkLoc(W.pos);document.querySelectorAll('#walkHud [data-f]').forEach(b=>b.classList.toggle('on',+b.dataset.f===f))}
 function startWalk(){buildCollision();camera.near=.1;camera.updateProjectionMatrix();if(typeof stopTour==='function')stopTour();fly=null;walking=true;controls.enabled=false;camera.rotation.order='YXZ';
- document.body.classList.add('walking');document.body.classList.remove('far');$('info').classList.remove('show');camLight.intensity=4}
+ setFloor(0);document.body.classList.add('walking');document.body.classList.remove('far');$('info').classList.remove('show');camLight.intensity=4}
 // walk from the ground at the centre of the current map view, facing the way the camera looks
-function enterWalkAt(){const t=controls.target,dx=t.x-camera.position.x,dz=t.z-camera.position.z;startWalk();const [x,y,z]=freeSpot(t.x,t.z);
+function enterWalkAt(at){const t=at||controls.target,dx=at?at.dx:t.x-camera.position.x,dz=at?at.dz:t.z-camera.position.z;startWalk();const [x,y,z]=freeSpot(t.x,t.z);
  W.pos.set(x,y,z);W.yaw=Math.atan2(-dx,-dz);W.pitch=0;W.vy=0;$('wLoc').textContent=walkLoc(W.pos);document.querySelectorAll('#walkHud [data-f]').forEach(b=>b.classList.remove('on'));blip(660)}
 function enterWalk(f=0){buildCollision();camera.near=.1;camera.updateProjectionMatrix();if(typeof stopTour==='function')stopTour();fly=null;walking=true;controls.enabled=false;camera.rotation.order='YXZ';
- document.body.classList.add('walking');document.body.classList.remove('far');$('info').classList.remove('show');camLight.intensity=4;
+ setFloor(0);document.body.classList.add('walking');document.body.classList.remove('far');$('info').classList.remove('show');camLight.intensity=4;
  const s=WSTART[f];walkTo(f,s[0],s[1],s[2]);blip(660)}
 function exitWalk(noFly){camera.near=1;camera.updateProjectionMatrix();if(!walking)return;walking=false;controls.enabled=true;camera.rotation.order='XYZ';document.body.classList.remove('walking');camLight.intensity=0;W.keys={};W.joy=[0,0];
  if(!noFly){const sy=Math.sin(W.yaw),cy=Math.cos(W.yaw),g=new THREE.Vector3(W.pos.x,W.pos.y+1.5,W.pos.z);controls.target.copy(g);flyTo(new THREE.Vector3(W.pos.x+sy*22,W.pos.y+18,W.pos.z+cy*22),g)}}// pull back above where you stood
@@ -3916,7 +4035,7 @@ function updateWalk(dt){const k=W.keys,turn=(k.ArrowLeft?1:0)-(k.ArrowRight?1:0)
 const WKEYS=new Set(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight']);
 addEventListener('keydown',e=>{if(panoOn){if(e.code==='Escape')closePano();return}if(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA')return;
  if(!walking){if(WKEYS.has(e.code)&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.repeat&&!fly){enterWalkAt();W.keys[e.code]=true;e.preventDefault()}return}// map view: a movement key starts walking on the ground here
- if(e.code==='Escape'){exitWalk();return}W.keys[e.code]=true;if(e.code.startsWith('Arrow')||e.code==='Space')e.preventDefault()});
+ if(e.code==='Escape'){exitWalk();return}if(e.code==='KeyE'&&walkNear){openPano(walkNear.id,-W.yaw);return}W.keys[e.code]=true;if(e.code.startsWith('Arrow')||e.code==='Space')e.preventDefault()});
 addEventListener('keyup',e=>{W.keys[e.code]=false});addEventListener('blur',()=>{W.keys={}});
 renderer.domElement.addEventListener('pointerdown',e=>{if(walking)W.look={id:e.pointerId,x:e.clientX,y:e.clientY}});
 addEventListener('pointermove',e=>{if(!walking||!W.look||W.look.id!==e.pointerId)return;W.yaw-=(e.clientX-W.look.x)*.0045;W.pitch=Math.max(-1.25,Math.min(1.25,W.pitch-(e.clientY-W.look.y)*.0045));W.look.x=e.clientX;W.look.y=e.clientY});
@@ -3936,9 +4055,9 @@ window.__key=(code,on)=>{W.keys[code]=on};window.__loc=()=>walkLoc(W.pos);window
 /* ---------- animation ---------- */
 const occRay=new THREE.Raycaster();const clock=new THREE.Clock();let T=0,ballHoop=0,bbClock=0,vbT=0,frame=0;
 function ease(x){return x<.5?2*x*x:1-(-2*x+2)**2/2}
-function animate(){requestAnimationFrame(animate);if(panoOn)return;pinGroup.visible=pinsOn&&!walking;const dt=Math.min(clock.getDelta(),.05);frame++;
+function animate(){requestAnimationFrame(animate);if(panoOn)return;pinGroup.visible=pinsOn;if(frame%8===0)walkPins();const dt=Math.min(clock.getDelta(),.05);frame++;
  if(fly){fly.t+=dt/fly.dur;const k=ease(Math.min(fly.t,1));camera.position.lerpVectors(fly.p0,fly.p1,k);controls.target.lerpVectors(fly.t0,fly.t1,k);if(fly.t>=1)fly=null}
- if(walking)updateWalk(dt);else controls.update();
+ if(walking)updateWalk(dt);else{controls.update();mapDial()}
  const now=new Date();const sec=now.getSeconds()+now.getMilliseconds()/1000,mn=now.getMinutes()+sec/60,hr=(now.getHours()%12)+mn/60;
  sHand.rotation.z=-sec/60*Math.PI*2;mHand.rotation.z=-mn/60*Math.PI*2;hHand.rotation.z=-hr/12*Math.PI*2;
  if(!paused){T+=dt;
@@ -3968,7 +4087,7 @@ function animate(){requestAnimationFrame(animate);if(panoOn)return;pinGroup.visi
  }
  for(const p of people){if(p.jump>0){p.jump-=dt*1.8;p.g.position.y=p.base+Math.sin(Math.max(p.jump,0)*Math.PI)*1.1;p.la.rotation.x=p.ra.rotation.x=-2.8}
   if(p.bubbleT>0){p.bubbleT-=dt;if(p.bubbleT<=0&&p.bubble){p.g.remove(p.bubble);p.bubble=null}}}
- if(frame%6===0||fly)for(const o of roomLabels){_v.copy(camera.position).sub(o.position);let vis=_v.dot(o.userData.n)>0;
+ if(frame%6===0||fly)for(const o of roomLabels){if(floorSel){o.visible=o.userData.floor===floorSel;continue}_v.copy(camera.position).sub(o.position);let vis=_v.dot(o.userData.n)>0;
   if(vis&&!document.body.classList.contains('far')){const L=_v.length();if(L>115)vis=false;else{occRay.set(o.position.clone().addScaledVector(o.userData.n,.2),_v.normalize());occRay.far=L;vis=occRay.intersectObjects(occluders,false).length===0}}
   o.visible=vis||o.element.classList.contains('hit')}
  if(frame%6===3||fly)for(const o of areaLabels){_v.copy(camera.position).sub(o.position);const L=_v.length();occRay.set(o.position,_v.normalize());occRay.far=L;o.visible=occRay.intersectObjects(occluders,false).length===0}
@@ -3983,6 +4102,7 @@ window.__view=(p,g)=>{fly=null;camera.position.set(...p);controls.target.set(...
 animate();
 document.body.classList.add('far');
 setTimeout(()=>{$('load').style.opacity=0;setTimeout(()=>$('load').remove(),700)},300);
+{const go=location.hash;if(go.length>1){const u=location.pathname+location.search;history.replaceState(null,'',u);history.pushState({pano:1},'',go);if(!openHash())history.replaceState(null,'',u);else if(go.startsWith('#room'))history.replaceState(null,'',go)}}
 setTimeout(()=>{const h=$('hint');if(h)h.remove()},9000);
 </script>
 </body>
