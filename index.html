@@ -57,7 +57,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-of
 #list button{display:flex;width:100%;align-items:center;gap:8px;text-align:left;min-height:36px;padding:4px 8px;border:0;border-radius:8px;background:none;color:#e8f3ee;font-size:14px}
 #list button:hover{background:rgba(255,255,255,.1)}#list button.on{background:var(--g2)}
 #list button i{margin-left:auto;font-style:normal;font-size:12px;color:#bfe8cf;white-space:nowrap}
-#list button.spot:before{content:"";width:9px;height:9px;border-radius:50%;background:#e4572e;flex:none;box-shadow:0 0 0 2px #fff}
+#list button.spot:before{content:"";width:9px;height:9px;border-radius:50%;background:#1f7a45;flex:none;box-shadow:0 0 0 2px #fff}
 #list p{padding:8px;font-size:13px;color:#dfe}
 #info .shot{display:block;width:100%;height:150px;object-fit:cover;border-radius:10px;margin:8px 0;background:#0b1a12}
 #info .go{width:100%;min-height:46px;border:0;border-radius:10px;background:var(--acc);color:#1b1300;font-weight:700;font-size:15px;margin-bottom:8px}
@@ -105,6 +105,10 @@ body.walking #side{display:none}
 .bubble{font-size:13px;color:#10231a;background:#fff;padding:5px 10px;border-radius:12px;white-space:nowrap;box-shadow:0 3px 8px rgba(0,0,0,.35);position:relative;font-weight:500}
 .bubble:after{content:"";position:absolute;left:50%;bottom:-6px;margin-left:-6px;border:6px solid transparent;border-top-color:#fff;border-bottom:0}
 .hide-rooms .room{display:none}
+.badge{padding:0;border:0;background:none;font:inherit;pointer-events:none}
+.badge span{display:flex;align-items:center;gap:5px;height:30px;padding:0 5px 0 9px;border-radius:15px;background:#fff;color:#14532d;border:2px solid #14532d;font-size:13px;font-weight:700;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.35);transition:transform .2s}
+.badge svg{width:17px;height:14px;fill:currentColor}.badge b{min-width:20px;padding:0 5px;border-radius:10px;background:#14532d;color:#fff;font-size:12px;line-height:20px;text-align:center}
+.badge.hot span,.badge:focus-visible span{background:var(--acc)}
 .lbl.tree{font-size:11.5px;font-weight:700;background:rgba(255,214,10,.92);color:#2a2000;padding:2px 7px;border-color:rgba(0,0,0,.25)}
 .chip{display:inline-block;font-size:11px;font-weight:700;color:#10231a;padding:1px 7px;border-radius:9px;margin-right:4px}
 #load{position:fixed;inset:0;background:radial-gradient(circle at 50% 40%,#1f7a45,#0b1a12);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:20;transition:opacity .6s;text-align:center;padding:20px}
@@ -3669,9 +3673,11 @@ renderer.domElement.addEventListener('pointerdown',e=>{downXY=[e.clientX,e.clien
 renderer.domElement.addEventListener('pointerup',e=>{if(!downXY)return;const d=Math.hypot(e.clientX-downXY[0],e.clientY-downXY[1]);downXY=null;if(d>6)return;
  ptr.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);ray.setFromCamera(ptr,camera);
  if(treeEdit&&!walking){const pl=new THREE.Plane(new THREE.Vector3(0,1,0),0);let p=ray.ray.intersectPlane(pl,new THREE.Vector3());for(let k=0;k<4&&p;k++){pl.constant=-groundH(p.x);p=ray.ray.intersectPlane(pl,new THREE.Vector3())}if(p)treeEditTo(+p.x.toFixed(2),+p.z.toFixed(2));return}
- if(!walking&&pinGroup.visible){const s=ray.intersectObjects(pinGroup.children,false).sort((a,b)=>b.object.renderOrder-a.object.renderOrder||a.distance-b.distance)[0];if(s){selectPano(s.object.userData.pano);return}}
+ const pin=pinAt(e.clientX,e.clientY,e.pointerType!=='mouse');if(pin){pin.a?openArea(pin.a.k):selectPano(pin.p.id);return}
  const hit=ray.intersectObjects(pickables,true)[0];if(!hit)return;const u=hit.object.userData;
  if(u.person)talk(u.person);else if(u.ball){blip(660)}else if(u.tree!==undefined&&!walking)showTree(u.tree);else if(u.plant!==undefined&&!walking)showPlant(u.plant);else if(u.building&&!walking)showBuilding(u.building)});
+renderer.domElement.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||e.buttons)return;const h=pinAt(e.clientX,e.clientY),p=h&&h.p||null;renderer.domElement.style.cursor=h?'pointer':'';
+ for(const a of areas)a.el.classList.toggle('hot',!!h&&h.a===a);if(p!==pinHot){pinHot=p;pinGroup.userData.paint()}});
 function talk(p){p.jump=1;if(p.bubble){p.g.remove(p.bubble)}
  const line=p.role==='老師'?'各位同學早安！今天也要認真學習喔！':p.role==='警衛'?'上下學注意安全，慢慢走！':p.role==='校長'?'歡迎來到復興國小！':p.role==='幼兒園小朋友'?'老鷹來了～快跑！':lines[(Math.random()*lines.length)|0];
  const d=document.createElement('div');d.className='bubble';d.textContent=line;p.bubble=new CSS2DObject(d);p.bubble.position.set(0,2.4,0);p.g.add(p.bubble);p.bubbleT=3;
@@ -3720,7 +3726,7 @@ function goRoom(found){if(lastHit)lastHit.element.classList.remove('hit');found.
 /* ---------- camera fly & tour ---------- */
 let fly=null;
 function flyTo(pos,tgt,dur=1.6){if(walking)exitWalk(true);fly={p0:camera.position.clone(),t0:controls.target.clone(),p1:pos,t1:tgt,t:0,dur}}
-$('bHome').onclick=()=>{stopTour();flyTo(HOME.pos.clone(),HOME.tgt.clone());$('info').classList.remove('show')};
+$('bHome').onclick=()=>{stopTour();panoSel=null;pinGroup.userData.paint();renderList();flyTo(HOME.pos.clone(),HOME.tgt.clone());$('info').classList.remove('show')};
 const stops=[
  {n:'正門・復興路',t:'正門前是一片鋪面前庭：左側的通學步道沿 42 巷伴著花崗石矮牆與 S 形綠籬，轉角是圓弧花台，正門旁是棕色木柵欄、不鏽鋼小門與校名石柱，中央藍色折疊門，右側矮牆上有 FU-SHING 立體招牌，再往北是雙層綠籬、洗石子小徑與老榕樹。進門是停車場，直通東棟入口塔下的穿堂，兩側各有一塊草坪。',p:[117,9,4],g:[72,4,4]},
  {n:'東棟彩繪大樓',t:'東棟正面滿版彩繪：鱷魚、長頸鹿、恐龍與彩虹光芒。中央入口塔頂樑寫著「屏東縣屏東市 復興國民小學」，一樓穿堂通往中庭；前方看板顯示太陽光電即時發電量。',p:[100,16,1],g:[46,7,1]},
@@ -3790,11 +3796,41 @@ const PANOS=[
 ["15-_","幼兒園・辦公室小門","k",-17.5,32,0,null,0.2,1,0.281,0.269,1.337,[["14-_",-0.141,0.685]]]
 ].map(a=>({id:a[0],name:a[1],grp:a[2],x:a[3],z:a[4],fl:a[5],y:a[6]===null?groundH(a[3]):a[6],from:[a[7],a[8]],yaw:a[9],pitch:a[10],fov:a[11],links:a[12]})),panoBy=Object.fromEntries(PANOS.map(p=>[p.id,p]));
 let panoOn=false,pinsOn=true,panoSel=null;const pinGroup=new THREE.Group();scene.add(pinGroup);
-{const tex=on=>canvasTex(128,160,(g,w,h)=>{g.clearRect(0,0,w,h);g.beginPath();g.moveTo(64,154);g.lineTo(34,104);g.arc(64,62,54,2.25,.89);g.closePath();g.fillStyle=on?'#f2b705':'#e4572e';g.fill();g.lineWidth=8;g.strokeStyle='#fff';g.stroke();
-  g.fillStyle=on?'#1b1300':'#fff';g.font='900 42px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('360',64,64)});
+// Every spot belongs to one area. Far away an area is a single badge (HTML, 分區徽章); close up it opens into one small camera dot per spot.
+// name, badge x,y,z, direction to fly in from (dx, dz) and how steeply to look down
+const PAREA={g:['校門前庭',78,3,8,.5,1,.8],c:['中庭',2,3,-4,0,1,1.05],e:['東棟',44,15,-14,1,.5,.6],l:['圖書室',46,10,22,1,.2,.45],s:['南棟',2,14,24,0,-1,.75],n:['北棟・西棟',-30,15,-22,.8,1,.7],f:['運動場',-88,3,-6,.4,1,.8],k:['幼兒園',-28,4,38,.2,1,.7]};
+const CAM_PATH='M9 3 7.2 5H4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3.2L15 3zm3 5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9z';
+const areas=Object.entries(PAREA).map(([k,[name,x,y,z,dx,dz,pitch]])=>{const ps=PANOS.filter(p=>p.grp===k),c=new THREE.Box3().setFromPoints(ps.map(p=>new THREE.Vector3(p.x,p.y,p.z))).getCenter(new THREE.Vector3());
+ const r=Math.max(...ps.map(p=>Math.hypot(p.x-c.x,p.z-c.z))),d=document.createElement('button');d.className='badge';d.setAttribute('aria-label',`${name}，${ps.length} 個 360 實景`);
+ d.innerHTML=`<span><svg viewBox="2 3 20 17" aria-hidden="true"><path fill-rule="evenodd" d="${CAM_PATH}"/></svg>${name}<b>${ps.length}</b></span>`;d.onclick=()=>openArea(k);
+ const o=new CSS2DObject(d);o.position.set(x,y,z);o.renderOrder=5;o.visible=false;scene.add(o);
+ return{k,name,ps,c,far:Math.max(60,r*2.6),dir:new THREE.Vector3(dx,0,dz).normalize().multiplyScalar(Math.cos(pitch)).setY(Math.sin(pitch)),o,el:d,open:false,off:[0,0]}});
+const NUDGE=[];for(let x=-80;x<=80;x+=20)for(let y=-54;y<=54;y+=9)NUDGE.push([x,y]);NUDGE.sort((a,b)=>Math.hypot(...a)-Math.hypot(...b));
+let pinHot=null;
+{const tex=on=>canvasTex(128,128,(g,w,h)=>{g.clearRect(0,0,w,h);g.beginPath();g.arc(64,64,56,0,7);g.fillStyle=on?'#f2b705':'#fff';g.fill();g.lineWidth=9;g.strokeStyle='#14532d';g.stroke();
+  g.translate(64,64);g.scale(3.1,3.1);g.translate(-12,-11.5);g.fillStyle='#14532d';g.fill(new Path2D(CAM_PATH),'evenodd')});
  const mk=t=>new THREE.SpriteMaterial({map:t,sizeAttenuation:false,depthTest:false,depthWrite:false,fog:false,toneMapped:false});const m0=mk(tex(false)),m1=mk(tex(true));
- for(const p of PANOS){const s=new THREE.Sprite(m0);s.center.set(.5,.04);s.position.set(p.x,p.y+(p.fl?1.2:.4),p.z);s.renderOrder=30;s.userData.pano=p.id;p.pin=s;pinGroup.add(s)}
- pinGroup.userData.paint=()=>{const k=innerWidth<=820?.034:.042;for(const p of PANOS){const on=p===panoSel;p.pin.material=on?m1:m0;p.pin.renderOrder=on?31:30;p.pin.scale.set(k*.8*(on?1.5:1),k*(on?1.5:1),1)}};pinGroup.userData.paint()}
+ for(const p of PANOS){const s=new THREE.Sprite(m0);s.position.set(p.x,p.y+(p.fl?1.2:1.6),p.z);s.visible=false;s.userData.pano=p.id;p.pin=s;pinGroup.add(s)}
+ // sizes are in screen pixels whatever the window height: 22 px, 34 px under the mouse or when selected
+ pinGroup.userData.paint=()=>{const px=2*Math.tan(camera.fov*Math.PI/360)/innerHeight;for(const p of PANOS){const on=p===panoSel,k=(on||p===pinHot?34:22)*px;p.pin.material=on?m1:m0;p.pin.renderOrder=on?32:p===pinHot?31:30;p.pin.scale.set(k,k,1)}};pinGroup.userData.paint()}
+// which areas are open, and which dots a building hides. Indoor spots are tested from the outside of the wall they look through.
+function updatePins(){const show=pinsOn&&!walking;pinGroup.visible=show;
+ for(const a of areas){const d=camera.position.distanceTo(a.c);a.open=d<a.far*(narrow()?1.6:1)*(a.open?1.08:1);a.o.visible=show&&!a.open;
+  if(show)for(const p of a.ps){let v=p===panoSel;if(!v&&a.open){const o=p.pin.position.clone();if(p.fl)o.add(_v.set(p.from[0],0,p.from[1]).normalize().multiplyScalar(p.grp==='l'?9:3));_v.copy(camera.position).sub(o);const L=_v.length();occRay.set(o,_v.normalize());occRay.far=L;v=occRay.intersectObjects(occluders,false).length===0}p.pin.visible=v}}
+ // badges cover neither each other nor the red building names: move a badge to the nearest free place (at most about 90 px away)
+ const w=innerWidth/2,h=innerHeight/2,at=(o,a)=>{_v.copy(o.position).project(camera);return{a,z:_v.z,x:_v.x*w,y:-_v.y*h,W:o.element.offsetWidth||110}},on=b=>b.z<1;
+ const names=areaLabels.filter(o=>o.visible&&o.element.classList.contains('big')).map(o=>at(o)).filter(on),bs=areas.filter(a=>a.o.visible).map(a=>at(a.o,a)).filter(on).sort((p,q)=>p.y-q.y);
+ const put=[...names];for(const b of bs){const free=([dx,dy])=>!put.some(c=>Math.abs(c.x-b.x-dx)<(c.W+b.W)/2+4&&Math.abs(c.y-b.y-dy)<34),was=b.a.off;
+  const off=[NUDGE[0],was,...NUDGE].find(free)||NUDGE[0];b.x+=off[0];b.y+=off[1];put.push(b);if(off[0]!==was[0]||off[1]!==was[1]){b.a.off=off;b.a.el.firstChild.style.transform=`translate(${off[0]}px,${off[1]}px)`}}}
+// badge or dot at a screen position; the reach is wider for fingers than the dot itself
+function pinAt(x,y,touch){if(!pinsOn||walking)return null;const m=touch?7:0;
+ for(const a of areas)if(a.o.visible){const r=a.el.firstChild.getBoundingClientRect();if(r.width&&x>=r.left-m&&x<=r.right+m&&y>=r.top-m&&y<=r.bottom+m)return{a}}
+ let best=null,bd=touch?24:15;for(const p of PANOS)if(p.pin.visible){_v.copy(p.pin.position).project(camera);if(_v.z>1)continue;const d=Math.hypot((_v.x+1)*innerWidth/2-x,(1-_v.y)*innerHeight/2-y);if(d<bd){bd=d;best=p}}
+ return best&&{p:best}}
+function openArea(k){const a=areas.find(a=>a.k===k);stopTour();clearTreeMarks();panoSel=null;pinGroup.userData.paint();renderList();
+ showInfo(`<h3>${a.name}</h3><p>${a.ps.length} 個 360 實景，點地圖上的圓點或下方名稱</p><div class="floor"><div class="rooms">${a.ps.map(p=>`<button data-spot="${p.id}">${p.name}${p.fl?' '+p.fl+'F':''}</button>`).join('')}</div></div>`);
+ const D=a.far*(narrow()?1.45:.88),t=a.c.clone();if(narrow())t.addScaledVector(_v.copy(a.dir).setY(0).normalize(),D*.12); // on phones the panel covers the lower half
+ flyTo(t.clone().addScaledVector(a.dir,D),t)}
 const panoPlace=p=>PGROUP[p.grp]+(p.fl?`・${p.fl}F`:'・戶外／地面'),panoTile=(p,yaw=p.yaw)=>P360+'tiles/'+p.id+'/1/'+(Math.abs(yaw)<.785?'f':Math.abs(yaw)>2.356?'b':yaw>0?'r':'l')+'/0/0.jpg';
 function selectPano(id){const p=panoBy[id];stopTour();clearTreeMarks();panoSel=p;pinGroup.userData.paint();if(!pinsOn)$('bPins').click();
  showInfo(`<h3>${p.name}</h3><p>${panoPlace(p)}</p><img class="shot" alt="${p.name}實景預覽" src="${panoTile(p)}" onerror="this.remove()"><button class="go" data-pano="${id}">進入 360° 實景</button>`+(p.links.length?`<div class="floor"><em>可前往</em><div class="rooms">${[...new Set(p.links.map(l=>l[0]))].map(t=>`<button data-spot="${t}">${panoBy[t].name}</button>`).join('')}</div></div>`:''));
@@ -3994,7 +4030,7 @@ window.__key=(code,on)=>{W.keys[code]=on};window.__loc=()=>walkLoc(W.pos);window
 /* ---------- animation ---------- */
 const occRay=new THREE.Raycaster();const clock=new THREE.Clock();let T=0,ballHoop=0,bbClock=0,vbT=0,frame=0;
 function ease(x){return x<.5?2*x*x:1-(-2*x+2)**2/2}
-function animate(){requestAnimationFrame(animate);if(panoOn||planOn)return;pinGroup.visible=pinsOn&&!walking;const dt=Math.min(clock.getDelta(),.05);frame++;
+function animate(){requestAnimationFrame(animate);if(panoOn||planOn)return;const dt=Math.min(clock.getDelta(),.05);frame++;
  if(fly){fly.t+=dt/fly.dur;const k=ease(Math.min(fly.t,1));camera.position.lerpVectors(fly.p0,fly.p1,k);controls.target.lerpVectors(fly.t0,fly.t1,k);if(fly.t>=1)fly=null}
  if(walking)updateWalk(dt);else controls.update();
  const now=new Date();const sec=now.getSeconds()+now.getMilliseconds()/1000,mn=now.getMinutes()+sec/60,hr=(now.getHours()%12)+mn/60;
@@ -4030,6 +4066,7 @@ function animate(){requestAnimationFrame(animate);if(panoOn||planOn)return;pinGr
   if(vis&&!document.body.classList.contains('far')){const L=_v.length();if(L>115)vis=false;else{occRay.set(o.position.clone().addScaledVector(o.userData.n,.2),_v.normalize());occRay.far=L;vis=occRay.intersectObjects(occluders,false).length===0}}
   o.visible=vis||o.element.classList.contains('hit')}
  if(frame%6===3||fly)for(const o of areaLabels){_v.copy(camera.position).sub(o.position);const L=_v.length();occRay.set(o.position,_v.normalize());occRay.far=L;o.visible=occRay.intersectObjects(occluders,false).length===0}
+ if(frame%6===1||fly||pinGroup.visible!==(pinsOn&&!walking))updatePins();
  renderer.render(scene,camera);labelR.render(scene,camera);
  if(frame%2===0)drawRadar();
 }
