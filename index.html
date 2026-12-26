@@ -99,6 +99,8 @@ body.walking #side{display:none}
 #tour b{color:var(--acc)}
 .lbl{font-size:13px;font-weight:700;color:#fff;background:rgba(20,83,45,.9);padding:3px 9px;border-radius:8px;white-space:nowrap;border:1px solid rgba(255,255,255,.35);box-shadow:0 2px 6px rgba(0,0,0,.35)}
 .lbl.big{font-size:15px;background:rgba(192,57,43,.92)}
+.lbl.place{font-size:15px;background:rgba(29,78,137,.94)}
+#labels>.lbl,.badge{transition:translate .2s}
 .lbl.area{background:rgba(16,35,26,.78);font-weight:500}
 .room{font-size:10.5px;font-weight:500;color:#10231a;background:rgba(255,248,220,.92);padding:1px 5px;border-radius:4px;white-space:nowrap;border:1px solid rgba(0,0,0,.2);transition:transform .2s}
 .room.hit{background:var(--acc);transform:scale(1.6);font-weight:900;box-shadow:0 0 0 3px rgba(242,183,5,.5)}
@@ -106,7 +108,7 @@ body.walking #side{display:none}
 .bubble:after{content:"";position:absolute;left:50%;bottom:-6px;margin-left:-6px;border:6px solid transparent;border-top-color:#fff;border-bottom:0}
 .hide-rooms .room{display:none}
 .badge{padding:0;border:0;background:none;font:inherit;pointer-events:none}
-.badge span{display:flex;align-items:center;gap:5px;height:30px;padding:0 5px 0 9px;border-radius:15px;background:#fff;color:#14532d;border:2px solid #14532d;font-size:13px;font-weight:700;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.35);transition:transform .2s}
+.badge span{display:flex;align-items:center;gap:5px;height:30px;padding:0 5px 0 9px;border-radius:15px;background:#fff;color:#14532d;border:2px solid #14532d;font-size:13px;font-weight:700;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.35)}
 .badge svg{width:17px;height:14px;fill:currentColor}.badge b{min-width:20px;padding:0 5px;border-radius:10px;background:#14532d;color:#fff;font-size:12px;line-height:20px;text-align:center}
 #pinTip{position:fixed;left:0;top:0;width:176px;z-index:4;padding:6px;border-radius:12px;background:#fff;color:#14532d;font-size:13px;font-weight:700;line-height:1.35;box-shadow:0 4px 14px rgba(0,0,0,.45);pointer-events:none;visibility:hidden}
 #pinTip.show{visibility:visible}#pinTip img{display:block;width:100%;height:92px;object-fit:cover;border-radius:8px;margin-bottom:5px;background:#dfe8e2}#pinTip small{font-weight:500;color:#4b6355}
@@ -356,7 +358,7 @@ const polyPlane=(pts,m,y)=>{const sh=new THREE.Shape(pts.map(([x,z])=>new THREE.
 plane(8,320,asphalt,-150,30,0.03);
 // 興安街 / 復興路376巷
 plane(7,110,asphalt,10,105,0.03);plane(7,110,asphalt,62,105,0.03);
-label('復興路',109,2,-70,'lbl area');label('建興南路 42 巷',46,2,41,'lbl area');label('建興南路',-95,2,92,'lbl area');label('建興南路 50 巷',-150,2,-20,'lbl area');label('興安街',10,2,80,'lbl area');label('復興路 376 巷',62,2,85,'lbl area');
+label('復興路',109,2,-70,'lbl area road');label('建興南路 42 巷',46,2,41,'lbl area road');label('建興南路',-95,2,92,'lbl area road');label('建興南路 50 巷',-150,2,-20,'lbl area');label('興安街',10,2,80,'lbl area');label('復興路 376 巷',62,2,85,'lbl area');
 // campus surfaces
 holedPlane(-38.6,37.8,-18+NSH,19,.04,paving);// courtyard
 // interlocking pavers in front of the 北棟 steps (photos): grey / white bands in nested squares with red squares, a concrete curb along the lawn
@@ -390,7 +392,7 @@ function stadiumShape(R,H){const s=new THREE.Shape();s.moveTo(R,-H);s.lineTo(R,H
  const f=new THREE.Mesh(new THREE.ShapeGeometry(stadiumShape(TR.Ri,TR.H),48),M('#4f9a3c'));f.rotation.x=-Math.PI/2;f.position.set(TR.cx,.07,TR.cz);f.receiveShadow=true;scene.add(f);
  for(let k=1;k<4;k++){const r=TR.Ri+k*1.6;const pts=stadiumShape(r,TR.H).getPoints(60).map(p=>new THREE.Vector3(p.x+TR.cx,.09,-p.y+TR.cz));scene.add(new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:'#f3e9e2'})))}
  plane(TR.Ro-TR.Ri,.25,lineW,TR.cx+(TR.Ri+TR.Ro)/2,TR.cz-5,0.1);}
-label('運動場（PU 跑道）',TR.cx,3,TR.cz,'lbl big');
+label('運動場（PU 跑道）',TR.cx,3,TR.cz,'lbl place');
 function stadiumPos(s,R){const H=TR.H,P=4*H+2*Math.PI*R;s=((s%P)+P)%P;let x,z;
  if(s<2*H){x=R;z=-H+s}else if(s<2*H+Math.PI*R){const a=(s-2*H)/R;x=R*Math.cos(a);z=H+R*Math.sin(a)}
  else if(s<4*H+Math.PI*R){x=-R;z=H-(s-2*H-Math.PI*R)}else{const a=(s-4*H-Math.PI*R)/R;x=-R*Math.cos(a);z=-H-R*Math.sin(a)}
@@ -2752,7 +2754,7 @@ const GZ=2.2,GX=92,gateDoors=[];
  for(const side of[-1,1]){const g=new THREE.Group();for(let k=0;k<=24;k++){const sl=new THREE.Mesh(new THREE.BoxGeometry(.06,1.6,.06),blue);sl.position.set(0,.95,-side*k*.24);g.add(sl);if(k%2===0&&k<24){const x1=new THREE.Mesh(new THREE.BoxGeometry(.04,.04,.34),blue);x1.position.set(0,.5,-side*(k*.24+.12));x1.rotation.x=.6;g.add(x1);const x2=x1.clone();x2.rotation.x=-.6;x2.position.y=1.4;g.add(x2)}}
   g.position.set(GX,0,GZ+side*5.9);scene.add(g);gateDoors.push({m:g})}
 } // (the FU-SHING wall is built with the 前庭)
-label('正門（復興路）',GX+2,8,GZ,'lbl big');
+label('正門（復興路）',GX+2,8,GZ,'lbl place');
 box(8,2.4,5,M('#7f8c8d'),86,1.2,-45);label('垃圾場',86,4,-45,'lbl area');
 label('後門',-140,3,-44,'lbl area');label('停車場',76,2,GZ+1.4,'lbl area');
 // clock on 愛悅樓 red stair panel
@@ -3810,7 +3812,7 @@ const areas=Object.entries(PAREA).map(([k,[name,x,y,z,dx,dz,pitch]])=>{const ps=
  const r=Math.max(...ps.map(p=>Math.hypot(p.x-c.x,p.z-c.z))),d=document.createElement('button');d.className='badge';d.setAttribute('aria-label',`${name}，${ps.length} 個 360 實景`);
  d.innerHTML=`<span><svg viewBox="2 3 20 17" aria-hidden="true"><path fill-rule="evenodd" d="${CAM_PATH}"/></svg>${name}<b>${ps.length}</b></span>`;d.onclick=()=>openArea(k);
  const o=new CSS2DObject(d);o.position.set(x,y,z);o.renderOrder=5;o.visible=false;scene.add(o);
- return{k,name,ps,c,far:Math.max(60,r*2.6),dir:new THREE.Vector3(dx,0,dz).normalize().multiplyScalar(Math.cos(pitch)).setY(Math.sin(pitch)),o,el:d,open:false,off:[0,0]}});
+ return{k,name,ps,c,far:Math.max(60,r*2.6),dir:new THREE.Vector3(dx,0,dz).normalize().multiplyScalar(Math.cos(pitch)).setY(Math.sin(pitch)),o,el:d,open:false}});
 const NUDGE=[];for(let x=-80;x<=80;x+=20)for(let y=-54;y<=54;y+=9)NUDGE.push([x,y]);NUDGE.sort((a,b)=>Math.hypot(...a)-Math.hypot(...b));
 let pinHot=null,hotList=false,floorSel=null; // floorSel: null = no switch in use, 0 = whole building, 1-3 = that floor
 // 東棟 and 圖書室 share one building, so their panel has a floor switch; it only filters while that panel is open
@@ -3837,12 +3839,23 @@ function updatePins(){const show=pinsOn&&!walking,fl=floorOn();pinGroup.visible=
  for(const a of areas){const d=camera.position.distanceTo(a.c);a.open=d<a.far*(narrow()?1.6:1)*(a.open?1.08:1);a.o.visible=show&&!a.open;
   if(fl!==null&&a.k==='l'){const e=areas.find(b=>b.k==='e');a.open=e.open&&(!fl||fl===2);a.o.visible=show&&!e.open}
   if(show)for(const p of a.ps){let v=p===panoSel||hotList&&p===pinHot;if(!v&&a.open&&!(fl&&inEast(p)&&pinFloor(p)!==fl)){const o=p.pin.position.clone();if(p.fl)o.add(_v.set(p.from[0],0,p.from[1]).normalize().multiplyScalar(p.grp==='l'?9:3));_v.copy(camera.position).sub(o);const L=_v.length();occRay.set(o,_v.normalize());occRay.far=L;v=occRay.intersectObjects(occluders,false).length===0}p.pin.visible=v}}
- // badges cover neither each other nor the red building names: move a badge to the nearest free place (at most about 90 px away)
- const w=innerWidth/2,h=innerHeight/2,at=(o,a)=>{_v.copy(o.position).project(camera);return{a,z:_v.z,x:_v.x*w,y:-_v.y*h,W:o.element.offsetWidth||110}},on=b=>b.z<1;
- const names=areaLabels.filter(o=>o.visible&&o.element.classList.contains('big')).map(o=>at(o)).filter(on),bs=areas.filter(a=>a.o.visible).map(a=>at(a.o,a)).filter(on).sort((p,q)=>p.y-q.y);
- const put=[...names];if(hotList&&pinHot.pin.visible){_v.copy(pinHot.pin.position).project(camera);if(_v.z<1)put.push({x:_v.x*w,y:-_v.y*h,W:36})} // keep the lit dot uncovered
- for(const b of bs){const free=([dx,dy])=>!put.some(c=>Math.abs(c.x-b.x-dx)<(c.W+b.W)/2+4&&Math.abs(c.y-b.y-dy)<34),was=b.a.off;
-  const off=[NUDGE[0],was,...NUDGE].find(free)||NUDGE[0];b.x+=off[0];b.y+=off[1];put.push(b);if(off[0]!==was[0]||off[1]!==was[1]){b.a.off=off;b.a.el.firstChild.style.transform=`translate(${off[0]}px,${off[1]}px)`}}}
+ layoutLabels()}
+// One layout for the names and the badges, most important first; whatever comes later moves to the nearest free place.
+// Building names, 運動場, 正門 and the badges always stay; roads and the other facilities give way when there is no room.
+const FACILITY_NEAR=130; // metres from the camera within which the small facilities and lanes are named
+function layoutLabels(){const w=innerWidth/2,h=innerHeight/2,put=[],box=(v,W,H)=>{_v.copy(v).project(camera);return _v.z<1?{x:_v.x*w,y:-_v.y*h,W,H}:null};
+ const place=(o,reach,must)=>{const u=o.userData,el=o.element,W=u.W=el.offsetWidth||u.W||el.textContent.length*14+20,H=u.H=el.offsetHeight||u.H||26,b=box(o.position,W,H);if(!b)return;
+  const was=u.off||NUDGE[0],gap=must||o.visible?3:9,free=([dx,dy])=>Math.hypot(dx,dy)<=reach&&!put.some(c=>Math.abs(c.x-b.x-dx)<(c.W+W)/2+gap&&Math.abs(c.y-b.y-dy)<(c.H+H)/2+gap);
+  const off=[NUDGE[0],was,...NUDGE].find(free)||(must?NUDGE[0]:null);o.visible=!!off;if(!off)return;
+  b.x+=off[0];b.y+=off[1];put.push(b);if(off!==was){u.off=off;el.style.translate=`${off[0]}px ${off[1]}px`}};
+ const is=(o,c)=>o.element.classList.contains(c),tier=o=>is(o,'big')?0:is(o,'place')?1:is(o,'road')?2:3,t=[[],[],[],[]];
+ for(const o of areaLabels){const k=tier(o),d=camera.position.distanceTo(o.position);if(o.userData.hid||k===3&&d>FACILITY_NEAR*(o.visible?1.06:1))o.visible=false;else{if(k<2)o.visible=true;t[k].push(o)}}
+ for(const o of t[0])place(o,40,true);
+ if(hotList&&pinHot.pin.visible){const b=box(pinHot.pin.position,36,36);if(b)put.push(b)} // keep the lit dot uncovered
+ if(pinGroup.visible)for(const p of PANOS)if(p.pin.visible){const b=box(p.pin.position,24,24);if(b)put.push(b)}
+ for(const o of t[1])place(o,40,true);
+ for(const a of areas.filter(a=>a.o.visible).sort((p,q)=>q.o.position.y-p.o.position.y))place(a.o,97,true);
+ for(const o of t[2])place(o,60);for(const o of t[3].sort((p,q)=>camera.position.distanceTo(p.position)-camera.position.distanceTo(q.position)))place(o,45)}
 // badge or dot at a screen position; the reach is wider for fingers than the dot itself
 function pinAt(x,y,touch){if(!pinsOn||walking)return null;const m=touch?7:0;
  for(const a of areas)if(a.o.visible){const r=a.el.firstChild.getBoundingClientRect();if(r.width&&x>=r.left-m&&x<=r.right+m&&y>=r.top-m&&y<=r.bottom+m)return{a}}
@@ -4088,7 +4101,7 @@ function animate(){requestAnimationFrame(animate);if(panoOn||planOn)return;const
  if(frame%6===0||fly)for(const o of roomLabels){_v.copy(camera.position).sub(o.position);let vis=_v.dot(o.userData.n)>0;
   if(vis&&!document.body.classList.contains('far')){const L=_v.length();if(L>115)vis=false;else{occRay.set(o.position.clone().addScaledVector(o.userData.n,.2),_v.normalize());occRay.far=L;vis=occRay.intersectObjects(occluders,false).length===0}}
   o.visible=vis||o.element.classList.contains('hit')}
- if(frame%6===3||fly)for(const o of areaLabels){_v.copy(camera.position).sub(o.position);const L=_v.length();occRay.set(o.position,_v.normalize());occRay.far=L;o.visible=occRay.intersectObjects(occluders,false).length===0}
+ if(frame%6===3||fly)for(const o of areaLabels){_v.copy(camera.position).sub(o.position);const L=_v.length();occRay.set(o.position,_v.normalize());occRay.far=L;o.userData.hid=occRay.intersectObjects(occluders,false).length>0}
  if(frame%6===1||fly||pinGroup.visible!==(pinsOn&&!walking))updatePins();
  if(pinHot)placeTip();
  renderer.render(scene,camera);labelR.render(scene,camera);
