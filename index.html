@@ -3868,7 +3868,14 @@ for(const p of PLANTS){const r=treeRecs.find(r=>r.t[11]&&!r.parts&&Math.hypot(r.
  const id=`x-${p.name}-${p.x.toFixed(1)},${p.z.toFixed(1)}`,twin=plantRecs.find(q=>q.id===id);if(twin){twin.parts.push(...p.parts);continue}
  const b=new THREE.Box3();p.parts.forEach(o=>b.expandByObject(o));const c=b.getCenter(new THREE.Vector3()),q=b.getSize(new THREE.Vector3()),rad=Math.max(.3,(q.x+q.z)/4*.9);
  const pr=new THREE.Mesh(new THREE.CylinderGeometry(rad,rad,q.y,8),new THREE.MeshBasicMaterial());pr.visible=false;pr.position.copy(c);pr.userData.plant=plantRecs.length;pr.userData.noCol=true;scene.add(pr);pickables.push(pr);
- plantRecs.push({id,name:p.name,x:p.x,z:p.z,rad,pr,parts:p.parts})}
+ plantRecs.push({id,name:p.name,x:p.x,z:p.z,hx:p.x,hz:p.z,rad,pr,parts:p.parts})}
+// move one landscaping plant; its id keeps the original coordinates, so the saved position ({id:[x,z]} beside the trees) always finds it
+function plantMove(r,x,z){if(!r)return;const dx=x-r.x,dz=z-r.z,dy=groundH(x)-groundH(r.x);
+ for(const o of [...r.parts,r.pr]){o.position.x+=dx;o.position.y+=dy;o.position.z+=dz;if(!o.matrixAutoUpdate)o.updateMatrix()}r.x=x;r.z=z;
+ if(Math.hypot(x-r.hx,z-r.hz)<.01)delete treeEdits[r.id];else treeEdits[r.id]=[+x.toFixed(2),+z.toFixed(2)];
+ try{localStorage.setItem(TREE_EDIT_KEY,JSON.stringify(treeEdits))}catch(e){}
+ if(typeof COL!=='undefined'&&COL.ready){COL.ready=false;COL.cells.clear();COL.big.length=0}}
+const plantsMoved=()=>plantRecs.filter(r=>treeEdits[r.id]&&!plantDel.has(r.id));
 const treeOn=r=>!plantDel.has(r.t[1]),delRec=id=>treeRecs.find(r=>r.t[1]===id)||plantRecs.find(p=>p.id===id),delName=r=>r.t?r.sp[0]:r.name;
 function plantHide(id,off){const r=delRec(id);if(!r||plantDel.has(id)===off)return;
  if(r.parts)r.parts.forEach(o=>off?scene.remove(o):scene.add(o));
@@ -3886,7 +3893,7 @@ function plantDelete(id){const r=delRec(id);if(!r)return;clearTreeMarks();plantH
 function showPlant(k){const p=plantRecs[k];clearTreeMarks();
  const g=new THREE.Mesh(new THREE.RingGeometry(p.rad+.1,p.rad+.4,40),new THREE.MeshBasicMaterial({color:'#ffd60a',transparent:true,opacity:.9,side:THREE.DoubleSide,depthWrite:false}));g.rotation.x=-Math.PI/2;g.position.set(p.x,.2+groundH(p.x),p.z);g.renderOrder=5;g.userData.noCol=true;scene.add(g);treeMarks.push(g);
  showInfo(`<h3>${p.name}</h3><p>造景植物，不在樹木清冊裡，依現場照片或示意配置。</p><div class="row"><span>地圖座標 x, z</span><b>${p.x.toFixed(1)}, ${p.z.toFixed(1)}</b></div>`+
-  `<div class="rooms" style="margin-top:8px"><button data-del="${p.id}">🗑 刪除</button><button data-plan="${p.id}">在平面圖上看</button><button data-plants>校園植物總覽</button></div>`)}
+  `<div class="rooms" style="margin-top:8px"><button data-del="${p.id}">🗑 刪除</button><button data-plan="${p.id}">✥ 在平面圖上移動</button><button data-plants>校園植物總覽</button></div>`)}
 // scene x,z → WGS84 (inverse of the georeference fit used to place the inventory)
 function treeLonLat(x,z){const k=1.0462214835074488,a=0.2091131399514669,c=Math.cos(a),s=Math.sin(a),u=(x+30.620964683934826)/k,v=-(z+0.7572516938394431)/k,E=c*u+s*v,N=-s*u+c*v;
  return [120.4858+E/(111320*Math.cos(22.6597*Math.PI/180)),22.6597+N/110574]}
@@ -3918,9 +3925,9 @@ function showPlants(){const cnt={},og={n:0,x:0,e:0},live=treeRecs.filter(treeOn)
   `<div class="rooms" style="margin-top:8px"><button data-risk>標示需關注樹木</button><button data-clear>清除標示</button><button data-plan>在平面圖上編輯</button></div>`+
   `<div class="floor"><em>樹種（點選標示位置；色條＝原生別）</em><div class="rooms">${list}</div></div>`+
   `<p style="font-size:11px;color:#9cb">座標為清冊 GPS 經緯度轉換，誤差約 ±5 m；樹形與花色為示意。位置不對時，點樹再按「編輯位置」即可移動；多出來的植物點選後按「刪除」。</p>`+
-  (()=>{const n=treeRecs.filter(r=>treeEdits[r.t[1]]&&treeOn(r)).length,D=[...plantDel].map(delRec).filter(Boolean);return `<div class="floor"><em>我的修改（存在這台裝置的瀏覽器）</em><div class="row"><span>已移動</span><b>${n} 棵</b></div><div class="row"><span>已刪除</span><b>${D.length} 株</b></div>`+
+  (()=>{const nt=treeRecs.filter(r=>treeEdits[r.t[1]]&&treeOn(r)).length,n=nt+plantsMoved().length,D=[...plantDel].map(delRec).filter(Boolean);return `<div class="floor"><em>我的修改（存在這台裝置的瀏覽器）</em><div class="row"><span>已移動</span><b>${n} 株</b></div><div class="row"><span>已刪除</span><b>${D.length} 株</b></div>`+
    (D.length?`<div class="rooms">${D.map(r=>`<button data-undel="${r.t?r.t[1]:r.id}">↶ 復原 ${delName(r)}${r.t?' '+r.t[1].slice(-6):''}</button>`).join('')}</div>`:'')+
-   (n||D.length?`<div class="rooms" style="margin-top:6px">${n?'<button data-edits>標示已移動的樹</button>':''}<button data-export>匯出修改（JSON）</button><button data-reset-all>全部還原</button></div>`:'')+`</div>`})())}
+   (n||D.length?`<div class="rooms" style="margin-top:6px">${nt?'<button data-edits>標示已移動的樹</button>':''}<button data-export>匯出修改（JSON）</button><button data-reset-all>全部還原</button></div>`:'')+`</div>`})())}
 // ---- 編輯位置: click the ground to drop the tree there, nudge with the arrow buttons, export the changes for the inventory
 var treeEdit=null;
 function editTree(i){const r=treeRecs[i];if(!r||treeFixed(r))return;treeEdit={i,x0:r.t[4],z0:r.t[5]};markTrees([r],false);editPanel()}
@@ -3936,7 +3943,7 @@ let TREE_STEP=.5;
 function treeEditTo(x,z){treeMove(treeEdit.i,x,z);markTrees([treeRecs[treeEdit.i]],false);editPanel()}
 function treeEditEnd(){if(!treeEdit)return;const i=treeEdit.i;treeEdit=null;showTree(i)}
 function exportTreeEdits(){const rows=treeRecs.filter(r=>treeEdits[r.t[1]]&&treeOn(r)).map(r=>{const [lo,la]=treeLonLat(r.t[4],r.t[5]);return{id:r.t[1],code:r.t[0],name:r.sp[0],x:+r.t[4].toFixed(2),z:+r.t[5].toFixed(2),lon:+lo.toFixed(7),lat:+la.toFixed(7),from:{lon:r.t[2],lat:r.t[3]}}});
- const txt=JSON.stringify({school:'屏東縣復興國小',kind:'tree-positions',exported:new Date().toISOString(),trees:rows,deleted:[...plantDel].map(id=>[id,delRec(id)]).filter(([,r])=>r).map(([id,r])=>({id,name:delName(r),x:+(r.t?r.t[4]:r.x).toFixed(2),z:+(r.t?r.t[5]:r.z).toFixed(2)}))},null,1);
+ const txt=JSON.stringify({school:'屏東縣復興國小',kind:'tree-positions',exported:new Date().toISOString(),trees:rows,plants:plantsMoved().map(r=>({id:r.id,name:r.name,x:+r.x.toFixed(2),z:+r.z.toFixed(2),from:{x:r.hx,z:r.hz}})),deleted:[...plantDel].map(id=>[id,delRec(id)]).filter(([,r])=>r).map(([id,r])=>({id,name:delName(r),x:+(r.t?r.t[4]:r.x).toFixed(2),z:+(r.t?r.t[5]:r.z).toFixed(2)}))},null,1);
  try{navigator.clipboard&&navigator.clipboard.writeText(txt).catch(()=>{})}catch(e){}
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'}));a.download='tree-positions.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);return txt}
 document.getElementById('infoBody').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
@@ -3955,7 +3962,7 @@ document.getElementById('infoBody').addEventListener('click',e=>{const b=e.targe
  else if(b.hasAttribute('data-home')&&treeEdit){const [hx,hz]=TREE_HOME[treeEdit.i];treeEditTo(hx,hz)}
  else if(b.hasAttribute('data-edits')){const l=treeRecs.filter(r=>treeEdits[r.t[1]]&&treeOn(r));markTrees(l,true);treeFly(l)}
  else if(b.hasAttribute('data-export')){exportTreeEdits();b.textContent='已下載並複製到剪貼簿'}
- else if(b.hasAttribute('data-reset-all')){if(confirm('把所有樹移回清冊位置，並復原所有刪除的植物？')){[...plantDel].forEach(id=>plantHide(id,false));treeRecs.forEach(r=>{if(treeEdits[r.t[1]])treeMove(r.i,...TREE_HOME[r.i])});clearTreeMarks();showPlants()}}});
+ else if(b.hasAttribute('data-reset-all')){if(confirm('把所有植物移回原本位置，並復原所有刪除的植物？')){[...plantDel].forEach(id=>plantHide(id,false));treeRecs.forEach(r=>{if(treeEdits[r.t[1]])treeMove(r.i,...TREE_HOME[r.i])});plantRecs.forEach(r=>{if(treeEdits[r.id])plantMove(r,r.hx,r.hz)});clearTreeMarks();showPlants()}}});
 {const s=document.getElementById('sTrees');if(s)s.textContent=TREE_DB.length;}
 // neighbourhood houses
 const roofCols=['#d9d4c7','#c8c3b5','#e6e1d6','#9a6a5b','#a7b8c4','#cbb89a'];
@@ -4326,8 +4333,9 @@ const camLight=new THREE.PointLight('#fff2dc',0,18,1.5);scene.add(camLight);
 //      blockers) is mirrored by a double-sided proxy sharing its geometry, bucketed in a 4 m grid so each frame only tests nearby objects.
 //      Floors = upward-facing surfaces under the feet (step-up limit WSTEP); walls = steep faces hit by a fan of horizontal rays at knee/chest height.
 const WSTEP=.6,WRAD=.28,COL={cells:new Map(),big:[],ready:false,S:4,stamp:0};
-// saved positions of the separately modelled trees (the others are planted at theirs)
+// saved positions of the separately modelled trees and the landscaping plants (the others are planted at theirs)
 treeRecs.forEach(r=>{const e=treeEdits[r.t[1]];if(r.parts&&Array.isArray(e)&&isFinite(e[0])&&isFinite(e[1]))treeMove(r.i,+e[0],+e[1])});
+plantRecs.forEach(r=>{const e=treeEdits[r.id];if(Array.isArray(e)&&isFinite(e[0])&&isFinite(e[1]))plantMove(r,+e[0],+e[1])});
 // saved plant deletions are applied only now: after COL exists and after the terrain lift, so that restored plants stand at the right height
 {let d=[];try{d=JSON.parse(localStorage.getItem(PLANT_DEL_KEY)||'[]')}catch(e){}if(Array.isArray(d))d.forEach(id=>plantHide(id,true))}
 const colMat=new THREE.MeshBasicMaterial({side:THREE.DoubleSide}),_cn=new THREE.Vector3(),_cm=new THREE.Matrix4(),_cb=new THREE.Box3(),_tb=new THREE.Box3();
@@ -4469,8 +4477,8 @@ addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updat
 var planOn=false,openPlan,planKey;
 {const B={x0:-150,x1:112,z0:-66,z1:99},cv=$('planC'),g=cv.getContext('2d');let base=null,V={s:4,x:0,z:0},sel=null,hov=null,drag=null,showDel=true,undo=[],cw=0,ch=0,dp=1;const pts=new Map();let pinch=null;
  // one entry per plant: inventory trees and the landscaping plants outside the inventory
- const L=[...treeRecs.map(r=>({id:r.t[1],r,name:r.sp[0],col:TREE_ORIGIN[r.sp[1]][1],rad:Math.max(r.sp[3]*(r.t[12]||1),.6),lock:treeFixed(r),get x(){return r.t[4]},get z(){return r.t[5]}})),...plantRecs.map(r=>({id:r.id,name:r.name,col:'#ff8fc0',rad:r.rad,lock:true,x:r.x,z:r.z}))],by=new Map(L.map(o=>[o.id,o]));
- const gone=o=>plantDel.has(o.id),home=o=>o.r?TREE_HOME[o.r.i]:null,moved=o=>o.r&&!!treeEdits[o.id];
+ const L=[...treeRecs.map(r=>({id:r.t[1],r,name:r.sp[0],col:TREE_ORIGIN[r.sp[1]][1],rad:Math.max(r.sp[3]*(r.t[12]||1),.6),lock:treeFixed(r),get x(){return r.t[4]},get z(){return r.t[5]}})),...plantRecs.map(r=>({id:r.id,name:r.name,col:'#ff8fc0',rad:r.rad,lock:false,p:r,get x(){return r.x},get z(){return r.z}}))],by=new Map(L.map(o=>[o.id,o]));
+ const gone=o=>plantDel.has(o.id),home=o=>o.r?TREE_HOME[o.r.i]:[o.p.hx,o.p.hz],moved=o=>!!treeEdits[o.id],put=(o,x,z)=>o.r?treeMove(o.r.i,x,z):plantMove(o.p,x,z);
  const X=x=>(x-V.x)*V.s+cw/2,Y=z=>(z-V.z)*V.s+ch/2,ux=x=>(x-cw/2)/V.s+V.x,uz=y=>(y-ch/2)/V.s+V.z;
  function shoot(){// orthographic picture of the scene in daylight without plants, people, vehicles and pins
   const W=Math.min(4096,isMobile?2560:4096,renderer.capabilities.maxTextureSize),H=Math.round(W*(B.z1-B.z0)/(B.x1-B.x0)),cam=new THREE.OrthographicCamera(B.x0,B.x1,-B.z0,-B.z1,1,400),off=[],pr=renderer.getPixelRatio(),tod=todI,fog=scene.fog;
@@ -4505,20 +4513,20 @@ var planOn=false,openPlan,planKey;
   const nx=cw>820&&cw-310>0?cw-310:cw-28;g.fillStyle='rgba(14,35,24,.88)';g.beginPath();g.arc(nx,34,20,0,7);g.fill();g.fillStyle='#fff';g.beginPath();g.moveTo(nx,18);g.lineTo(nx+7,34);g.lineTo(nx-7,34);g.fill();g.font=`700 12px ${FONT}`;g.textAlign='center';g.textBaseline='middle';g.fillText('北',nx,43);
   const m=[50,20,10,5,2,1].find(v=>v*V.s<=140)||1,w=m*V.s,sx=70;g.fillStyle='rgba(14,35,24,.88)';g.fillRect(sx-6,12,w+12,28);g.fillStyle='#fff';g.fillRect(sx,32,w,3);g.fillText(m+' 公尺',sx+w/2,22)}
  function panel(){const e=$('planSel'),n=L.filter(o=>moved(o)&&!gone(o)).length,d=L.filter(gone).length;$('planUndo').disabled=!undo.length;$('planExp').disabled=!(n+d);
-  if(!sel){e.innerHTML=`<h3>點選一株植物</h3><p>先點圓點選取，再<b>拖曳</b>就能移動，或按「刪除」。拖曳空白處移動地圖，滾輪或雙指縮放；放大後會顯示名稱。</p><div class="row"><span>已移動</span><b>${n} 棵</b></div><div class="row"><span>已刪除</span><b>${d} 株</b></div>`;return}
+  if(!sel){e.innerHTML=`<h3>點選一株植物</h3><p>先點圓點選取，再<b>拖曳</b>就能移動，或按「刪除」。拖曳空白處移動地圖，滾輪或雙指縮放；放大後會顯示名稱。</p><div class="row"><span>已移動</span><b>${n} 株</b></div><div class="row"><span>已刪除</span><b>${d} 株</b></div>`;return}
   const o=sel,[x,z]=at(o),hm=home(o),off=hm?Math.hypot(x-hm[0],z-hm[1]):0;
   e.innerHTML=`<h3>${o.name}</h3><p>${o.r?'樹木編號 '+o.id:'造景植物，不在樹木清冊裡'}</p>`+(gone(o)?'<p style="color:#ff9d94"><b>已刪除</b>，3D 地圖上不會顯示。</p>':o.lock?'<p style="color:#cfe">這株只能刪除，暫不能移動。</p>':`<p style="color:#ffd60a">拖曳圓點即可移動；下面按鈕每次移 0.5 公尺。</p>`)+
-   `<div class="row"><span>地圖座標 x, z</span><b>${x.toFixed(1)}, ${z.toFixed(1)}</b></div>`+(hm&&!o.lock?`<div class="row"><span>離清冊位置</span><b>${off.toFixed(1)} m</b></div>`:'')+
-   `<div class="btns">`+(gone(o)?'<button data-a="back">↶ 復原這株</button>':(o.lock?'':'<button data-a="n">↑ 北</button><button data-a="s">↓ 南</button><button data-a="w">← 西</button><button data-a="e">→ 東</button>')+(off>.05&&!o.lock?'<button data-a="home">回清冊位置</button>':'')+'<button data-a="del">🗑 刪除</button><button data-a="3d">在 3D 地圖看</button>')+`<button data-a="x">取消選取</button></div>`}
+   `<div class="row"><span>地圖座標 x, z</span><b>${x.toFixed(1)}, ${z.toFixed(1)}</b></div>`+(hm&&!o.lock?`<div class="row"><span>離${o.r?'清冊':'原本'}位置</span><b>${off.toFixed(1)} m</b></div>`:'')+
+   `<div class="btns">`+(gone(o)?'<button data-a="back">↶ 復原這株</button>':(o.lock?'':'<button data-a="n">↑ 北</button><button data-a="s">↓ 南</button><button data-a="w">← 西</button><button data-a="e">→ 東</button>')+(off>.05&&!o.lock?`<button data-a="home">回${o.r?'清冊':'原本'}位置</button>`:'')+'<button data-a="del">🗑 刪除</button><button data-a="3d">在 3D 地圖看</button>')+`<button data-a="x">取消選取</button></div>`}
  const upd=()=>{panel();draw()},pick=o=>{sel=o;panel();clear();draw()};
  // shift the map when the info panel would cover the selected plant (bottom sheet on phones, right-hand card otherwise)
  const clear=()=>{if(!sel)return;const e=$('planSel'),l=e.offsetLeft,t=e.offsetTop,w=e.offsetWidth,h=e.offsetHeight,x=X(sel.x),y=Y(sel.z);if(x<l-30||y<t-40||y>t+h+20||x>l+w+20)return;if(l<40)V.z+=(y-t*.6)/V.s;else V.x+=(x-l+60)/V.s};
- const moveTo=(o,x,z)=>{undo.push({o,x:o.x,z:o.z});treeMove(o.r.i,Math.min(B.x1,Math.max(B.x0,+x.toFixed(2))),Math.min(B.z1,Math.max(B.z0,+z.toFixed(2))));upd()};
+ const moveTo=(o,x,z)=>{undo.push({o,x:o.x,z:o.z});put(o,Math.min(B.x1,Math.max(B.x0,+x.toFixed(2))),Math.min(B.z1,Math.max(B.z0,+z.toFixed(2))));upd()};
  const setDel=(o,v)=>{undo.push({o,del:gone(o)});plantHide(o.id,v);upd()};
  function act(a){const o=sel;if(!o)return;const D={n:[0,-.5],s:[0,.5],w:[-.5,0],e:[.5,0]}[a];if(D){if(!o.lock&&!gone(o))moveTo(o,o.x+D[0],o.z+D[1])}
   else if(a==='home')moveTo(o,...home(o));else if(a==='del')setDel(o,true);else if(a==='back')setDel(o,false);else if(a==='x')pick(null);
   else if(a==='3d'){close();if(o.r)showTree(o.r.i);else showPlant(plantRecs.findIndex(p=>p.id===o.id));flyTo(new THREE.Vector3(o.x+14,groundH(o.x)+16,o.z+20),new THREE.Vector3(o.x,groundH(o.x)+2,o.z))}}
- const undoOne=()=>{const u=undo.pop();if(!u)return;if('del' in u)plantHide(u.o.id,u.del);else treeMove(u.o.r.i,u.x,u.z);sel=u.o;upd()};
+ const undoOne=()=>{const u=undo.pop();if(!u)return;if('del' in u)plantHide(u.o.id,u.del);else put(u.o,u.x,u.z);sel=u.o;upd()};
  // nearest dot under the pointer; a deleted plant only wins when nothing else is there
  const hit=(x,y,r)=>{let b=null,bd=1e9;const q=query();for(const o of live()){if(q&&!match(o,q)&&o!==sel)continue;const d=Math.hypot(X(o.x)-x,Y(o.z)-y);if(d<=r&&d+(gone(o)?r:0)<bd){bd=d+(gone(o)?r:0);b=o}}return b};
  const xy=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]},tol=e=>e.pointerType==='touch'?22:13;let down=null;
