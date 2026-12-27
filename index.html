@@ -320,7 +320,7 @@ function block(o){const w=o.x1-o.x0,d=o.z1-o.z0,y0=o.y0||0;
  m.position.set((o.x0+o.x1)/2,y0+o.h/2,(o.z0+o.z1)/2);m.castShadow=m.receiveShadow=true;scene.add(m);occluders.push(m);
  if(o.id){m.userData.building=o.id;pickables.push(m)}
  if(o.foot!==false)foot.push([o.x0,o.z0,o.x1,o.z1,o.fc||'#efe6d2']);return m}
-function solar(x0,x1,z0,z1,y){const pg=new THREE.BoxGeometry(1.7,.08,1),pm=M('#1c2f5e',{metalness:.5,roughness:.3});const nx=Math.floor((x1-x0)/1.9),nz=Math.floor((z1-z0)/1.25);const im=new THREE.InstancedMesh(pg,pm,nx*nz);let k=0;const q=new THREE.Object3D();for(let i=0;i<nx;i++)for(let j=0;j<nz;j++){q.position.set(x0+.95+i*1.9,y+.45,z0+.6+j*1.25);q.rotation.set(-.18,0,0);q.updateMatrix();im.setMatrixAt(k++,q.matrix)}im.castShadow=true;scene.add(im)}
+function solar(x0,x1,z0,z1,y){const pg=new THREE.BoxGeometry(1.7,.08,1),pm=M('#1c2f5e',{metalness:.5,roughness:.3});const nx=Math.floor((x1-x0)/1.9),nz=Math.floor((z1-z0)/1.25);const im=new THREE.InstancedMesh(pg,pm,nx*nz);let k=0;const q=new THREE.Object3D();for(let i=0;i<nx;i++)for(let j=0;j<nz;j++){q.position.set(x0+.95+i*1.9,y+.45,z0+.6+j*1.25);q.rotation.set(.18,0,0);q.updateMatrix();im.setMatrixAt(k++,q.matrix)}im.castShadow=true;scene.add(im)}
 
 /* ---------- ground & roads ---------- */
 setLoad(30,'正在鋪設地面、道路與運動場…');
