@@ -813,7 +813,15 @@ block({x0:NX0+6,x1:NMX,z0:-24.5+NSH,z1:-21.3+NSH,h:12.35,s:linkS,n:linkN,id:'nor
 // east connector (axes 18–end) to East building
 const conS=facade(9.8,13.4,P=>{nFL.forEach(y=>{P.xpanel(.2,y+.25,5.7,3.1,'#cfdbe2');P.xpanel(6.1,y+.25,3.5,3.1,'#cfdbe2')});P.rect(0,0,9.8,1.55,'#c9c7c0');P.rect(0,12.35,9.8,1.05,'#e3e8ea')},'#dfe6ea');
 // (replaced by the open 3-storey white-tile corridors built with the East building's north end)
-solar(NMX+1,NMX+32,-27.9+NSH,-19.5+NSH,13.4);solar(NMX+40,NMX+68,-27.9+NSH,-19.5+NSH,13.4);
+// four small solar tables on the roof (aerial photo 2026-12-27, world metres ±0.5 m): two rows of upright panels each, on steel legs, high edge to the north
+{const pm=M('#1c2f5e',{metalness:.5,roughness:.3}),fr=M('#c9ced2',{metalness:.6,roughness:.4}),Y=13.4,TL=.14,q=new THREE.Object3D();
+ for(const [x0,x1,z0,z1] of[[-28.2,-15.1,-32.1,-28.7],[-25,-6.6,-27.1,-23.9],[2.3,14.6,-32.2,-28.8],[2.5,21.7,-27.3,-24]]){
+  const n=Math.round((x1-x0)/.95),w=(x1-x0)/n,xc=(x0+x1)/2,zc=(z0+z1)/2,D=(z1-z0)/Math.cos(TL),yc=Y+.85,y=z=>yc-(z-zc)*Math.tan(TL);
+  const back=box(x1-x0,.04,D,fr,xc,yc,zc);back.rotation.x=TL;
+  const im=new THREE.InstancedMesh(new THREE.BoxGeometry(w-.1,.05,D/2-.1),pm,n*2);let k=0;
+  for(let i=0;i<n;i++)for(const s of[-1,1]){const z=zc+s*(z1-z0)/4;q.position.set(x0+(i+.5)*w,y(z)+.04,z);q.rotation.set(TL,0,0);q.updateMatrix();im.setMatrixAt(k++,q.matrix)}
+  im.castShadow=true;scene.add(im);
+  const m=Math.round((x1-x0)/3);for(let i=0;i<=m;i++)for(const z of[z0+.3,z1-.3]){const h=y(z)-Y;box(.08,h,.08,fr,x0+.15+(x1-x0-.3)*i/m,Y+h/2,z)}}}
 var NWALK=[];
 // ---- 北棟 rear (north) side, from photos: open rear corridor with white small-tile parapets/columns, cream fins with round holes,
 //      rear stair bay with a big cream panel + circular opening, diagonal exterior stair at the west, Mondrian end wall, drain + ramps
