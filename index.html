@@ -351,6 +351,16 @@ plane(9.6,.4,lineW,103.4,-8.2,.056);// stop line
 const roadC=x=>x<=-23?41.5:x<-15?41.5-4.95*(x+23)/8:x<=24?36.55:x<36?36.55+3.22*(x-24)/12:39.77-.054*(Math.min(x,94)-36);// in front of 東棟 the kerb runs as in 前庭綠籬設計平面圖: ~4 m outside the hedge, closing slightly toward 復興路
 const polyPlane=(pts,m,y)=>{const sh=new THREE.Shape(pts.map(([x,z])=>new THREE.Vector2(x,-z)));const o=new THREE.Mesh(new THREE.ShapeGeometry(sh),m);o.rotation.x=-Math.PI/2;o.position.y=y;o.receiveShadow=true;scene.add(o);return o};
 // lawns in world metres: dry olive turf with worn patches and fallen leaves (photos 2026-12)
+// ---- west side, traced from the marked aerial photo (2026-12-27): campus boundary (後門 → 50巷 → 建興南路 → corner → 42巷) and the road centre lines, ±2 m
+const EDGE_W=[[-135.6,-30.8],[-134.1,-25],[-133.5,-8],[-132.7,5],[-137.4,17.3],[-132.6,22.4],[-123.6,36],[-115.8,49.8],[-110.6,65],[-105.2,81],[-100.4,91.2]],EDGE_S=[[-96,91.2],[-88.5,85.2],[-69.6,70],[-42.7,51],[-30,41]];
+const RD={c50:{w:2.9,p:[[-170,-95],[-158,-62],[-153,-49],[-148.5,-37],[-146.3,-25],[-143.6,-8],[-142,4],[-143,17]]},
+ cJ:{w:5,p:[[-240,-78],[-185,-30],[-164.5,-8.5],[-142.5,21.4],[-127.6,42.7],[-116,62.5],[-108.3,93.2],[-102,118],[-90,170]]},
+ c42:{w:4.5,p:[[-105.5,106.5],[-91,94.6],[-69.6,77.1],[-42.7,57.4],[-22.9,41.5]]}};
+for(const k in RD){const q=RD[k].p;let L=0;RD[k].s=q.map((a,i)=>L+=i?Math.hypot(a[0]-q[i-1][0],a[1]-q[i-1][1]):0);RD[k].len=L}
+const rdAt=(R,u)=>{let i=1;while(i<R.p.length-1&&R.s[i]<u)i++;const a=R.p[i-1],b=R.p[i],l=R.s[i]-R.s[i-1],t=(u-R.s[i-1])/l;return{x:a[0]+(b[0]-a[0])*t,z:a[1]+(b[1]-a[1])*t,ux:(b[0]-a[0])/l,uz:(b[1]-a[1])/l}};
+const rdDist=(R,x,z)=>{let m=1e9;for(let i=1;i<R.p.length;i++){const a=R.p[i-1],b=R.p[i],dx=b[0]-a[0],dz=b[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz)));m=Math.min(m,Math.hypot(x-a[0]-dx*t,z-a[1]-dz*t))}return m};
+// strip of a road between two side offsets (left of the direction of travel is negative), mitred at the bends
+const rdStrip=(R,o0,o1,m,y)=>{const q=R.p,side=o=>q.map((c,i)=>{const n=(a,b)=>{const l=Math.hypot(b[0]-a[0],b[1]-a[1]);return[-(b[1]-a[1])/l,(b[0]-a[0])/l]},n0=n(q[Math.max(i-1,0)],q[Math.max(i,1)]),n1=n(q[Math.min(i,q.length-2)],q[Math.min(i+1,q.length-1)]),k=o/(1+n0[0]*n1[0]+n0[1]*n1[1]);return[c[0]+(n0[0]+n1[0])*k,c[1]+(n0[1]+n1[1])*k]});return polyPlane([...side(o0),...side(o1).reverse()],m,y)};
 const lawnM=(()=>{const t=canvasTex(512,512,(g,w,h)=>{g.fillStyle='#76823f';g.fillRect(0,0,w,h);
   for(let i=0;i<26;i++){const x=Math.random()*w,y=Math.random()*h,r=30+Math.random()*70;for(const dx of[-w,0,w])for(const dy of[-h,0,h]){const q=g.createRadialGradient(x+dx,y+dy,0,x+dx,y+dy,r),c=i%3?'120,136,58':'152,140,92';q.addColorStop(0,`rgba(${c},.32)`);q.addColorStop(1,`rgba(${c},0)`);g.fillStyle=q;g.fillRect(0,0,w,h)}}
   for(let i=0;i<15000;i++){g.fillStyle=`hsl(${66+Math.random()*22},${26+Math.random()*20}%,${25+Math.random()*24}%)`;g.fillRect(Math.random()*w,Math.random()*h,1.4,3.2)}
@@ -358,16 +368,17 @@ const lawnM=(()=>{const t=canvasTex(512,512,(g,w,h)=>{g.fillStyle='#76823f';g.fi
  t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(1/6,1/6);t.anisotropy=8;return M('#ffffff',{map:t,roughness:1})})();
 {const N=[],S=[];for(let x=-27;x<=125;x+=1){N.push([x,roadC(x)-4]);S.unshift([x,roadC(x)+4])}polyPlane([...N,...S],asphalt,.03);
  for(let x=-14;x<120;x+=8){const z=roadC(x),a=Math.atan2(roadC(x+1)-roadC(x-1),2),d=plane(4,.25,M('#f2c94c'),x,z,0.05);d.rotation.z=-a}}
-{const L=Math.hypot(102.1,71.5),a=Math.atan2(71.5,-102.1);plane(L,8,asphalt,-73.95,77.25,0.031,-a+Math.PI)}
+rdStrip(RD.c42,-4.5,4.5,asphalt,.031);{const c=new THREE.Mesh(new THREE.CircleGeometry(4.3,32),asphalt);c.rotation.x=-Math.PI/2;c.position.set(-22.9,.032,41.7);c.receiveShadow=true;scene.add(c)}// round off the outside of the bend
+rdStrip(RD.cJ,-5,5,asphalt,.033);rdStrip(RD.c50,-2.9,2.9,asphalt,.029);
+for(let u=3;u<RD.cJ.len;u+=8){const a=rdAt(RD.cJ,u);plane(4,.18,lineW,a.x,a.z,.05,-Math.atan2(a.uz,a.ux))}// 建興南路: white centre dashes, edge line on the far side (the school side is broken by the two lanes)
+rdStrip(RD.cJ,4.3,4.45,lineW,.05);
 {const E=[];for(let x=38;x>=-30.4;x-=1)E.push([x,roadC(x)-4]);// sidewalk along 新棟 / 南棟 (the footway from 東棟 on is built with the 前庭)
  const pv=canvasTex(256,256,(g,w,h)=>{g.fillStyle='#8c8680';g.fillRect(0,0,w,h);for(let r=0;r<8;r++)for(let c=0;c<8;c++){const red=Math.random()<.4;g.fillStyle=red?`hsl(${6+Math.random()*10},${12+Math.random()*8}%,${50+Math.random()*7}%)`:`hsl(30,${3+Math.random()*4}%,${58+Math.random()*9}%)`;g.fillRect(c*32+1+(r%2)*16,r*32+1,30,30);g.fillRect(c*32+1+(r%2)*16-256,r*32+1,30,30)}});
  pv.wrapS=pv.wrapT=THREE.RepeatWrapping;pv.repeat.set(.5,.5);
  polyPlane([[-30.4,34.6],[-21.6,34.6],[-21.6,29.65],[38,29.65],...E],M('#ffffff',{map:pv,roughness:.95}),.035)}
-// 建興南路50巷 (west)
-plane(8,320,asphalt,-150,30,0.03);
 // 興安街 / 復興路376巷
 plane(7,110,asphalt,10,105,0.03);plane(7,110,asphalt,62,105,0.03);
-label('復興路',109,2,-70,'lbl area road');label('建興南路 42 巷',46,2,41,'lbl area road');label('建興南路',-95,2,92,'lbl area road');label('建興南路 50 巷',-150,2,-20,'lbl area');label('興安街',10,2,80,'lbl area');label('復興路 376 巷',62,2,85,'lbl area');
+label('復興路',109,2,-70,'lbl area road');label('建興南路 42 巷',46,2,41,'lbl area road');label('建興南路',-131,2,38,'lbl area road');label('建興南路 42 巷',-66,2,74.5,'lbl area road');label('建興南路 50 巷',-144.5,2,-12,'lbl area road');label('興安街',10,2,80,'lbl area');label('復興路 376 巷',62,2,85,'lbl area');
 // campus surfaces
 holedPlane(-38.6,37.8,-18+NSH,19,.04,paving);// courtyard
 // interlocking pavers in front of the 北棟 steps (photos): grey / white bands in nested squares with red squares, a concrete curb along the lawn
@@ -446,7 +457,7 @@ const hoops=[];
 for(const s of[-1,1]){const g=new THREE.Group();const pole=new THREE.Mesh(new THREE.CylinderGeometry(.12,.12,3.6),M('#2f78c4'));pole.position.y=1.8;pole.castShadow=true;g.add(pole);const bb=new THREE.Mesh(new THREE.BoxGeometry(1.8,1.1,.08),M('#ffffff'));bb.position.set(0,3.4,-s*.9);g.add(bb);const rim=new THREE.Mesh(new THREE.TorusGeometry(.25,.03,8,20),M('#ff5a1f'));rim.rotation.x=Math.PI/2;rim.position.set(0,3.05,-s*1.25);g.add(rim);g.position.set(CB.x,0,CB.z+s*14.2);scene.add(g);hoops.push(new THREE.Vector3(CB.x,3.05,CB.z+s*(14.2-1.25)))}
 // volleyball court: a worn concrete yard with a chain-link fence and a teal practice wall at its west end, just south of the 後門 (photos 2026-12);
 //   the court runs east–west, the net north–south
-const VB={x:-119.5,z:-18.5},VY={x0:-134.3,x1:-105.3,z0:-26,z1:-11};
+const VB={x:-118.1,z:-18.5},VY={x0:-132.9,x1:-103.9,z0:-26,z1:-11};
 for(const [w,d,x,z] of[[18,.1,0,-4.5],[18,.1,0,4.5],[.1,9,-9,0],[.1,9,9,0],[.1,9,0,0],[.1,9,-3,0],[.1,9,3,0]])plane(w,d,lineW,VB.x+x,VB.z+z,.062);
 {const n=new THREE.Mesh(new THREE.PlaneGeometry(9.5,1),new THREE.MeshStandardMaterial({color:'#fff',transparent:true,opacity:.6,side:THREE.DoubleSide}));n.position.set(VB.x,2.0,VB.z);n.rotation.y=Math.PI/2;scene.add(n);for(const s of[-1,1])box(.1,2.5,.1,M('#2f78c4'),VB.x,1.25,VB.z+s*4.9)}
 label('排球場',VB.x,3,VB.z,'lbl');
@@ -2852,7 +2863,7 @@ const WS={x:24.5,z:-29.4,y:13.4};// photos: the instrument mast stands on the ro
 const anemo=new THREE.Group();{box(.08,3,.08,M('#ccc'),WS.x,WS.y+1.5,WS.z);const hub=new THREE.Mesh(new THREE.CylinderGeometry(.08,.08,.3),M('#ddd'));anemo.add(hub);for(let i=0;i<3;i++){const a=i/3*Math.PI*2;const arm=new THREE.Mesh(new THREE.BoxGeometry(.9,.04,.04),M('#ddd'));arm.position.set(Math.cos(a)*.45,0,Math.sin(a)*.45);arm.rotation.y=-a;anemo.add(arm);const cup=new THREE.Mesh(new THREE.SphereGeometry(.14,10,8,0,Math.PI),M('#e33'));cup.position.set(Math.cos(a)*.9,0,Math.sin(a)*.9);cup.rotation.y=-a;anemo.add(cup)}anemo.position.set(WS.x,WS.y+3.1,WS.z);scene.add(anemo);box(.4,.55,.35,M('#f5f5f5'),WS.x+.3,WS.y+1.2,WS.z);label('校園氣象站',WS.x,WS.y+4.5,WS.z,'lbl area')}
 // street lamps
 const lampMat=new THREE.MeshStandardMaterial({color:'#fff',emissive:'#ffcf7a',emissiveIntensity:0});
-for(const [x,z] of[[98,44],[-21,roadC(-21)-4.4],[20,roadC(20)-4.4],[-138,0],[-138,40],[25,12]]){const p=new THREE.Mesh(new THREE.CylinderGeometry(.08,.1,6),M('#555'));p.position.set(x,3,z);scene.add(p);const h=new THREE.Mesh(new THREE.SphereGeometry(.35,12,8),lampMat);h.position.set(x,6.1,z);scene.add(h)}
+for(const [x,z] of[[98,44],[-21,roadC(-21)-4.4],[20,roadC(20)-4.4],[-137.6,-2],[-122.6,40],[25,12]]){const p=new THREE.Mesh(new THREE.CylinderGeometry(.08,.1,6),M('#555'));p.position.set(x,3,z);scene.add(p);const h=new THREE.Mesh(new THREE.SphereGeometry(.35,12,8),lampMat);h.position.set(x,6.1,z);scene.add(h)}
 const nightLights=[[0,0],[75,8],[-78,15]].map(([x,z])=>{const l=new THREE.PointLight('#ffcf7a',0,100,1.4);l.position.set(x,12,z);scene.add(l);return l});
 // trees
 setLoad(65,'正在種植校園樹木與周邊街廓…');
@@ -3438,10 +3449,10 @@ let bikeCount=0;
  const drive=M('#ffffff',{map:spots('#a19d95',110,200,false),roughness:.95}),apron=M('#ffffff',{map:spots('#74746f',80,150,false),roughness:.95}),yard=M('#ffffff',{map:spots('#b4b2ac',140,215,true),roughness:.95});
  const soil=M('#ffffff',{map:tex(512,512,1/5,1/5,(g,w,h)=>{g.fillStyle='#75684f';g.fillRect(0,0,w,h);for(let i=0;i<4200;i++){g.fillStyle=`hsl(${72+Math.random()*24},${20+Math.random()*18}%,${26+Math.random()*16}%)`;g.fillRect(Math.random()*w,Math.random()*h,2,3)}for(let i=0;i<520;i++){g.fillStyle=['#8f5b34','#a97744','#6d4329','#b99058'][i%4];g.fillRect(Math.random()*w,Math.random()*h,7,4)}}),roughness:1});
  const N=ND.road.map(p=>[p[0],p[1]]),S=ND.road.map(p=>[p[0],p[2]]).reverse();
- polyPlane([[-140,-43],[-136.5,-43.8],...N,...S,[-133.4,-38.9],[-133.6,-31.4],[-136,-30.3],[-140,-30.8]],drive,.036);
- plane(6,9.5,drive,-143,-35,.036);// threshold outside the gate
+ polyPlane([[-135.6,-43.9],...N,...S,[-133.4,-38.9],[-133.6,-31.4],[-135.6,-30.9]],drive,.036);
+ polyPlane([[-135.6,-40.6],[-135.6,-30.9],[-144.2,-27.5],[-147.6,-42.4]],drive,.036);// threshold between the gate and 50巷
  polyPlane([...N.slice(3).reverse().map(p=>p),[-60,-43],[-60,-48.5],[50.6,-48.5]],apron,.033);// parking bays under the shelter
- polyPlane([[-140,-43],[-136.5,-43.8],[-133,-44],[-70,-43.8],[-60,-43],[-60,-48.5],[-140,-48.5]],soil,.028);
+ polyPlane([[-135.6,-43.9],[-133,-44],[-70,-43.8],[-60,-43],[-60,-48.5],[-135.6,-48.5]],soil,.028);
  polyPlane([[-45.9,-37.3],[.8,-37.3],[.8,-33.2],[-45.9,-33.2]],soil,.028);polyPlane([[.8,-37.35],[28,-37.35],[28,-33],[.8,-33]],apron,.03);
  polyPlane([[-61.5,-39.2],[-60,-38.85],[-52,-37.35],[-46,-37.35],[-46,-36],[-52,-36],[-52,-28],[-62,-28],[-61.5,-31]],apron,.037);// apron between the lawn and the 北棟 west end
  polyPlane([[28,-37.35],[38.1,-37.35],[38.1,-18+NSH],[28,-18+NSH]],yard,.04);
@@ -3453,23 +3464,23 @@ let bikeCount=0;
  // ---- perimeter: red brick wall with concrete posts and coping (north); pale blue piers with a terracotta moulding, white railings between (west)
  {const bt=(l,h)=>tex(256,128,l/2,h/1,(g,w,H)=>{g.fillStyle='#8d7a6c';g.fillRect(0,0,w,H);for(let y=0;y<H;y+=9)for(let x=(y/9%2)*-11;x<w;x+=22){g.fillStyle=`hsl(${10+Math.random()*9},${38+Math.random()*18}%,${38+Math.random()*16}%)`;g.fillRect(x+1,y+1,20,7)}});
   const wall=(x0,x1,z,h)=>{const L=x1-x0;{const k=Math.ceil(L/36),l=L/k,m=M('#ffffff',{map:bt(l,h),roughness:.95});for(let i=0;i<k;i++)box(l,h,.2,m,x0+l*(i+.5),h/2,z)}const c=M('#6d6a62',{roughness:1});bx(c,(x0+x1)/2,h+.05,z,L,.1,.3);const n=Math.round(L/2.7);for(let i=0;i<=n;i++)bx(c,x0+L*i/n,h/2,z,.2,h,.32)};
-  wall(-140,50.4,ND.wall,1.95);
+  wall(-135.6,50.4,ND.wall,1.95);
   const blue=M('#b9c8d2',{roughness:.95}),terra=M('#9a5a4c',{roughness:.95}),terra2=M('#b9796b',{roughness:.95}),wh=M('#ecebe4',{roughness:.7}),base=M('#8f948f',{roughness:1});
   // run of piers from a to b; pier = width of the solid part, bay = pier + railing
   const run=(a,b,pier=1.7,bay=4.1)=>{const L=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.round(L/bay)),st=L/n,ux=(b[0]-a[0])/L,uz=(b[1]-a[1])/L,ry=-Math.atan2(uz,ux),at=u=>[a[0]+ux*u,a[1]+uz*u];
    {const [x,z]=at(L/2);bx(base,x,.24,z,L,.48,.3,ry)}
    for(let i=0;i<n;i++){const [px,pz]=at(i*st+pier/2),rl=st-pier;bx(blue,px,.62,pz,pier,1.24,.36,ry);bx(terra,px,1.3,pz,pier+.12,.12,.5,ry);bx(terra2,px,1.43,pz,pier+.04,.16,.42,ry);bx(terra,px,1.57,pz,pier+.18,.12,.56,ry);
     const [rx,rz]=at(i*st+pier+rl/2);for(const y of[.62,1.32])bx(wh,rx,y,rz,rl,.05,.05,ry,0,0);const m=Math.floor(rl/.16);for(let k=0;k<m;k++){const [vx,vz]=at(i*st+pier+(k+.5)*rl/m);bx(wh,vx,.96,vz,.035,.86,.035,ry,0,0,false)}}};
-  run([-140,98],[-140,-30.8]);run([-140,-40.8],[-140,-48.5],1.8,3.85);run([-110,98],[-140,98]);run([-30,41],[-110,98]);
+  for(const P of[EDGE_W,EDGE_S])for(let i=1;i<P.length;i++)run(P[i-1],P[i]);run(EDGE_W.at(-1),EDGE_S[0]);run([-135.6,-40.8],[-135.6,-48.5],1.8,3.85);
   // ---- 後門: four piers, stainless folding gate with its motor box, wicket for pedestrians
-  const [g0,g1]=ND.gate;for(const [z,w] of[[g1+.55,1.05],[g0-.45,.85],[g0-2.25,.85]]){bx(blue,-140,.85,z,.75,1.7,w);bx(terra,-140,1.76,z,.95,.14,w+.2);bx(terra2,-140,1.92,z,.82,.2,w+.08);bx(terra,-140,2.09,z,1.0,.14,w+.26)}
+  const [g0,g1]=ND.gate;for(const [z,w] of[[g1+.55,1.05],[g0-.45,.85],[g0-2.25,.85]]){bx(blue,-135.6,.85,z,.75,1.7,w);bx(terra,-135.6,1.76,z,.95,.14,w+.2);bx(terra2,-135.6,1.92,z,.82,.2,w+.08);bx(terra,-135.6,2.09,z,1.0,.14,w+.26)}
   const ss=M('#d3d7d9',{metalness:.25,roughness:.35}),n=13,L=g1-g0-.9,s0=g0+.75;
-  for(let k=0;k<=n;k++){const z=s0+L*k/n;for(const s of[-1,1]){bx(ss,-140+s*.27,.55,z,.05,1.0,.05);if(k<n){const m=z+L/n/2,a=Math.atan2(.5,L/n),l=Math.hypot(.5,L/n);for(const y of[.4,.8])for(const d of[-1,1])bx(ss,-140+s*.27,y,m,.025,.035,l*.95,0,d*a*.8,0)}}
-   for(let j=0;j<8;j++){const a0=Math.PI*j/8,a1=Math.PI*(j+1)/8;rod(ss,[-140+Math.cos(a0)*.27,1.05+Math.sin(a0)*.27,z],[-140+Math.cos(a1)*.27,1.05+Math.sin(a1)*.27,z],.026)}}
-  box(.5,.75,.62,M('#c2c7c9',{metalness:.2,roughness:.4}),-140,.45,g0+.35);plane(.08,L+1.6,dk,-140,(g0+g1)/2,.04);
-  {const t=canvasTex(300,150,(g,w,h)=>{g.fillStyle='#f2c51a';g.fillRect(0,0,w,h);g.fillStyle='#222';g.font=`900 30px ${FONT}`;g.textAlign='center';g.fillText('學校緊急出口',w/2,58);g.fillText('請勿停車',w/2,106)}),m=new THREE.Mesh(new THREE.PlaneGeometry(.62,.32),new THREE.MeshStandardMaterial({map:t}));m.rotation.y=-Math.PI/2;m.position.set(-140.32,1.0,g0+.6);scene.add(m);bx(base,-140.3,1.0,g0+.6,.025,.33,.63)}
-  const wg=M('#c9dcd6',{metalness:.2});for(const y of[.2,1.35])bx(wg,-140,y,g0-1.35,.05,.05,.95);for(let z=g0-1.8;z<g0-.85;z+=.13)bx(wg,-140,.78,z,.03,1.15,.03);
-  label('後門',-140,3,(g0+g1)/2,'lbl area');foot.push([-140.6,g0-2.7,-139.4,g1+1,'#b9c8d2'])}
+  for(let k=0;k<=n;k++){const z=s0+L*k/n;for(const s of[-1,1]){bx(ss,-135.6+s*.27,.55,z,.05,1.0,.05);if(k<n){const m=z+L/n/2,a=Math.atan2(.5,L/n),l=Math.hypot(.5,L/n);for(const y of[.4,.8])for(const d of[-1,1])bx(ss,-135.6+s*.27,y,m,.025,.035,l*.95,0,d*a*.8,0)}}
+   for(let j=0;j<8;j++){const a0=Math.PI*j/8,a1=Math.PI*(j+1)/8;rod(ss,[-135.6+Math.cos(a0)*.27,1.05+Math.sin(a0)*.27,z],[-135.6+Math.cos(a1)*.27,1.05+Math.sin(a1)*.27,z],.026)}}
+  box(.5,.75,.62,M('#c2c7c9',{metalness:.2,roughness:.4}),-135.6,.45,g0+.35);plane(.08,L+1.6,dk,-135.6,(g0+g1)/2,.04);
+  {const t=canvasTex(300,150,(g,w,h)=>{g.fillStyle='#f2c51a';g.fillRect(0,0,w,h);g.fillStyle='#222';g.font=`900 30px ${FONT}`;g.textAlign='center';g.fillText('學校緊急出口',w/2,58);g.fillText('請勿停車',w/2,106)}),m=new THREE.Mesh(new THREE.PlaneGeometry(.62,.32),new THREE.MeshStandardMaterial({map:t}));m.rotation.y=-Math.PI/2;m.position.set(-135.92,1.0,g0+.6);scene.add(m);bx(base,-135.9,1.0,g0+.6,.025,.33,.63)}
+  const wg=M('#c9dcd6',{metalness:.2});for(const y of[.2,1.35])bx(wg,-135.6,y,g0-1.35,.05,.05,.95);for(let z=g0-1.8;z<g0-.85;z+=.13)bx(wg,-135.6,.78,z,.03,1.15,.03);
+  label('後門',-135.6,3,(g0+g1)/2,'lbl area');foot.push([-136.2,g0-2.7,-135,g1+1,'#b9c8d2'])}
  // ---- lawn kerb of loose cut stones along the drive and round the corner by the gate; iron grating along the raised track
  {const st=[M('#77746c',{roughness:1}),M('#8b877d',{roughness:1}),M('#68665f',{roughness:1})];for(let x=-132.4;x<-112;x+=.86)bx(st[R()*3|0],x,.12,-40.2+(R()-.5)*.08,.8,.24,.28,(R()-.5)*.1);for(let z=-39.6;z<-33.4;z+=.86)bx(st[R()*3|0],-132.7+(z+39.6)*.06+(R()-.5)*.06,.12,z,.28,.24,.8,(R()-.5)*.1);
   const gr=M('#ffffff',{map:tex(64,64,2,2,(g,w,h)=>{g.fillStyle='#25282a';g.fillRect(0,0,w,h);g.fillStyle='#6b7073';for(let i=0;i<w;i+=8)g.fillRect(i,0,3,h);for(let i=0;i<h;i+=32)g.fillRect(0,i,w,3)}),metalness:.4,roughness:.6});polyPlane([[-93.9,-39.6],[-93.3,-39.6],[-93.3,-27.5],[-93.9,-27.5]],gr,.03);polyPlane([[-101.2,-40.3],[-93.3,-40.3],[-93.3,-39.6],[-101.2,-39.6]],gr,.031)}
@@ -3607,13 +3618,13 @@ const TREE_SP={
 const TREE_ORIGIN={n:['原生種','#3ddc84'],x:['特有種','#f2b705'],e:['外來種','#9db7c9']};
 // [code, 編號, 經度, 緯度, x, z, 狀態, 註記, 安全風險, 新植, 備註, m(沿用照片模型), 比例]
 const TREE_DB=[
-["0001","134614-839656",120.4848741,22.6594018,-120.8,53.6,"正常","無","無風險","否","",0],
-["0001","134614-839657",120.4849296,22.6591492,-108.9,81.0,"正常","無","無風險","否","",0],
+["0001","134614-839656",120.4848741,22.6594018,-113.7,51.2,"正常","無","無風險","否","",0],
+["0001","134614-839657",120.4849296,22.6591492,-104.2,79.4,"正常","無","無風險","否","",0],
 ["0011","134614-442071",120.4868567,22.6593369,82,17.3,"正常","無","無風險","否","",1],
 ["0011","134614-442082",120.4867668,22.6593691,71.4,18.2,"正常","無","無風險","否","",1],
 ["0012","134614-442189",120.4850301,22.6595365,-107.6,34.9,"正常","無","無風險","否","",0],
 ["0016","134614-442117",120.4851293,22.6599235,-102.9,-6.8,"正常","無","無風險","否","",0],
-["0016","134614-442264",120.4849134,22.6593728,-116.0,56.0,"正常","無","無風險","否","",0],
+["0016","134614-442264",120.4849134,22.6593728,-112.5,54.8,"正常","無","無風險","否","",0],
 ["0028","134614-442053",120.4866944,22.659426,61.2,14.3,"正常","無","無風險","否","",0,1.15],
 ["0060","134614-442057",120.4866408,22.6593345,57.0,22.9,"正常","無","無風險","否","",0,1.1],
 ["0060","134614-442115",120.4859917,22.6597651,-15.7,-6.6,"正常","無","無風險","否","",0,0.75],
@@ -3622,10 +3633,10 @@ const TREE_DB=[
 ["0070","134614-442065",120.486689,22.6593159,71.6,24.4,"正常","無","無風險","否","2023/01/11修正",1],
 ["0070","134614-442276",120.4851784,22.6591582,-83.0,74.4,"正常","無","無風險","否","修改日期:2023/01/11",0],
 ["0072","134614-839652",120.4868324,22.6599331,72.3,-42.6,"正常","無","無風險","否","",0],
-["0081","134614-442152",120.4848155,22.6598926,-138.6,-0.6,"正常","無","無風險","否","",0],
-["0081","134614-442158",120.4848062,22.6598406,-138.5,5.5,"正常","無","無風險","否","",0],
-["0081","134614-442163",120.4847954,22.6597973,-138.6,10.6,"正常","無","無風險","否","",0],
-["0081","134614-442184",120.4848075,22.6597057,-135.1,20.7,"正常","無","無風險","否","",0],
+["0081","134614-442152",120.4848155,22.6598926,-131.6,-1.0,"正常","無","無風險","否","",0],
+["0081","134614-442158",120.4848062,22.6598406,-132.2,7.9,"正常","無","無風險","否","",0],
+["0081","134614-442163",120.4847954,22.6597973,-133.9,12.4,"正常","無","無風險","否","",0],
+["0081","134614-442184",120.4848075,22.6597057,-133.5,19.2,"正常","無","無風險","否","",0],
 ["0083","134614-441975",120.4864973,22.6598307,39.5,-31.1,"正常","無","無風險","否","",0],
 ["0083","134614-442040",120.4856316,22.6601837,-60.4,-46.2,"正常","無","無風險","否","",0],
 ["0083","134614-442045",120.4856054,22.6601893,-63.6,-46.2,"正常","無","無風險","否","",0],
@@ -3645,7 +3656,7 @@ const TREE_DB=[
 ["0125","134614-442281",120.4855518,22.6593307,-47.9,46.6,"正常","無","無風險","否","",0],
 ["0160","134614-441990",120.48571,22.6600869,-54.4,-34.6,"正常","無","無風險","否","",1],
 ["0160","134614-442103",120.4868493,22.6593199,79.2,17.5,"正常","無","無風險","否","",0],
-["0161","134614-442110",120.484888,22.6602008,-138.5,-29.5,"正常","無","無風險","否","",0],
+["0161","134614-442110",120.484888,22.6602008,-134.0,-30.7,"正常","無","無風險","否","",0],
 ["0161","134614-442218",120.485985,22.6595854,-12,10.2,"正常","無","無風險","否","",0,0.8],
 ["0161","134614-442269",120.4850584,22.65919,-96.3,73.5,"正常","無","無風險","否","",0],
 ["0174","134614-839655",120.4858373,22.6595839,-23.9,11.6,"正常","無","無風險","否","",0],
@@ -3694,12 +3705,12 @@ const TREE_DB=[
 ["0268","134614-442015",120.4867923,22.6597787,62.6,-25,"正常","無","無風險","否","",0,1.25],
 ["0268","134614-442150",120.4858281,22.6597614,-25.6,-8.4,"正常","無","無風險","否","",0,0.5],
 ["0289","134614-839651",120.4865547,22.6592645,66.0,28.9,"正常","無","無風險","否","",0],
-["0296","134614-442147",120.484833,22.6599235,-137.7,-4.5,"正常","無","無風險","否","",0],
+["0296","134614-442147",120.484833,22.6599235,-131.8,-4.9,"正常","無","無風險","否","",0],
 ["0299","134614-442077",120.4868312,22.6593481,74.8,17.9,"正常","無","無風險","否","",0,0.5],
-["0306","134614-442253",120.4849623,22.6590899,-104.0,87.0,"正常","無","無風險","否","",0],
+["0306","134614-442253",120.4849623,22.6590899,-101.3,85.7,"正常","無","無風險","否","",0],
 ["0312","134614-442067",120.4868473,22.6593877,76.4,15.1,"正常","無","無風險","否","",0,0.7],
-["0312","134614-442136",120.4848598,22.6600263,-137.3,-16.7,"正常","無","無風險","是","202410山陀兒風災",0],
-["0312","134614-442141",120.4848424,22.6599718,-137.8,-10.2,"正常","無","無風險","否","",0],
+["0312","134614-442136",120.4848598,22.6600263,-132.3,-16.9,"正常","無","無風險","是","202410山陀兒風災",0],
+["0312","134614-442141",120.4848424,22.6599718,-132.1,-10.4,"正常","無","無風險","否","",0],
 ["0312","134614-442144",120.4857999,22.6597998,-35.6,-6.2,"正常","無","無風險","否","",0,0.6],
 ["0312","134614-442211",120.485926,22.6595724,-20.4,10.7,"正常","無","無風險","否","",0,0.85],
 ["0312","134614-442263",120.486227,22.6595322,16.6,10.0,"正常","無","無風險","否","",0,0.5],
@@ -3707,12 +3718,12 @@ const TREE_DB=[
 ["0314","134614-442004",120.4868889,22.6596921,72.5,-17.2,"正常","無","無風險","否","",0,1.05],
 ["0314","134614-442029",120.4868996,22.6599446,81.0,-49.4,"正常","無","無風險","否","",0],
 ["0314","134614-442166",120.485757,22.6595201,-31.6,16.6,"正常","無","無風險","否","",1],
-["0314","134614-442191",120.4848249,22.6596649,-132.3,25.0,"正常","無","無風險","否","",0],
-["0314","134614-442206",120.4848665,22.6595745,-125.8,34.3,"正常","無","無風險","否","",0],
+["0314","134614-442191",120.4848249,22.6596649,-130.1,23.5,"正常","無","無風險","否","",0],
+["0314","134614-442206",120.4848665,22.6595745,-123.8,33.0,"正常","無","無風險","否","",0],
 ["0328","134614-442188",120.4858871,22.6596005,-25.0,16.4,"正常","無","無風險","否","",1],
 ["0344","134614-441996",120.4870163,22.6595931,87.8,-12.2,"正常","無","無風險","否","",0],
 ["0344","134614-442000",120.4870082,22.6595547,88.0,-9.4,"正常","無","無風險","否","",0],
-["0344","134614-442285",120.4849474,22.6592142,-108.6,73.2,"正常","無","無風險","否","",0],
+["0344","134614-442285",120.4849474,22.6592142,-106.5,72.5,"正常","無","無風險","否","",0],
 ["0346","134614-442204",120.48593,22.6595783,-21.4,9.7,"正常","無","無風險","否","",0,0.6],
 ["0356","134614-442212",120.4850194,22.6594854,-107.5,40.9,"正常","無","無風險","否","",0],
 ["0358","134614-442033",120.4868621,22.6599421,70.4,-49,"正常","無","無風險","否","",0],
@@ -3721,11 +3732,11 @@ const TREE_DB=[
 ["0358","134614-442063",120.4854691,22.6592761,-55.2,54.6,"正常","棲地狀況不良","有風險但無立即危害","否","",0],
 ["0358","134614-442095",120.4851723,22.660322,-111.5,-47.2,"正常","無","無風險","否","",0],
 ["0358","134614-442102",120.4851321,22.6603307,-116.0,-47.2,"正常","無","無風險","否","",0],
-["0358","134614-442201",120.4848598,22.6595906,-126.8,32.6,"正常","無","無風險","否","",0],
-["0358","134614-442220",120.4848746,22.6595238,-123.7,39.8,"正常","無","無風險","否","",0],
-["0358","134614-442246",120.4848947,22.6594483,-119.8,47.9,"正常","無","無風險","否","",0],
-["0358","134614-442251",120.484896,22.6594198,-118.9,51.1,"正常","無","無風險","否","",0],
-["0358","134614-442257",120.484904,22.6594013,-117.6,53.0,"正常","無","無風險","否","",0],
+["0358","134614-442201",120.4848598,22.6595906,-124.9,31.3,"正常","無","無風險","否","",0],
+["0358","134614-442220",120.4848746,22.6595238,-120.7,38.1,"正常","無","無風險","否","",0],
+["0358","134614-442246",120.4848947,22.6594483,-116.3,45.9,"正常","無","無風險","否","",0],
+["0358","134614-442251",120.484896,22.6594198,-114.7,48.7,"正常","無","無風險","否","",0],
+["0358","134614-442257",120.484904,22.6594013,-113.6,51.6,"正常","無","無風險","否","",0],
 ["0373","134614-442025",120.4868406,22.6598369,77.0,-49,"傾斜","無","無風險","否","",0,0.6],
 ["0373","134614-442247",120.4861928,22.6595495,10,9.0,"正常","無","無風險","否","",1],
 ["0381","134614-839658",120.4865328,22.6592825,60.4,28.3,"正常","無","無風險","否","",0],
@@ -3919,8 +3930,10 @@ document.getElementById('infoBody').addEventListener('click',e=>{const b=e.targe
 const roofCols=['#d9d4c7','#c8c3b5','#e6e1d6','#9a6a5b','#a7b8c4','#cbb89a'];
 function house(x,z,w=8,d=10){const h=4+Math.random()*8;box(w,h,d,M('#e9e2d4'),x,h/2,z);box(w+.4,.3,d+.4,M(roofCols[(Math.random()*6)|0]),x,h+.15,z,false,false)}
 for(let x=-22;x<96;x+=9)for(let z=57;z<140;z+=11){if(Math.abs(x-10)<6||Math.abs(x-62)<6||Math.random()<.15)continue;house(x,z)}
-for(let x=-146;x<-30;x+=10)for(let z=60;z<170;z+=12){const zl=46.5+(-30-x)*.7;if(z>zl+10&&Math.random()>.2)house(x,z)}
-for(let z=-70;z<120;z+=12)house(-162,z,10,10);
+for(let x=-96;x<-30;x+=10)for(let z=60;z<170;z+=12)if(z>41.5-(x+22.9)*.8&&rdDist(RD.c42,x,z)>12.5&&rdDist(RD.cJ,x,z)>13&&Math.random()>.2)house(x,z);
+// rows facing 建興南路 (far side) and 50巷 (the wedge between the two); beyond z≈72 the far side is open ground with trees
+{const row=(R,off,z0,z1,min)=>{for(let u=5;u<R.len;u+=9.4){const a=rdAt(R,u),x=a.x-a.uz*off,z=a.z+a.ux*off;if(z<z0||z>z1||(min&&rdDist(RD.cJ,x,z)<min))continue;const h=4+Math.random()*8,ry=-Math.atan2(a.uz,a.ux);box(8.6,h,10,M('#e9e2d4'),x,h/2,z).rotation.y=ry;box(9,.3,10.4,M(roofCols[(Math.random()*6)|0]),x,h+.15,z,false,false).rotation.y=ry}};
+ row(RD.cJ,12.2,-60,72);row(RD.cJ,24.5,-60,52);row(RD.c50,9.4,-90,0,12)}
 for(let z=72;z<140;z+=14)house(130,z,12,12);
 // across 復興路 (photos from 東棟 3F): grass verge with benches and street trees, a long concrete wall painted by pupils, cleared open land behind it
 {const L=140,z0=-76,vg=M('#ffffff',{map:grass}),wm=canvasTex(1024,128,(g,w,h)=>{g.fillStyle='#d9d6cc';g.fillRect(0,0,w,h);for(let p=0;p<8;p++){for(let i=0;i<16;i++){g.fillStyle=['#7fa36a','#b8c9a0','#8fb0b8','#c98f7a','#e2d3a0','#6f7f8a','#d9b0a8'][Math.random()*7|0];g.globalAlpha=.65;g.beginPath();g.ellipse(p*128+12+Math.random()*104,24+Math.random()*90,5+Math.random()*20,4+Math.random()*13,Math.random()*3,0,7);g.fill()}g.globalAlpha=1;g.fillStyle='#8f8c84';g.fillRect(p*128,0,6,h)}g.fillRect(0,0,w,6)});
@@ -3975,7 +3988,8 @@ function car(o){const g=new THREE.Group();const L=o.bus?10:4.2,W=o.bus?2.5:1.8,H
  scene.add(g);const v={g,wheels,...o};cars.push(v);return v}
 for(let i=0;i<10;i++){const dir=i%2?1:-1;car({col:carCols[i%7],axis:'z',lane:dir>0?104:114,dir,pos:-300+i*65,v:9+Math.random()*6,bus:i===4,r0:-360,r1:420})}
 for(let i=0;i<4;i++){const dir=i%2?1:-1;car({col:carCols[(i+3)%7],axis:'x',bend:true,lane:dir>0?43.3:39.7,dir,pos:-15+i*35,v:6+Math.random()*3,r0:-20,r1:122})}
-for(let i=0;i<3;i++){const g=new THREE.Group();const b=new THREE.Mesh(new THREE.BoxGeometry(.5,.7,1.6),M(carCols[i+1]));b.position.y=.6;g.add(b);const r=person({shirt:'#555',pants:'#333',cap:'#eee',role:'騎士',name:'路人',act:'騎機車經過'});r.g.position.set(0,.3,-.1);g.add(r.g);scene.add(g);cars.push({g,wheels:[],axis:'z',lane:i%2?-148.5:-151.5,dir:i%2?1:-1,pos:-60+i*70,v:7,r0:-120,r1:180})}
+for(let i=0;i<3;i++){const dir=i%2?1:-1;car({col:carCols[(i+1)%7],axis:'path',road:RD.cJ,lane:dir*2.4,dir,pos:60+i*80,v:7+i,r0:0,r1:RD.cJ.len})}
+for(let i=0;i<3;i++){const g=new THREE.Group();const b=new THREE.Mesh(new THREE.BoxGeometry(.5,.7,1.6),M(carCols[i+1]));b.position.y=.6;g.add(b);const r=person({shirt:'#555',pants:'#333',cap:'#eee',role:'騎士',name:'路人',act:'騎機車經過'});r.g.position.set(0,.3,-.1);g.add(r.g);scene.add(g);cars.push({g,wheels:[],axis:'path',road:i%2?RD.c50:RD.cJ,lane:i%2?1.3:i?1.6:-1.6,dir:i%2?1:i?1:-1,pos:20+i*60,v:7,r0:0,r1:(i%2?RD.c50:RD.cJ).len})}
 // no parked cars inside the campus: the 停車場 stalls in the front yard are left empty
 const birds=[];for(let i=0;i<6;i++){const g=new THREE.Group();const bm=M('#ffffff');const b=new THREE.Mesh(new THREE.ConeGeometry(.2,1,6),bm);b.rotation.x=Math.PI/2;g.add(b);const wl=new THREE.Mesh(new THREE.BoxGeometry(1.2,.03,.4),bm);wl.geometry.translate(-.6,0,0);g.add(wl);const wr=new THREE.Mesh(new THREE.BoxGeometry(1.2,.03,.4),bm);wr.geometry.translate(.6,0,0);g.add(wr);scene.add(g);birds.push({g,wl,wr,r:45+i*9,a:i,y:30+i*2,s:.12+i*.02})}
 
@@ -4051,7 +4065,7 @@ const stops=[
  {n:'新棟・幼兒園',t:'復興非營利幼兒園，幼幼班教室與共用走廊連接南棟；小朋友常在門前玩遊戲。',p:[-28,18,62],g:[-36,5,28]},
  {n:'運動場',t:'PU 跑道環繞草坪足球場，同學們正在慢跑，儀表板即時統計圈數。',p:[-40,45,85],g:[-78,0,20]},
  {n:'司令台與球場',t:'司令台位於運動場西側，旁邊是籃球場與排球場，電子計分板顯示比賽比分。',p:[-88,24,45],g:[-115,2,8]},
- {n:'後門與北側車道',t:'後門面向建興南路 50 巷，不鏽鋼伸縮門旁是大茄冬樹與綠色練習牆的排球場。進門後沿北側紅磚圍牆往東，經過看台、石桌椅、印度紫檀老樹與跑道起點，就到藍綠鋼樑的車棚。',p:[-150,13,-28.4],g:[-112,0,-39.4]},
+ {n:'後門與北側車道',t:'後門面向建興南路 50 巷，不鏽鋼伸縮門旁是大茄冬樹與綠色練習牆的排球場。進門後沿北側紅磚圍牆往東，經過看台、石桌椅、印度紫檀老樹與跑道起點，就到藍綠鋼樑的車棚。',p:[-147,6.5,-40.5],g:[-112,0,-40]},
  {n:'車棚到東側門',t:'車棚沿北圍牆長約 102 公尺，車道上畫著雙向箭頭。過了北棟東端的 SDGs 看板，車道北側緊接著車棚的是有機農場，再往東是落葉堆肥箱與資源回收區，筆直的車道盡頭就是復興路上的東側門。',p:[36,6.5,-38.6],g:[70,0,-41.9]}];
 let touring=false,tourI=0,tourTimer=null;
 function stopTour(){if(!touring)return;touring=false;clearTimeout(tourTimer);$('bTour').classList.remove('on');$('tour').classList.remove('show');$('bTour').textContent='導覽路線'}
@@ -4265,7 +4279,7 @@ updDash();setInterval(updDash,1000);
 const rc=$('radarC'),rg=rc.getContext('2d');const RB={x0:-160,x1:130,z0:-62,z1:140};
 const toR=(x,z)=>[(x-RB.x0)/(RB.x1-RB.x0)*rc.width,(z-RB.z0)/(RB.z1-RB.z0)*rc.height];
 function drawRadar(){rg.fillStyle='#0d2418';rg.fillRect(0,0,rc.width,rc.height);rg.fillStyle='#3a3f45';let [a,b]=toR(98,0);rg.fillRect(a,0,toR(120,0)[0]-a,rc.height);rg.beginPath();for(let x=-23;x<=130;x+=2)rg.lineTo(...toR(x,roadC(x)-4));for(let x=130;x>=-23;x-=2)rg.lineTo(...toR(x,roadC(x)+4));rg.fill();
- rg.strokeStyle='#3a3f45';rg.lineWidth=7;rg.beginPath();rg.moveTo(...toR(-22.9,41.5));rg.lineTo(...toR(-125,113));rg.stroke();
+ rg.strokeStyle='#3a3f45';for(const k in RD){rg.lineWidth=RD[k].w*1.6;rg.beginPath();RD[k].p.forEach(q=>rg.lineTo(...toR(...q)));rg.stroke()}
  const sx=rc.width/(RB.x1-RB.x0),sz=rc.height/(RB.z1-RB.z0);rg.strokeStyle='#c96a4f';rg.lineWidth=6;rg.beginPath();const c=toR(TR.cx,TR.cz);rg.ellipse(c[0],c[1],19*sx,44*sz,0,0,7);rg.stroke();
  for(const [x0,z0,x1,z1,col] of foot){const p=toR(x0,z0),q=toR(x1,z1);rg.fillStyle=col;rg.fillRect(p[0],p[1],q[0]-p[0],q[1]-p[1])}
  rg.fillStyle='#3c9a86';[a,b]=toR(-127,-26);rg.fillRect(a,b,16*sx,50*sz);
@@ -4397,7 +4411,7 @@ function animate(){requestAnimationFrame(animate);if(panoOn||planOn)return;const
    d.normalize();p.g.position.addScaledVector(d,1.3*dt);p.g.position.y=p.base=p.base0+groundH(p.g.position.x);p.g.lookAt(p.g.position.x+d.x,p.g.position.y,p.g.position.z+d.z);animLimbs(p,7,T)}
   kids.forEach((p,i)=>{const a=T*.9+i/kids.length*Math.PI*2;p.g.position.x=-40+Math.cos(a)*3.5;p.g.position.z=38.3+Math.sin(a)*1.6;p.g.rotation.y=-a;animLimbs(p,9,T)});
   for(const c of cars){if(c.static)continue;c.pos+=c.v*c.dir*dt;if(c.pos>c.r1)c.pos=c.r0;if(c.pos<c.r0)c.pos=c.r1;
-   if(c.axis==='z'){c.g.position.set(c.lane,groundH(c.lane),c.pos);c.g.rotation.y=c.dir>0?0:Math.PI}else{const off=c.bend?roadC(c.pos)-41.5:0,a=c.bend?Math.atan2(roadC(c.pos+1)-roadC(c.pos-1),2):0;c.g.position.set(c.pos,groundH(c.pos),c.lane+off);c.g.rotation.y=(c.dir>0?Math.PI/2:-Math.PI/2)-a}c.wheels.forEach(w=>w.rotation.x+=c.v*dt/.35)}
+   if(c.axis==='path'){const a=rdAt(c.road,c.pos),d=c.dir;c.g.position.set(a.x-a.uz*c.lane,0,a.z+a.ux*c.lane);c.g.rotation.y=Math.atan2(a.ux*d,a.uz*d)}else if(c.axis==='z'){c.g.position.set(c.lane,groundH(c.lane),c.pos);c.g.rotation.y=c.dir>0?0:Math.PI}else{const off=c.bend?roadC(c.pos)-41.5:0,a=c.bend?Math.atan2(roadC(c.pos+1)-roadC(c.pos-1),2):0;c.g.position.set(c.pos,groundH(c.pos),c.lane+off);c.g.rotation.y=(c.dir>0?Math.PI/2:-Math.PI/2)-a}c.wheels.forEach(w=>w.rotation.x+=c.v*dt/.35)}
   const go=(Math.sin(T*.25)+1)/2;gateDoors.forEach(d=>d.m.scale.z=.22+.78*(1-go));
   anemo.rotation.y+=windSpd*dt*2.5;
   for(const b of birds){b.a+=b.s*dt;const cx=-40,cz=10;b.g.position.set(cx+Math.cos(b.a)*b.r,b.y+Math.sin(T+b.r)*2,cz+Math.sin(b.a)*b.r*.6);b.g.lookAt(cx+Math.cos(b.a+.05)*b.r,b.y,cz+Math.sin(b.a+.05)*b.r*.6);const f=Math.sin(T*8+b.r)*.5;b.wl.rotation.z=f;b.wr.rotation.z=-f}
