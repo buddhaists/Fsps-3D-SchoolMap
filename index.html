@@ -3851,9 +3851,12 @@ TREE_DB.forEach(t=>{const e=treeEdits[t[1]];if(e&&!t[11]){t[4]=+e[0];t[5]=+e[1]}
   treeRecs.push({i,t,sp,h,pr:pr||prx})});
  for(const b of IB.values()){const im=new THREE.InstancedMesh(b.g,b.m,b.l.length);b.l.forEach((m,k)=>im.setMatrixAt(k,m));im.castShadow=b.col;im.receiveShadow=true;if(!b.col)im.userData.noCol=true;im.userData.treeMesh=true;scene.add(im);b.im=im}}
 // move one inventory tree to (x,z): shift its instances and pick proxy; walk-mode collision is rebuilt on next use
-function treeMove(i,x,z){const r=treeRecs[i];if(!r||r.t[11])return;const dx=x-r.t[4],dz=z-r.t[5],dy=groundH(x)-groundH(r.t[4]),T=new THREE.Matrix4().makeTranslation(dx,dy,dz),m=new THREE.Matrix4(),ims=new Set();
+// trees modelled separately (t[11]) move as whole scene objects (r.parts); only one without its own objects stays fixed
+const treeFixed=r=>!!r.t[11]&&!r.parts;
+function treeMove(i,x,z){const r=treeRecs[i];if(!r||treeFixed(r))return;const dx=x-r.t[4],dz=z-r.t[5],dy=groundH(x)-groundH(r.t[4]),T=new THREE.Matrix4().makeTranslation(dx,dy,dz),m=new THREE.Matrix4(),ims=new Set();
  for(const [b,k] of TREE_SLOTS[i]||[]){b.im.getMatrixAt(k,m);m.premultiply(T);b.im.setMatrixAt(k,m);ims.add(b.im)}
  ims.forEach(im=>{im.instanceMatrix.needsUpdate=true;im.boundingSphere=null;im.boundingBox=null});
+ if(r.parts)for(const o of r.parts){o.position.x+=dx;o.position.y+=dy;o.position.z+=dz;if(!o.matrixAutoUpdate)o.updateMatrix()}
  if(r.pr)r.pr.position.x+=dx,r.pr.position.y+=dy,r.pr.position.z+=dz;r.t[4]=x;r.t[5]=z;
  const [hx,hz]=TREE_HOME[i];if(Math.hypot(x-hx,z-hz)<.01)delete treeEdits[r.t[1]];else treeEdits[r.t[1]]=[+x.toFixed(2),+z.toFixed(2)];
  try{localStorage.setItem(TREE_EDIT_KEY,JSON.stringify(treeEdits))}catch(e){}
@@ -3903,8 +3906,8 @@ function showTree(i){const r=treeRecs[i],[code,id,lon,lat,,,st,note,risk,nw,rem]
   `<div class="row"><span>安全風險</span><b style="color:${rc}">${risk}</b></div><div class="row"><span>是否為新植</span><b>${nw}</b></div>`+(rem?`<div class="row"><span>備註</span><b>${rem}</b></div>`:'')+
   `<div class="row"><span>清冊座標</span><b style="font-size:12px">${lat.toFixed(6)}, ${lon.toFixed(6)}</b></div>`+
   (treeEdits[id]?(()=>{const [lo,la]=treeLonLat(r.t[4],r.t[5]);return `<div class="row"><span>修改後座標</span><b style="font-size:12px;color:#ffd60a">${la.toFixed(6)}, ${lo.toFixed(6)}</b></div>`})():'')+
-  `<div class="rooms" style="margin-top:8px">${r.t[11]?'':`<button data-move="${i}">✥ 編輯位置</button>`}<button data-del="${id}">🗑 刪除</button><button data-plan="${id}">在平面圖上看</button><button data-sp="${code}">標示校園內全部 ${same.length} 棵${sp[0]}</button><button data-plants>校園植物總覽</button></div>`+
-  (r.t[11]?`<p style="font-size:11px;color:#9cb">這棵樹用現場照片建的專屬模型，暫不能在地圖上移動，但可以刪除。</p>`:'')+
+  `<div class="rooms" style="margin-top:8px">${treeFixed(r)?'':`<button data-move="${i}">✥ 編輯位置</button>`}<button data-del="${id}">🗑 刪除</button><button data-plan="${id}">在平面圖上看</button><button data-sp="${code}">標示校園內全部 ${same.length} 棵${sp[0]}</button><button data-plants>校園植物總覽</button></div>`+
+  (treeFixed(r)?`<p style="font-size:11px;color:#9cb">這棵樹用現場照片建的專屬模型，暫不能在地圖上移動，但可以刪除。</p>`:'')+
   `<p style="font-size:11px;color:#9cb">資料來源：${TREE_SRC}。樹形與花色為示意。</p>`)}
 function showPlants(){const cnt={},og={n:0,x:0,e:0},live=treeRecs.filter(treeOn);live.forEach(r=>{cnt[r.t[0]]=(cnt[r.t[0]]||0)+1;og[r.sp[1]]++});
  const risky=live.filter(r=>r.t[8]!=='無風險');
@@ -3920,7 +3923,7 @@ function showPlants(){const cnt={},og={n:0,x:0,e:0},live=treeRecs.filter(treeOn)
    (n||D.length?`<div class="rooms" style="margin-top:6px">${n?'<button data-edits>標示已移動的樹</button>':''}<button data-export>匯出修改（JSON）</button><button data-reset-all>全部還原</button></div>`:'')+`</div>`})())}
 // ---- 編輯位置: click the ground to drop the tree there, nudge with the arrow buttons, export the changes for the inventory
 var treeEdit=null;
-function editTree(i){const r=treeRecs[i];if(!r||r.t[11])return;treeEdit={i,x0:r.t[4],z0:r.t[5]};markTrees([r],false);editPanel()}
+function editTree(i){const r=treeRecs[i];if(!r||treeFixed(r))return;treeEdit={i,x0:r.t[4],z0:r.t[5]};markTrees([r],false);editPanel()}
 function editPanel(){const r=treeRecs[treeEdit.i],[lo,la]=treeLonLat(r.t[4],r.t[5]),[hx,hz]=TREE_HOME[treeEdit.i],d=Math.hypot(r.t[4]-hx,r.t[5]-hz);
  showInfo(`<h3>編輯位置：${r.sp[0]}</h3><p style="color:#ffd60a">在地圖上<b>點一下地面</b>，樹就會移到那裡；拖曳仍可轉動視角。也可用下面的按鈕微調。</p>`+
   `<div class="rooms tnudge"><button data-nudge="0,-1">↑ 北</button><button data-nudge="0,1">↓ 南</button><button data-nudge="-1,0">← 西</button><button data-nudge="1,0">→ 東</button>`+
@@ -4323,6 +4326,8 @@ const camLight=new THREE.PointLight('#fff2dc',0,18,1.5);scene.add(camLight);
 //      blockers) is mirrored by a double-sided proxy sharing its geometry, bucketed in a 4 m grid so each frame only tests nearby objects.
 //      Floors = upward-facing surfaces under the feet (step-up limit WSTEP); walls = steep faces hit by a fan of horizontal rays at knee/chest height.
 const WSTEP=.6,WRAD=.28,COL={cells:new Map(),big:[],ready:false,S:4,stamp:0};
+// saved positions of the separately modelled trees (the others are planted at theirs)
+treeRecs.forEach(r=>{const e=treeEdits[r.t[1]];if(r.parts&&Array.isArray(e)&&isFinite(e[0])&&isFinite(e[1]))treeMove(r.i,+e[0],+e[1])});
 // saved plant deletions are applied only now: after COL exists and after the terrain lift, so that restored plants stand at the right height
 {let d=[];try{d=JSON.parse(localStorage.getItem(PLANT_DEL_KEY)||'[]')}catch(e){}if(Array.isArray(d))d.forEach(id=>plantHide(id,true))}
 const colMat=new THREE.MeshBasicMaterial({side:THREE.DoubleSide}),_cn=new THREE.Vector3(),_cm=new THREE.Matrix4(),_cb=new THREE.Box3(),_tb=new THREE.Box3();
@@ -4464,7 +4469,7 @@ addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updat
 var planOn=false,openPlan,planKey;
 {const B={x0:-150,x1:112,z0:-66,z1:99},cv=$('planC'),g=cv.getContext('2d');let base=null,V={s:4,x:0,z:0},sel=null,hov=null,drag=null,showDel=true,undo=[],cw=0,ch=0,dp=1;const pts=new Map();let pinch=null;
  // one entry per plant: inventory trees and the landscaping plants outside the inventory
- const L=[...treeRecs.map(r=>({id:r.t[1],r,name:r.sp[0],col:TREE_ORIGIN[r.sp[1]][1],rad:Math.max(r.sp[3]*(r.t[12]||1),.6),lock:!!r.t[11],get x(){return r.t[4]},get z(){return r.t[5]}})),...plantRecs.map(r=>({id:r.id,name:r.name,col:'#ff8fc0',rad:r.rad,lock:true,x:r.x,z:r.z}))],by=new Map(L.map(o=>[o.id,o]));
+ const L=[...treeRecs.map(r=>({id:r.t[1],r,name:r.sp[0],col:TREE_ORIGIN[r.sp[1]][1],rad:Math.max(r.sp[3]*(r.t[12]||1),.6),lock:treeFixed(r),get x(){return r.t[4]},get z(){return r.t[5]}})),...plantRecs.map(r=>({id:r.id,name:r.name,col:'#ff8fc0',rad:r.rad,lock:true,x:r.x,z:r.z}))],by=new Map(L.map(o=>[o.id,o]));
  const gone=o=>plantDel.has(o.id),home=o=>o.r?TREE_HOME[o.r.i]:null,moved=o=>o.r&&!!treeEdits[o.id];
  const X=x=>(x-V.x)*V.s+cw/2,Y=z=>(z-V.z)*V.s+ch/2,ux=x=>(x-cw/2)/V.s+V.x,uz=y=>(y-ch/2)/V.s+V.z;
  function shoot(){// orthographic picture of the scene in daylight without plants, people, vehicles and pins
